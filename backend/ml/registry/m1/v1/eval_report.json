@@ -1,0 +1,287 @@
+{
+ "label_source": [
+  "judge:deepseek-v4-pro"
+ ],
+ "rows": {
+  "train": 30,
+  "dev": 6,
+  "test": 2,
+  "nonstandard_test": 20
+ },
+ "splits": {
+  "train": {
+   "random": {
+    "n": 30,
+    "acc": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ],
+    "sessions": 17
+   },
+   "A": {
+    "n": 30,
+    "acc": 0.667,
+    "ci95": [
+     0.5,
+     0.771
+    ],
+    "sessions": 17
+   },
+   "B (logged)": {
+    "n": 20,
+    "acc": 0.7,
+    "ci95": [
+     0.385,
+     0.885
+    ],
+    "sessions": 11
+   },
+   "DM prob": {
+    "n": 30,
+    "acc": 0.633,
+    "ci95": [
+     0.396,
+     0.795
+    ],
+    "sessions": 17
+   },
+   "spine": {
+    "n": 30,
+    "acc": 0.467,
+    "ci95": [
+     0.385,
+     0.5
+    ],
+    "sessions": 17
+   },
+   "C-linear": {
+    "n": 30,
+    "acc": 0.767,
+    "ci95": [
+     0.593,
+     0.912
+    ],
+    "sessions": 17
+   }
+  },
+  "dev": {
+   "random": {
+    "n": 6,
+    "acc": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ],
+    "sessions": 4
+   },
+   "A": {
+    "n": 6,
+    "acc": 0.5,
+    "ci95": [
+     0.125,
+     0.688
+    ],
+    "sessions": 4
+   },
+   "B (logged)": {
+    "n": 5,
+    "acc": 0.6,
+    "ci95": [
+     0.0,
+     1.0
+    ],
+    "sessions": 3
+   },
+   "DM prob": {
+    "n": 6,
+    "acc": 0.583,
+    "ci95": [
+     0.125,
+     0.875
+    ],
+    "sessions": 4
+   },
+   "spine": {
+    "n": 6,
+    "acc": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ],
+    "sessions": 4
+   },
+   "C-linear": {
+    "n": 6,
+    "acc": 0.333,
+    "ci95": [
+     0.0,
+     0.5
+    ],
+    "sessions": 4
+   }
+  },
+  "test": {
+   "random": {
+    "n": 2,
+    "acc": 0.5,
+    "ci95": null,
+    "sessions": 1
+   },
+   "A": {
+    "n": 2,
+    "acc": 0.5,
+    "ci95": null,
+    "sessions": 1
+   },
+   "B (logged)": {
+    "n": 2,
+    "acc": 1.0,
+    "ci95": null,
+    "sessions": 1
+   },
+   "DM prob": {
+    "n": 2,
+    "acc": 1.0,
+    "ci95": null,
+    "sessions": 1
+   },
+   "spine": {
+    "n": 2,
+    "acc": 0.5,
+    "ci95": null,
+    "sessions": 1
+   },
+   "C-linear": {
+    "n": 2,
+    "acc": 1.0,
+    "ci95": null,
+    "sessions": 1
+   }
+  },
+  "nonstandard_test": {
+   "random": {
+    "n": 20,
+    "acc": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ],
+    "sessions": 12
+   },
+   "A": {
+    "n": 20,
+    "acc": 0.575,
+    "ci95": [
+     0.425,
+     0.682
+    ],
+    "sessions": 12
+   },
+   "B (logged)": {
+    "n": 12,
+    "acc": 0.667,
+    "ci95": [
+     0.273,
+     0.938
+    ],
+    "sessions": 8
+   },
+   "DM prob": {
+    "n": 20,
+    "acc": 0.7,
+    "ci95": [
+     0.469,
+     0.882
+    ],
+    "sessions": 12
+   },
+   "spine": {
+    "n": 20,
+    "acc": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ],
+    "sessions": 12
+   },
+   "C-linear": {
+    "n": 20,
+    "acc": 0.6,
+    "ci95": [
+     0.353,
+     0.81
+    ],
+    "sessions": 12
+   }
+  },
+  "standard_cv": {
+   "random": {
+    "n": 38,
+    "acc": 0.5,
+    "ci95": [
+     0.5,
+     0.5
+    ],
+    "sessions": 22
+   },
+   "A": {
+    "n": 38,
+    "acc": 0.632,
+    "ci95": [
+     0.485,
+     0.725
+    ],
+    "sessions": 22
+   },
+   "B (logged)": {
+    "n": 27,
+    "acc": 0.704,
+    "ci95": [
+     0.474,
+     0.867
+    ],
+    "sessions": 15
+   },
+   "DM prob": {
+    "n": 38,
+    "acc": 0.645,
+    "ci95": [
+     0.455,
+     0.787
+    ],
+    "sessions": 22
+   },
+   "spine": {
+    "n": 38,
+    "acc": 0.474,
+    "ci95": [
+     0.406,
+     0.5
+    ],
+    "sessions": 22
+   },
+   "C-linear CV": {
+    "n": 38,
+    "acc": 0.737,
+    "ci95": [
+     0.625,
+     0.857
+    ],
+    "sessions": 22
+   }
+  }
+ },
+ "judge": {
+  "verdicts": {
+   "dev:inconsistent": 2,
+   "dev:preference": 6,
+   "nonstandard_test:inconsistent": 10,
+   "nonstandard_test:preference": 20,
+   "test:preference": 2,
+   "train:inconsistent": 12,
+   "train:preference": 30
+  },
+  "position_bias_first_shown": 0.479
+ }
+}

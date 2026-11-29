@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 from dataclasses import dataclass, field
 from typing import Any
@@ -23,7 +24,7 @@ from typing import Any
 from engine.beats import GENERATE_NEW_ID, Beat
 from engine.llm import LLMOutputError, get_client
 from engine.models.prompts import BUILTIN_V0, system_prompt
-from engine.paths import SCHEMAS_DIR
+from engine.paths import BACKEND_DIR, SCHEMAS_DIR
 
 SCORER_SCHEMA = json.loads((SCHEMAS_DIR / "llm" / "scorer.json").read_text(encoding="utf-8"))
 
@@ -168,18 +169,85 @@ class LLMOffsetScorer:
         return out
 
 
+#: trained M1 models, one directory per version: backend/ml/registry/m1/<version>/model.json (backend-design.md §7.1)
+M1_REGISTRY = BACKEND_DIR / "ml" / "registry" / "m1"
+#: GENERATE_NEW has no features the trained model could score. A reward is only defined up to a shift (only
+#: differences are trained), so a fixed score would be arbitrary against exp(r); it gets this share of the best
+#: shelf candidate's score instead, the same odds as under scorer A (0.08 against shelf scores near 1)
+C_GENERATE_NEW_SHARE = 0.08
+
+
+def _m1_version() -> str | None:
+    """MODEL_SCORER=trained@v1 (or C@v1) names the version; without one, the newest in the registry."""
+    raw = (os.getenv("MODEL_SCORER") or "").strip()
+    if "@" in raw:
+        return raw.split("@", 1)[1].strip() or None
+    if not M1_REGISTRY.is_dir():
+        return None
+    versions = sorted((d.name for d in M1_REGISTRY.iterdir() if (d / "model.json").exists()),
+                      key=lambda v: (len(v), v))
+    return versions[-1] if versions else None
+
+
 class LearnedScorer:
-    """Placeholder for the LoRA reward model. Delegates to B; `reason` makes the substitution visible."""
+    """M1, the trained reward model (C). Loads backend/ml/registry/m1/<version>/model.json (a C-linear model from
+    ml/m1/train/bt_linear.py) and scores each shelf candidate exp(r(s, b)), so the DM's p ~ score ** (1 / tau)
+    becomes a softmax over the reward. The features are built by the same functions the training data used
+    (ml/m1/packet.py, ml/m1/train/features.py).
+
+    With no model in the registry, or one that cannot be loaded, it delegates to B and says so in `reason`
+    (`[C=stub->B]`), as before."""
 
     id = "C"
-    delegates = True
 
     def __init__(self, inner: LLMOffsetScorer):
         self.inner = inner
+        self._model: Any = None
+        self._loaded_from: str | None = None
+        self.load_error: str | None = None
+
+    @property
+    def delegates(self) -> bool:
+        return self._load() is None
+
+    def _load(self) -> Any:
+        version = _m1_version()
+        if version is None:
+            return None
+        path = M1_REGISTRY / version / "model.json"
+        if self._loaded_from == str(path):
+            return self._model
+        try:
+            from ml.m1.train.bt_linear import LinearReward  # the ml package sits next to engine in backend/
+
+            self._model, self._loaded_from, self.load_error = LinearReward.load(path), str(path), None
+            self._model.version = version
+        except Exception as e:  # noqa: BLE001 - a broken or missing model falls back to B, visibly
+            self._model, self._loaded_from, self.load_error = None, str(path), f"{e.__class__.__name__}: {e}"
+        return self._model
 
     async def score(self, ctx: ScoringContext, cands: list[Candidate]) -> list[ScoreResult]:
-        res = await self.inner.score(ctx, cands)
-        return [ScoreResult(r.candidate_id, r.score, f"[C=stub->B] {r.reason}") for r in res]
+        model = self._load()
+        if model is None:
+            res = await self.inner.score(ctx, cands)
+            why = f" ({self.load_error})" if self.load_error else ""
+            return [ScoreResult(r.candidate_id, r.score, f"[C=stub->B{why}] {r.reason}") for r in res]
+        from ml.m1.packet import candidate_features, context_features
+
+        tension = ctx.tension
+        cfeat = context_features(ctx.state, tension, int(ctx.state.get("turn_count", 0)))
+        scored: dict[str, ScoreResult] = {}
+        for c in cands:
+            if c.beat is None:
+                continue
+            # the decision log, and so the training data, keeps target_slope rounded to 2 places (dm/manager.py)
+            logged = {"priority": c.priority, "tension_slope": c.tension_slope, "target_slope": round(c.target_slope, 2)}
+            r = model.score(candidate_features(logged, c.beat), cfeat)
+            scored[c.id] = ScoreResult(c.id, math.exp(max(-30.0, min(30.0, r))), f"C {model.version}: r={r:+.2f}")
+        best = max((r.score for r in scored.values()), default=None)
+        gen = ScoreResult(GENERATE_NEW_ID, 1.0 if best is None else C_GENERATE_NEW_SHARE * best,
+                          "C: nothing on the shelf" if best is None else f"C: generate at {C_GENERATE_NEW_SHARE:g} x the best shelf beat")
+        return [scored[c.id] if c.beat is not None else gen for c in cands]
 
 
 def _mock_scorer(system: str, user: str) -> dict[str, Any]:

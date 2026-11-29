@@ -1,0 +1,19 @@
+# What each self-play round is used for in the M1 data (backend/ml/m1/rounds.py).
+#
+# A round is `nonstandard` when its manifest carries a `nonstandard` note (another model setup, --allow-dirty);
+# every other round is `standard`. Defaults per pool, then per-round overrides.
+#
+#   use             false: the round is ignored entirely
+#   split_override  null: keep each session's split from the manifest (train / dev / test)
+#                   any other value: every session of the round goes to that split
+#
+# Standard rounds (old and new) pool into one train / dev / test by the manifests' splits; rows carry `round`
+# and `engine_era` so training can leave a group out. Nonstandard rounds never reach train or dev
+# (selfplay.md principle 3: one fixed narrator; r1-haosen's README: keep it apart when pooling).
+
+defaults:
+  standard: { use: true, split_override: null }
+  nonstandard: { use: true, split_override: nonstandard_test }
+
+rounds: {}
+  # example: pilot: { use: false }
