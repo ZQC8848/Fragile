@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fragile poster (36 x 24 in)</title>
+<!--
+  Poster, 36 x 24 inches, landscape. Export: see README.md (headless Chrome, print to PDF).
+
+  Layout follows the system, not the numbers: the drama manager on one logged decision in the centre, then one
+  column per model, M1, M2, M3. To update results, edit the JSON in #poster-data and export again.
+
+  Design: the palette and type come from the game's own world. A farewell dinner on a packing crate, at night,
+  in the rain: shipping-label red and DIN lettering for the crate, a linen sheet and near-black ink, kraft board for
+  the beats on the shelf, and wine, rain blue and lamp amber for the three models. Charter for reading text.
+-->
+<style>
+  @page { size: 36in 24in; margin: 0; }
+  :root {
+    --linen: #f2f3f1;      /* tablecloth: the sheet */
+    --sheet: #ffffff;
+    --ink: #17212d;        /* the room at night */
+    --ink-2: #47525f;
+    --ink-3: #7a838d;
+    --rule: #cfd3d6;
+    --label: #b3202f;      /* shipping-label red, title only */
+    --kraft-1: #ecdcc0;    /* cardboard, light */
+    --kraft-2: #d8bd90;
+    --kraft-3: #7b5a31;    /* cardboard, dark */
+    --m1: #9b2c3f;         /* wine: beat scorer */
+    --m2: #2d6a9f;         /* rain blue: input understanding */
+    --m3: #bd7f0e;         /* lamp amber: narration guard */
+    --base: #9aa1a8;       /* baselines in charts */
+    --din: "DIN Condensed", "DIN Alternate", "Arial Narrow", sans-serif;
+    --num: "DIN Alternate", "DIN Condensed", "Helvetica Neue", sans-serif;
+    --text: Charter, "Iowan Old Style", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 36in; height: 24in; overflow: hidden;
+    background: var(--linen); color: var(--ink);
+    font-family: var(--text); font-size: 17.5pt; line-height: 1.34;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1, h2, h3, h4, h5, p { margin: 0; }
+  b, strong { font-weight: 700; }
+  .poster { display: grid; grid-template-rows: 2.42in 7.86in 0.66in 1fr 1.72in; gap: 0.2in; height: 24in; padding: 0.42in 0.55in 0.36in; }
+
+  /* ── header: the crate label ── */
+  .head { display: grid; grid-template-columns: 8.9in 1fr 10.6in; gap: 0.5in; align-items: stretch; }
+  .label { background: var(--label); color: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 0; border: 0.07in solid var(--label); outline: 0.035in solid #fff; outline-offset: -0.13in; }
+  .label h1 { font-family: var(--din); font-weight: 700; font-size: 166pt; line-height: 0.8; letter-spacing: 0.05em; margin-right: -0.05em; text-transform: uppercase; padding-top: 0.25in; transform: translateY(0.22in); text-align: center; }
+  .who { display: flex; flex-direction: column; justify-content: center; gap: 0.1in; }
+  .who h2 { font-family: var(--din); font-weight: 700; font-size: 50pt; line-height: 0.98; letter-spacing: 0.005em; }
+  .who .authors { font-size: 20pt; line-height: 1.25; }
+  .who .course { font-size: 15.5pt; color: var(--ink-3); }
+  .thesis { display: flex; flex-direction: column; justify-content: center; gap: 0.13in; border-left: 0.05in solid var(--ink); padding-left: 0.34in; }
+  .thesis p { font-size: 23pt; line-height: 1.24; }
+  .keys { display: flex; flex-direction: column; gap: 0.03in; font-family: var(--num); font-size: 18pt; }
+  .keys i, .legend i { display: inline-block; width: 0.2in; height: 0.2in; margin-right: 0.1in; vertical-align: -0.02in; }
+
+  /* ── centre: the room at night ── */
+  .centre { background: var(--sheet); color: var(--ink); display: grid; grid-template-columns: 5.3in 1fr; min-height: 0; border-top: 0.16in solid var(--ink); }
+  .game { display: flex; flex-direction: column; border-right: 1.5pt solid var(--rule); }
+  .game .shot { flex: 0 0 3.6in; background: var(--ink) url("../midterm/figures/play.jpg") center 9% / cover no-repeat; }
+  .game .txt { padding: 0.2in 0.28in; display: flex; flex-direction: column; gap: 0.09in; }
+  .game h3 { font-family: var(--din); font-size: 31pt; line-height: 1; font-weight: 700; }
+  .game p { font-size: 16pt; line-height: 1.3; color: var(--ink); }
+  .game p + p { color: var(--ink-2); }
+  .dm { display: grid; grid-template-rows: auto 1fr auto; gap: 0.11in; padding: 0.2in 0.3in 0.15in; min-height: 0; }
+  .dm-title { display: flex; align-items: baseline; justify-content: space-between; gap: 0.3in; }
+  .dm-title h2 { font-family: var(--din); font-size: 40pt; line-height: 1; font-weight: 700; }
+  .dm-title span { font-size: 15pt; color: var(--ink-3); font-style: italic; }
+  .dm-body { display: grid; grid-template-columns: 8.1in 2.3in 1fr; min-height: 0; }
+  .left { display: flex; flex-direction: column; min-height: 0; }
+  .box { padding: 0.12in 0.18in; }
+  .box .lab { font-family: var(--num); font-size: 14.5pt; font-weight: 700; display: block; margin-bottom: 0.02in; }
+  .box h3 { font-family: var(--din); font-size: 30pt; line-height: 1; font-weight: 700; }
+  .box p { font-size: 16pt; line-height: 1.27; }
+  .cur { background: var(--ink); color: #f2f3f1; } .cur .lab { color: #b4bcc4; }
+  .inp { background: var(--linen); color: var(--ink); box-shadow: inset 0 0 0 1.5pt var(--rule); } .inp .lab { color: var(--ink-3); }
+  .inp q { font-style: italic; quotes: "“" "”"; }
+  .perf { background: var(--kraft-1); color: var(--ink); flex: 1; } .perf .lab { color: var(--kraft-3); }
+  .up { height: 0.3in; position: relative; }
+  .up::before { content: ""; position: absolute; left: 50%; top: 0.1in; bottom: 0; border-left: 3pt solid var(--ink-2); }
+  .up::after { content: ""; position: absolute; left: 50%; top: 0; margin-left: -0.065in; margin-top: 0; border-bottom: 0.13in solid var(--ink-2); border-left: 0.08in solid transparent; border-right: 0.08in solid transparent; transform: translateX(1.5pt); }
+  .gap { height: 0.13in; }
+  .swap { display: grid; grid-template-columns: auto 1fr; gap: 0.12in; align-items: start; margin-top: 0.08in; padding: 0.07in 0.12in 0.07in 0; font-size: 15pt; line-height: 1.24; background: var(--sheet); color: var(--ink); }
+  .swap b { font-family: var(--din); font-size: 22pt; line-height: 1; color: #fff; padding: 0.07in 0.1in 0.02in; align-self: stretch; display: flex; align-items: center; margin: -0.07in 0; }
+  .swap.m2 { box-shadow: inset 0 0 0 2pt var(--m2); } .swap.m2 b { background: var(--m2); }
+  .swap.m3 { box-shadow: inset 0 0 0 2pt var(--m3); } .swap.m3 b { background: var(--m3); }
+  .sel { display: flex; flex-direction: column; align-items: center; padding: 0.5in 0.12in 0; text-align: center; }
+  .sel b { font-family: var(--din); font-size: 25pt; line-height: 1.02; }
+  .sel .line { width: 100%; height: 0.3in; position: relative; margin: 0.05in 0 0.1in; }
+  .sel .line::before { content: ""; position: absolute; left: 0.04in; right: 0.16in; top: 50%; border-top: 3pt solid var(--ink); }
+  .sel .line::after { content: ""; position: absolute; right: 0.02in; top: 50%; margin-top: -0.09in; border-left: 0.17in solid var(--ink); border-top: 0.09in solid transparent; border-bottom: 0.09in solid transparent; }
+  .sel span { font-size: 14pt; line-height: 1.26; color: var(--ink-2); }
+  .pool { border: 2pt solid var(--ink); padding: 0.08in 0.16in 0.15in; display: grid; grid-template-rows: auto 1fr; gap: 0.07in; min-height: 0; }
+  .pool > h3 { font-family: var(--din); font-size: 28pt; line-height: 1; padding-top: 0.05in; }
+  .pool-body { display: grid; grid-template-columns: 1fr 4.5in; gap: 0.2in; min-height: 0; }
+  .pool h4 { font-family: var(--num); font-size: 16pt; font-weight: 700; }
+  .pool h4 span { font-family: var(--text); font-weight: 400; font-style: italic; color: var(--ink-3); }
+  .elig, .inel { display: grid; grid-template-rows: auto 1fr; gap: 0.07in; }
+  .elig-body { display: grid; grid-template-columns: 1fr 3.1in; gap: 0.12in; }
+  .cands, .inel-list { display: flex; flex-direction: column; gap: 0.08in; }
+  .cand { flex: 1; background: var(--kraft-1); color: var(--ink); padding: 0.05in 0.15in; display: grid; grid-template-columns: 1fr 2.45in; gap: 0.14in; align-items: center; border-left: 0.09in solid var(--kraft-2); }
+  .cand h5 { font-family: var(--din); font-size: 26pt; line-height: 1; padding-top: 0.04in; }
+  .cand p { font-size: 14pt; line-height: 1.22; color: var(--ink-2); }
+  .cand.picked { box-shadow: 0 0 0 3pt var(--m1); border-left-color: var(--m1); }
+  .cand.gen { background: var(--kraft-3); border-left-color: #5d4322; color: #fff; } .cand.gen p { color: #eadcc6; }
+  .pick { font-family: var(--num); background: var(--m1); color: #fff; font-size: 12.5pt; padding: 0.01in 0.09in 0; margin-left: 0.1in; vertical-align: 0.05in; }
+  .prob { font-family: var(--num); font-size: 15pt; line-height: 1.1; }
+  .prob b { font-size: 19pt; }
+  .prob .bar { height: 0.1in; background: rgba(23,33,45,.14); margin-top: 0.05in; }
+  .prob .bar i { display: block; height: 100%; background: var(--m1); }
+  .cand.gen .prob .bar { background: rgba(255,255,255,.22); } .cand.gen .prob .bar i { background: #fff; }
+  .scorer { background: var(--m1); color: #fff; padding: 0.11in 0.15in; display: flex; flex-direction: column; gap: 0.07in; }
+  .scorer h5 { font-family: var(--din); font-size: 27pt; line-height: 1; }
+  .scorer p { font-size: 14.5pt; line-height: 1.24; }
+  .scorer .c { background: #fff; color: var(--ink); padding: 0.06in 0.1in; }
+  .scorer .eq2 { margin-top: auto; font-style: italic; border-top: 1.2pt solid rgba(255,255,255,.5); padding-top: 0.06in; }
+  .no { flex: 1; background: var(--linen); border: 1.5pt dashed var(--ink-3); color: var(--ink-2); padding: 0.05in 0.15in; display: flex; flex-direction: column; justify-content: center; }
+  .no h5 { font-family: var(--din); font-size: 25pt; line-height: 1; color: var(--ink-2); }
+  .no p { font-size: 14pt; line-height: 1.22; }
+  .legend { display: flex; gap: 0.36in; align-items: center; font-family: var(--num); font-size: 14.5pt; color: var(--ink-2); }
+
+  /* ── self-play strip ── */
+  .strip { display: grid; grid-template-columns: auto 1fr auto; gap: 0.36in; align-items: center; border-top: 2.5pt solid var(--ink); border-bottom: 1.5pt solid var(--rule); padding: 0 0.04in; }
+  .strip h3 { font-family: var(--din); font-size: 26pt; line-height: 0.98; padding-top: 0.05in; white-space: nowrap; }
+  .chain { display: flex; align-items: center; gap: 0.12in; font-size: 16pt; white-space: nowrap; }
+  .chain .to { width: 0.34in; height: 0; border-top: 2pt solid var(--ink-3); position: relative; flex: 0 0 auto; }
+  .chain .to::after { content: ""; position: absolute; right: -1pt; top: -0.07in; border-left: 0.1in solid var(--ink-3); border-top: 0.06in solid transparent; border-bottom: 0.06in solid transparent; }
+  .facts { display: flex; gap: 0.36in; }
+  .fact { display: flex; align-items: center; gap: 0.1in; }
+  .fact b { font-family: var(--din); font-size: 38pt; line-height: 1; padding-top: 0.07in; }
+  .fact span { font-size: 13pt; line-height: 1.18; color: var(--ink-2); max-width: 1.7in; }
+
+  /* ── three models ── */
+  .models { display: grid; grid-template-columns: 1.42fr 1fr 1fr; gap: 0.3in; min-height: 0; }
+  .col { background: var(--sheet); display: flex; flex-direction: column; min-height: 0; border-top: 0.16in solid var(--c); }
+  .col.m1 { --c: var(--m1); } .col.m2 { --c: var(--m2); } .col.m3 { --c: var(--m3); }
+  .col header { display: grid; grid-template-columns: auto 1fr; gap: 0.2in; align-items: center; padding: 0.11in 0.3in 0.05in; }
+  .col header b { font-family: var(--din); font-size: 62pt; line-height: 0.8; color: var(--c); padding-top: 0.15in; }
+  .col header h2 { font-family: var(--din); font-size: 38pt; line-height: 0.98; font-weight: 700; padding-top: 0.06in; }
+  .col header span { display: block; font-family: var(--text); font-size: 15.5pt; font-style: italic; font-weight: 400; color: var(--ink-2); line-height: 1.2; }
+  .cells { padding: 0.04in 0.3in 0.14in; display: flex; flex-direction: column; gap: 0.08in; flex: 1; min-height: 0; }
+  .cell h3 { font-family: var(--num); font-size: 16.5pt; font-weight: 700; line-height: 1.2; }
+  .cell p { font-size: 17pt; line-height: 1.3; }
+  .cell.result { border-top: 1.5pt solid var(--rule); padding-top: 0.08in; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .stamp { float: right; font-family: var(--text); font-size: 13.5pt; font-weight: 400; font-style: italic; color: var(--ink-3); }
+  .claim { font-size: 19pt !important; line-height: 1.2 !important; font-weight: 700; margin: 0.02in 0 0.03in; }
+  .chart { width: 100%; display: block; flex: 0 0 auto; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.2in; margin-top: 0.04in; border-top: 1.5pt solid var(--rule); padding-top: 0.05in; }
+  .tile { display: flex; align-items: center; gap: 0.1in; }
+  .tile b { font-family: var(--din); font-size: 34pt; line-height: 1; color: var(--c); padding-top: 0.07in; }
+  .tile span { font-size: 13pt; line-height: 1.17; color: var(--ink-2); }
+  .note { font-size: 15.5pt !important; line-height: 1.27 !important; color: var(--ink-2); margin-top: 0.05in; }
+  .rules { display: grid; grid-template-columns: 1fr auto 1.22fr; gap: 0.13in; align-items: stretch; margin-top: 0.05in; }
+  .rules .rb { padding: 0.07in 0.13in; font-size: 14.5pt; line-height: 1.24; }
+  .rules .rb b { display: block; font-family: var(--num); font-size: 14.5pt; }
+  .rules .learned { box-shadow: inset 0 0 0 2pt var(--m3); background: #fbf3e2; }
+  .rules .fixed { background: var(--linen); }
+  .rules .to { align-self: center; width: 0.3in; height: 0; border-top: 2pt solid var(--ink-3); position: relative; }
+  .rules .to::after { content: ""; position: absolute; right: -1pt; top: -0.07in; border-left: 0.1in solid var(--ink-3); border-top: 0.06in solid transparent; border-bottom: 0.06in solid transparent; }
+  code { font-family: var(--num); font-weight: 700; font-size: 0.95em; }
+  .eq { font-style: italic; white-space: nowrap; }
+
+  /* M1: how one decision becomes training data */
+  .m1body { display: grid; grid-template-columns: 7.5in 1fr; gap: 0.32in; flex: 1; min-height: 0; padding: 0.04in 0.3in 0.14in; }
+  .m1body .cells { padding: 0; }
+  .how { display: grid; grid-template-rows: auto 1fr auto; gap: 0.05in; border-right: 1.5pt solid var(--rule); padding-right: 0.3in; min-height: 0; }
+  .how h3 { font-family: var(--num); font-size: 16.5pt; font-weight: 700; line-height: 1.2; }
+  .how-body { display: grid; grid-template-columns: 2.75in 1fr; gap: 0.24in; min-height: 0; }
+  .how-body svg { width: 100%; height: 100%; display: block; }
+  .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; }
+  .steps li { display: grid; grid-template-columns: 0.34in 1fr; gap: 0.12in; font-size: 15.5pt; line-height: 1.27; }
+  .steps li > b { font-family: var(--din); font-size: 21pt; line-height: 0.34in; height: 0.34in; width: 0.34in; text-align: center; background: var(--m1); color: #fff; padding-top: 0.035in; }
+  .how .note { margin-top: 0; }
+
+  /* ── footer ── */
+  .foot { display: grid; grid-template-columns: 11.2in 1fr 9.6in; gap: 0; border-top: 2.5pt solid var(--ink); padding-top: 0.1in; }
+  .foot > div { padding: 0 0.3in; border-left: 1.5pt solid var(--rule); }
+  .foot > div:first-child { padding-left: 0.04in; border-left: 0; }
+  .foot > div:last-child { padding-right: 0.04in; }
+  .foot h2 { font-family: var(--din); font-size: 26pt; line-height: 1; margin-bottom: 0.03in; }
+  .status { width: 100%; border-collapse: collapse; font-size: 14.5pt; line-height: 1.2; }
+  .status th { text-align: left; font-family: var(--num); font-size: 13pt; color: var(--ink-3); font-weight: 700; padding: 0 0.1in 0.02in 0; }
+  .status td { padding: 0.015in 0.1in 0.015in 0; border-top: 1.2pt solid var(--rule); vertical-align: top; }
+  .status td:first-child { font-family: var(--din); font-size: 19pt; line-height: 1; padding-top: 0.05in; padding-bottom: 0; }
+  ol.road { margin: 0; padding-left: 0.28in; font-size: 14.5pt; line-height: 1.27; }
+  .limits { font-size: 14.5pt; line-height: 1.27; }
+  .last { display: grid; grid-template-columns: 1fr 1.25in; gap: 0.22in; }
+  .qr { border: 1.5pt dashed var(--ink-3); display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--num); font-size: 12pt; color: var(--ink-3); line-height: 1.2; height: 1.25in; align-self: center; }
+
+  svg text { font-family: "DIN Alternate", "Helvetica Neue", sans-serif; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- ───────────── header ───────────── -->
+  <section class="head">
+    <div class="label">
+      <h1>Fragile</h1>
+    </div>
+    <div class="who">
+      <h2>Distilling the LLM calls of an interactive drama into small local models</h2>
+      <p class="authors">Qinchuan Zhang, Haosen Cao, Haorui Li, Jingrui Ye, Daolong Yang, Zhonghui Chen</p>
+      <p class="course">University of Southern California. CSCI 566 Deep Learning and Its Applications, Fall 2026</p>
+    </div>
+    <div class="thesis">
+      <p>An LLM-driven interactive drama calls an LLM several times every turn. We use <b>self-play</b> to produce data, and train three small models that take over three of those calls.</p>
+      <div class="keys">
+        <span><i style="background:var(--m1)"></i>M1 chooses the next beat</span>
+        <span><i style="background:var(--m2)"></i>M2 understands what the player wrote</span>
+        <span><i style="background:var(--m3)"></i>M3 checks the narration before it is shown</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── centre: the drama manager, on one logged decision ───────────── -->
+  <section class="centre">
+    <div class="game">
+      <div class="shot" role="img" aria-label="Screenshot of the game: the dinner on the crate"></div>
+      <div class="txt">
+        <h3>A farewell dinner, served on a packing crate</h3>
+        <p>A turn-based interactive mystery in the lineage of <i>Façade</i>. The player writes freely what they say and do; the hosts are hiding why the fourth guest has not come.</p>
+        <p>20 authored beats, 5 endings, about 30 turns an evening. With LLM paths a turn takes 21 s at the median, 75 s at the 90th percentile.</p>
+      </div>
+    </div>
+
+    <div class="dm">
+      <div class="dm-title">
+        <h2>The drama manager, on one decision from a logged session</h2>
+        <span>self-play, turn 8, minute 4.5 of the evening; scores, probabilities and reasons as logged</span>
+      </div>
+      <div class="dm-body">
+        <div class="left">
+          <div class="box cur"><span class="lab">Current beat</span>
+            <h3>The Fourth Place Setting</h3>
+            <p>Four places are laid; one guest has not come. Story state: tension 1.5 (early), Mia's composure 0.15.</p></div>
+          <div class="up"></div>
+          <div class="box inp"><span class="lab">Player input</span>
+            <p>To Mia: <q>You've been quiet since I walked in. So which is it, Mia, the flaking, or the reason?</q></p>
+            <div class="swap m2"><b>M2</b><span>reads it: addressed to Mia; acts <i>criticize</i> and <i>ask</i>; topics Leo and the afternoon; suspicion 2 of 3; a valid move</span></div></div>
+          <div class="gap"></div>
+          <div class="box perf"><span class="lab">In-beat performance, by the LLM narrator</span>
+            <p>The beat fixes the dramatic intent and its steps; the LLM writes the actual lines. Rule-based reactions decide who answers the player, so the direction stays on rails and only the delivery flexes.</p>
+            <div class="swap m3"><b>M3</b><span>checks every segment of the draft: no secret told early, no words put in the player's mouth, no contradiction. Here 8 of 8 pass.</span></div></div>
+        </div>
+
+        <div class="sel">
+          <b>The beat ends: select the next one</b>
+          <div class="line"></div>
+          <span>Must-follow beats (a ringing phone, the knock at the door) and endings skip the pool.</span>
+        </div>
+
+        <div class="pool">
+          <h3>Beat pool</h3>
+          <div class="pool-body">
+            <div class="elig">
+              <h4>Eligible beats <span>preconditions hold in the current story state</span></h4>
+              <div class="elig-body">
+                <div class="cands">
+                  <div class="cand"><div><h5>Mia in the Kitchen</h5><p>“Best follows the player's care toward Mia and her near-breaking composure.”</p></div>
+                    <div class="prob">score 7.0, <b>p = 0.69</b><div class="bar"><i style="width:69%"></i></div></div></div>
+                  <div class="cand picked"><div><h5>Julian on the Balcony <span class="pick">sampled</span></h5><p>A private scene with Julian. Not the top score: the next beat is sampled, not maximised.</p></div>
+                    <div class="prob">score 3.0, <b>p = 0.30</b><div class="bar"><i style="width:30%"></i></div></div></div>
+                  <div class="cand"><div><h5>He Never Left</h5><p>“Too early and too total a reveal; it jumps the arc to crisis.”</p></div>
+                    <div class="prob">score 0.05, <b>p = 0.005</b><div class="bar"><i style="width:1%"></i></div></div></div>
+                  <div class="cand gen"><div><h5>Generate a new beat (LLM)</h5><p>Always on the list at low weight, for when nothing on the shelf fits.</p></div>
+                    <div class="prob">score 0.05, <b>p = 0.005</b><div class="bar"><i style="width:1%"></i></div></div></div>
+                </div>
+                <div class="scorer">
+                  <h5>The scorer weighs the candidates</h5>
+                  <p><b>A, a rule</b>: weight × how well the beat's tension change fits the target arc.</p>
+                  <p><b>B, an LLM offset</b>: an LLM reads the state and the recent turns. Used here; the quotes are its reasons.</p>
+                  <p class="c"><b>C, learned: this is M1.</b> score = exp(r(state, beat)), with no LLM call.</p>
+                  <p class="eq2">next beat ~ p ∝ score<sup>1/τ</sup></p>
+                </div>
+              </div>
+            </div>
+            <div class="inel">
+              <h4>Ineligible beats</h4>
+              <div class="inel-list">
+                <div class="no"><h5>Two Afternoons</h5><p>Needs a private scene with Mia or Julian first.</p></div>
+                <div class="no"><h5>The Knock</h5><p>Precondition: Nora's pressure ≥ 4. Now 0, so too early.</p></div>
+                <div class="no"><h5>Dinner on the Crate</h5><p>Already played this session.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--m1)"></i>M1 takes over the scorer</span>
+        <span><i style="background:var(--m2)"></i>M2 takes over the input-understanding LLM call</span>
+        <span><i style="background:var(--m3)"></i>M3 takes over the guard LLM call</span>
+        <span><i style="background:var(--kraft-1)"></i><i style="background:var(--kraft-3);margin-left:-0.06in"></i>cardboard: where an LLM acts; the darker, the more it decides</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── self-play strip ───────────── -->
+  <section class="strip">
+    <h3>Self-play: where all<br>training data comes from</h3>
+    <div class="chain">
+      <span>LLM players with sampled personalities</span><i class="to"></i>
+      <span>whole sessions through the unmodified engine</span><i class="to"></i>
+      <span>full logs</span><i class="to"></i>
+      <span>LLM teachers label</span><i class="to"></i>
+      <span>M1, M2, M3</span>
+    </div>
+    <div class="facts" id="selfplay-facts"></div>
+  </section>
+
+  <!-- ───────────── three models ───────────── -->
+  <section class="models">
+
+    <article class="col m1">
+      <header><b>M1</b><h2>Which beat should come next?<span>a learned beat scorer for the drama manager</span></h2></header>
+      <div class="m1body">
+        <div class="how">
+          <h3>How one decision becomes training data</h3>
+          <div class="how-body">
+            <!-- one logged session as a path of decision points; the story is frozen at one of them -->
+            <svg viewBox="0 0 250 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A logged session as a path of decisions; at one decision the candidates are paired and judged">
+              <g fill="none" stroke="#7a838d" stroke-width="2.5">
+                <path d="M125 44 L62 92 M125 44 V92 M125 44 L188 92"/>
+                <path d="M125 104 V140"/>
+                <path d="M125 152 L62 200 M125 152 V200 M125 152 L188 200"/>
+                <path d="M125 212 V246"/>
+              </g>
+              <g fill="#fff" stroke="#7a838d" stroke-width="2.5">
+                <circle cx="62" cy="98" r="9"/><circle cx="188" cy="98" r="9"/>
+                <circle cx="62" cy="206" r="9"/><circle cx="188" cy="206" r="9"/>
+              </g>
+              <g fill="#17212d"><circle cx="125" cy="38" r="12"/><circle cx="125" cy="98" r="9"/><circle cx="125" cy="146" r="12"/><circle cx="125" cy="206" r="9"/></g>
+              <circle cx="125" cy="260" r="14" fill="#fff" stroke="#9b2c3f" stroke-width="5"/>
+              <path d="M6 290 H244" stroke="#9b2c3f" stroke-width="3" stroke-dasharray="9 7"/>
+              <g fill="none" stroke="#7b5a31" stroke-width="2.5"><path d="M125 274 L52 338 M125 274 V338 M125 274 L198 338"/></g>
+              <g fill="#ecdcc0" stroke="#7b5a31" stroke-width="2.5"><rect x="26" y="338" width="52" height="38"/><rect x="99" y="338" width="52" height="38"/><rect x="172" y="338" width="52" height="38"/></g>
+              <g fill="none" stroke="#17212d" stroke-width="2.5"><path d="M125 376 V398 H88 V418 M198 376 V398 H162 V418"/></g>
+              <rect x="40" y="418" width="170" height="58" fill="#17212d"/>
+              <text x="125" y="443" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">LLM judge</text>
+              <text x="125" y="466" text-anchor="middle" font-size="16" fill="#d8dde2">A, B   then   B, A</text>
+              <path d="M125 476 V504" stroke="#17212d" stroke-width="2.5"/><path d="M117 498 L125 510 L133 498 Z" fill="#17212d"/>
+              <rect x="34" y="512" width="74" height="40" fill="#9b2c3f"/><rect x="142" y="512" width="74" height="40" fill="#fff" stroke="#7a838d" stroke-width="2.5"/>
+              <text x="71" y="538" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">preferred</text>
+              <text x="125" y="540" text-anchor="middle" font-size="24" font-weight="700" fill="#17212d">≻</text>
+              <text x="179" y="538" text-anchor="middle" font-size="16" fill="#47525f">rejected</text>
+              <path d="M125 552 V580" stroke="#17212d" stroke-width="2.5"/><path d="M117 574 L125 586 L133 574 Z" fill="#17212d"/>
+              <text x="125" y="614" text-anchor="middle" font-size="22" font-weight="700" fill="#9b2c3f">r(state, beat)</text>
+              <g font-size="15" fill="#47525f"><text x="8" y="284">history, fixed</text><text x="8" y="310" fill="#9b2c3f" font-weight="700">frozen here</text></g>
+            </svg>
+            <ol class="steps">
+              <li><b>1</b><span><b>Play.</b> LLM players play whole sessions. Each time a beat ends, the scorer weighs the candidates and one is sampled; the story goes on from there.</span></li>
+              <li><b>2</b><span><b>Freeze a decision.</b> A single choice cannot be judged without the evening so far, so the history above it is rebuilt from the log as text: state card, story ledger, recent turns.</span></li>
+              <li><b>3</b><span><b>Pair the candidates</b> of that moment, shown as content only, without ids, titles or tension labels.</span></li>
+              <li><b>4</b><span><b>Ask a judge.</b> An LLM judge reads the packet and says which of the two serves the story better, in both orders. The pair is kept only if the two verdicts agree.</span></li>
+              <li><b>5</b><span><b>Train a reward.</b> Bradley–Terry loss: the preferred beat must score higher. The beat sampled at play time is not the label.</span></li>
+            </ol>
+          </div>
+          <p class="note" id="m1-data"></p>
+        </div>
+        <div class="cells">
+          <div class="cell"><h3>Model</h3>
+            <p><span class="eq">P(b₊ ≻ b₋) = σ(r₊ − r₋)</span>. <b>C-linear</b>: 47 numeric features. <b>C-MLP</b>: the same features, one hidden layer. <b>C-LoRA</b>: Qwen2.5-0.5B with LoRA (r = 8, 1.08 M trainable parameters) reads the same text the judge reads.</p></div>
+          <div class="cell result"><h3>Results <span class="stamp" id="m1-stamp"></span></h3>
+            <p class="claim" id="m1-claim"></p>
+            <svg class="chart" id="m1-chart" role="img" aria-label="Agreement with the judge, with 95% confidence intervals"></svg>
+            <p class="note" id="m1-note"></p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="col m2">
+      <header><b>M2</b><h2>What did the player just do?<span>input understanding and compliance</span></h2></header>
+      <div class="cells">
+        <div class="cell"><h3>Data and labels</h3>
+          <p id="m2-data"></p></div>
+        <div class="cell"><h3>Model</h3>
+          <p><b>mDeBERTa-v3-base</b>, one encoder, many heads: token-level segmentation; per-segment act, target and topics; per-turn addressee, claims, suspicion; a 10-way validity head with a violation span.</p></div>
+        <div class="cell result"><h3>Results <span class="stamp" id="m2-stamp"></span></h3>
+          <p class="claim" id="m2-claim"></p>
+          <svg class="chart" id="m2-chart" role="img" aria-label="M2 understanding heads against the best baseline"></svg>
+          <div class="tiles" id="m2-tiles"></div>
+          <p class="note" id="m2-note"></p>
+        </div>
+      </div>
+    </article>
+
+    <article class="col m3">
+      <header><b>M3</b><h2>Is this passage allowed yet?<span>a guard for the narrator's draft</span></h2></header>
+      <div class="cells">
+        <div class="cell"><h3>Data and labels</h3>
+          <p id="m3-data"></p></div>
+        <div class="cell"><h3>Model: perception first, then rules</h3>
+          <div class="rules">
+            <div class="rb learned"><b>Learned</b>mDeBERTa heads per segment: which of 10 secrets it <i>states</i>, overreach, contradiction, and the span</div>
+            <i class="to"></i>
+            <div class="rb fixed"><b>Rules read the story state</b>stated fact not yet allowed: <code>premature_leak</code>; else <code>contradiction</code>; else <code>player_overreach</code>; else <code>consistent</code></div>
+          </div>
+          <p class="note">What is allowed changes as the story moves; the model never learns that, so new beats need no retraining.</p></div>
+        <div class="cell result"><h3>Results <span class="stamp" id="m3-stamp"></span></h3>
+          <p class="claim" id="m3-claim"></p>
+          <svg class="chart" id="m3-chart" role="img" aria-label="Passages sent back: clean ones against bad ones caught"></svg>
+          <p class="note" id="m3-note"></p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ───────────── footer ───────────── -->
+  <section class="foot">
+    <div>
+      <h2>Where each model stands</h2>
+      <table class="status" id="status"></table>
+    </div>
+    <div>
+      <h2>Next</h2>
+      <ol class="road" id="roadmap"></ol>
+    </div>
+    <div class="last">
+      <div class="limits">
+        <h2>Read the numbers with care</h2>
+        <div id="limits"></div>
+      </div>
+      <div class="qr">QR code:<br>repository<br>and demo</div>
+    </div>
+  </section>
+</div>
+
+<!-- Every number on the poster. Edit here after a new training run, then export again. -->
+<script type="application/json" id="poster-data">
+{
+  "selfplay": [
+    {"value": "56", "label": "sessions so far, about 1,500 turns"},
+    {"value": "$0.26", "label": "per session, DeepSeek engine roles"},
+    {"value": "420", "label": "sessions in the next round"}
+  ],
+  "m1": {
+    "stamp": "22 sessions, 38 pairs, Nov 2026",
+    "data": "<b>38 consistent pairs from 22 sessions</b> so far. The pipeline is versioned; a new self-play round joins with one command, and only the new pairs are judged.",
+    "claim": "The model that reads the story agrees with the judge most often.",
+    "axis": "Agreement with the judge (leave-one-session-out, 95% intervals)",
+    "methods": [
+      {"label": "C-LoRA", "value": 0.82, "lo": 0.69, "hi": 0.92, "ours": true},
+      {"label": "C-linear", "value": 0.74, "lo": 0.62, "hi": 0.86, "ours": true},
+      {"label": "C-MLP", "value": 0.68, "lo": 0.50, "hi": 0.80, "ours": true},
+      {"label": "B, LLM offset", "value": 0.70, "lo": 0.47, "hi": 0.87, "ours": false},
+      {"label": "A, rule", "value": 0.63, "lo": 0.48, "hi": 0.72, "ours": false}
+    ],
+    "note": "Paired on the same pairs, C-LoRA − A = +0.18 [+0.04, +0.36]. Its lead over B (+0.07) and C-linear (+0.08) is not significant. On sessions played by a different model, every method is near 0.6."
+  },
+  "m2": {
+    "stamp": "250 sessions, test 609 turns, Nov 2026",
+    "data": "<b>250 self-play sessions</b>, 7,265 player turns in English, Chinese and mixed, split by session. The teacher is the game's own review LLM. 687 turns are violations such as writing an NPC's lines or deciding one's own outcome.",
+    "claim": "Ahead of every baseline on 6 of 7 understanding heads.",
+    "legend": {"ours": "Ours (mean of 3 seeds)", "base": "Best baseline (rules, TF-IDF or frozen e5)"},
+    "heads": [
+      {"label": "Segmentation (char-F1)", "ours": 0.946, "base": 0.804},
+      {"label": "Addressee (accuracy)", "ours": 0.881, "base": 0.781},
+      {"label": "Topics (micro-F1)", "ours": 0.808, "base": 0.815},
+      {"label": "Claims (micro-F1)", "ours": 0.801, "base": 0.757},
+      {"label": "Suspicion (QWK)", "ours": 0.781, "base": 0.697},
+      {"label": "Dialogue acts (micro-F1)", "ours": 0.769, "base": 0.720},
+      {"label": "Answer to Nora (accuracy)", "ours": 0.731, "base": 0.699}
+    ],
+    "tiles": [
+      {"value": "1.4%", "label": "valid inputs wrongly rejected"},
+      {"value": "18.7%", "label": "violations missed (keyword rules: 67.1%)"},
+      {"value": "0.95", "label": "AUROC, valid against violation"}
+    ],
+    "note": "On a 103-turn hand-written seed set, compliance does not transfer: 40% of violations missed."
+  },
+  "m3": {
+    "stamp": "54 sessions, test 530 passages, Nov 2026",
+    "data": "<b>54 self-play sessions</b>, 12,772 narration segments, split by session; the test set is a later round. A Claude teacher labels perception only: what each segment states. Training adds rare violations: 850 verified LLM rewrites and 166 drafts the live guard blocked.",
+    "claim": "Catches more bad passages than the LLM guard, and sends back fewer clean ones.",
+    "x": "Clean passages sent back (lower is better)",
+    "y": "Bad passages caught",
+    "points": [
+      {"label": "Keyword rules", "x": 1.1, "y": 15.9, "kind": "base", "dx": 16, "dy": 9},
+      {"label": "DeepSeek guard (in the game now)", "x": 8.3, "y": 41.2, "kind": "base", "dx": 16, "dy": 20},
+      {"label": "TF-IDF + logistic regression", "x": 33.3, "y": 80.2, "kind": "base", "dx": -20, "dy": 8, "anchor": "end"},
+      {"label": "M3, self-play data only", "x": 5.5, "y": 66.5, "kind": "ours", "dx": 20, "dy": 32},
+      {"label": "M3, with rewrites and logged drafts", "x": 17.0, "y": 69.2, "kind": "ours", "dx": 24, "dy": 9},
+      {"label": "Second teacher (ceiling)", "x": 6.6, "y": 74.6, "kind": "ref", "dx": 18, "dy": -8}
+    ],
+    "note": "Premature leaks caught: <b>81.9%</b>, against 32.9% for the LLM guard. Contradiction is not learned yet (average precision near 0.1)."
+  },
+  "status": [
+    {"m": "M1", "c": "m1", "trained": "Three variants trained", "engine": "C-linear loads behind a flag; the default stays B"},
+    {"m": "M2", "c": "m2", "trained": "Trained, 3 seeds", "engine": "Not wired in; the game still calls the LLM"},
+    {"m": "M3", "c": "m3", "trained": "Trained, 3-seed ensemble", "engine": "Not wired in; the game still calls the LLM"}
+  ],
+  "roadmap": [
+    "Play the next self-play round (420 sessions on the fixed engine) and retrain all three models.",
+    "Label a small set by hand to calibrate the LLM teachers and the judge.",
+    "Wire M2 and M3 into the engine; measure latency and cost per turn.",
+    "Play full games under scorers A, B and C and compare the evenings, not only the pairs."
+  ],
+  "limits": [
+    "Every score is <b>agreement with an LLM teacher</b>, not with people.",
+    "Training data comes from the engine before its latest fixes; M1 has only 38 pairs.",
+    "Offline results only: no model has been measured inside a running game."
+  ]
+}
+</script>
+
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('poster-data').textContent);
+  const $ = id => document.getElementById(id);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (parent, tag, attrs = {}, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    parent.appendChild(n); return n;
+  };
+  const INK = css('--ink'), INK2 = css('--ink-2'), INK3 = css('--ink-3'), RULE = css('--rule'), BASE = css('--base');
+
+  $('selfplay-facts').innerHTML = D.selfplay.map(f => `<div class="fact"><b>${f.value}</b><span>${f.label}</span></div>`).join('');
+  for (const m of ['m1', 'm2', 'm3']) {
+    $(m + '-stamp').textContent = D[m].stamp;
+    $(m + '-data').innerHTML = D[m].data;
+    $(m + '-claim').textContent = D[m].claim;
+    $(m + '-note').innerHTML = D[m].note;
+  }
+  $('m2-tiles').innerHTML = D.m2.tiles.map(t => `<div class="tile"><b>${t.value}</b><span>${t.label}</span></div>`).join('');
+
+  // ── M1: point estimates with 95% intervals ──
+  (() => {
+    const svg = $('m1-chart'), C = css('--m1'), rows = D.m1.methods;
+    const W = 1000, top = 16, rh = 112, H = top + rows.length * rh + 104;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const x0 = 290, x1 = 880, lo = 0.4, hi = 1.0, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    const bottom = top + rows.length * rh;
+    for (let t = lo; t <= hi + 1e-9; t += 0.1) {
+      const chance = Math.abs(t - 0.5) < 1e-9;
+      el(svg, 'line', {x1: X(t), x2: X(t), y1: top, y2: bottom, stroke: chance ? INK3 : RULE, 'stroke-width': chance ? 2 : 1.5, 'stroke-dasharray': chance ? '7 6' : ''});
+      el(svg, 'text', {x: X(t), y: bottom + 42, 'font-size': 34, fill: INK3, 'text-anchor': 'middle'}, t.toFixed(1));
+    }
+    el(svg, 'text', {x: X(0.5) + 10, y: top + 30, 'font-size': 31, fill: INK3}, 'chance');
+    el(svg, 'text', {x: 0, y: bottom + 92, 'font-size': 32, fill: INK2}, D.m1.axis);
+    rows.forEach((r, i) => {
+      const y = top + i * rh + rh / 2, col = r.ours ? C : BASE;
+      el(svg, 'text', {x: x0 - 30, y: y + 13, 'font-size': 40, 'font-weight': 700, fill: i === 0 ? INK : INK2, 'text-anchor': 'end'}, r.label);
+      el(svg, 'line', {x1: X(r.lo), x2: X(r.hi), y1: y, y2: y, stroke: col, 'stroke-width': 7, 'stroke-linecap': 'round', opacity: 0.5});
+      el(svg, 'circle', {cx: X(r.value), cy: y, r: 18, fill: col, stroke: '#fff', 'stroke-width': 3});
+      el(svg, 'text', {x: X(r.hi) + 22, y: y + 14, 'font-size': 42, 'font-weight': 700, fill: INK}, r.value.toFixed(2));
+    });
+  })();
+
+  // ── M2: dot plot, ours against the best baseline per head ──
+  (() => {
+    const svg = $('m2-chart'), C = css('--m2'), rows = D.m2.heads;
+    const W = 1000, top = 44, rh = 38, H = top + rows.length * rh + 40;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const x0 = 330, x1 = 900, lo = 0.6, hi = 1.0, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    el(svg, 'circle', {cx: 12, cy: 15, r: 9, fill: C});
+    el(svg, 'text', {x: 30, y: 23, 'font-size': 22, fill: INK2}, D.m2.legend.ours);
+    el(svg, 'circle', {cx: 352, cy: 15, r: 9, fill: BASE});
+    el(svg, 'text', {x: 370, y: 23, 'font-size': 22, fill: INK2}, D.m2.legend.base);
+    for (let t = lo; t <= hi + 1e-9; t += 0.1) {
+      el(svg, 'line', {x1: X(t), x2: X(t), y1: top - 6, y2: top + rows.length * rh, stroke: RULE, 'stroke-width': 1.5});
+      el(svg, 'text', {x: X(t), y: top + rows.length * rh + 30, 'font-size': 21, fill: INK3, 'text-anchor': 'middle'}, t.toFixed(1));
+    }
+    rows.forEach((r, i) => {
+      const y = top + i * rh + rh / 2;
+      el(svg, 'text', {x: x0 - 22, y: y + 8, 'font-size': 23, fill: INK, 'text-anchor': 'end'}, r.label);
+      el(svg, 'line', {x1: X(r.base), x2: X(r.ours), y1: y, y2: y, stroke: INK3, 'stroke-width': 2.5});
+      el(svg, 'circle', {cx: X(r.base), cy: y, r: 9, fill: BASE, stroke: '#fff', 'stroke-width': 2});
+      el(svg, 'circle', {cx: X(r.ours), cy: y, r: 10, fill: C, stroke: '#fff', 'stroke-width': 2});
+      el(svg, 'text', {x: Math.max(X(r.ours), X(r.base)) + 20, y: y + 8, 'font-size': 24, 'font-weight': 700, fill: INK}, r.ours.toFixed(2));
+    });
+  })();
+
+  // ── M3: operating points, clean passages sent back against bad passages caught ──
+  (() => {
+    const svg = $('m3-chart'), C = css('--m3');
+    const W = 1000, H = 340, x0 = 96, x1 = 968, y0 = 264, y1 = 40;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const X = v => x0 + v / 40 * (x1 - x0), Y = v => y0 - v / 100 * (y0 - y1);
+    for (const t of [0, 25, 50, 75, 100]) {
+      el(svg, 'line', {x1: x0, x2: x1, y1: Y(t), y2: Y(t), stroke: RULE, 'stroke-width': 1.5});
+      el(svg, 'text', {x: x0 - 14, y: Y(t) + 8, 'font-size': 22, fill: INK3, 'text-anchor': 'end'}, t + '%');
+    }
+    for (const t of [0, 10, 20, 30, 40]) {
+      el(svg, 'line', {x1: X(t), x2: X(t), y1: y0, y2: y1, stroke: RULE, 'stroke-width': 1.5});
+      el(svg, 'text', {x: X(t), y: y0 + 30, 'font-size': 22, fill: INK3, 'text-anchor': 'middle'}, t + '%');
+    }
+    el(svg, 'text', {x: (x0 + x1) / 2, y: H - 14, 'font-size': 23, fill: INK2, 'text-anchor': 'middle'}, D.m3.x);
+    el(svg, 'text', {x: x0, y: 24, 'font-size': 23, fill: INK2}, D.m3.y + ' (up and to the left is better)');
+    for (const p of D.m3.points) {
+      const cx = X(p.x), cy = Y(p.y);
+      if (p.kind === 'ours') el(svg, 'circle', {cx, cy, r: 15, fill: C, stroke: '#fff', 'stroke-width': 3});
+      else if (p.kind === 'ref') el(svg, 'circle', {cx, cy, r: 11, fill: '#fff', stroke: INK2, 'stroke-width': 3});
+      else el(svg, 'circle', {cx, cy, r: 11, fill: BASE, stroke: '#fff', 'stroke-width': 2.5});
+      el(svg, 'text', {x: cx + p.dx, y: cy + p.dy, 'font-size': 23, 'font-weight': p.kind === 'ours' ? 700 : 400,
+                       fill: p.kind === 'ours' ? INK : INK2, 'text-anchor': p.anchor || 'start'}, p.label);
+    }
+  })();
+
+  $('status').innerHTML = '<tr><th></th><th>Training</th><th>In the engine</th></tr>' + D.status.map(s =>
+    `<tr><td style="color:var(--${s.c})">${s.m}</td><td>${s.trained}</td><td>${s.engine}</td></tr>`).join('');
+  $('roadmap').innerHTML = D.roadmap.map(r => `<li>${r}</li>`).join('');
+  $('limits').innerHTML = D.limits.map(l => `<p>${l}</p>`).join('');
+})();
+</script>
+</body>
+</html>
