@@ -1,6 +1,6 @@
 # Task 2 final write-up: M2 input understanding + compliance, M3 narration guard
 
-Status 2026-11-25. Training is finished; nothing here is wired into the engine yet.
+Status 2026-11-25. Training is finished; nothing here is wired into the engine yet. For the final report and the contribution statement, see also [`REPORT_NOTES.md`](REPORT_NOTES.md) (2026-12-01: contribution record, corrections to the poster, latency of the replaced calls, r1 shard-02).
 Owner: Haosen Cao (branch `m3-guard`). Written for the poster and the final report.
 
 | File | What it is |
