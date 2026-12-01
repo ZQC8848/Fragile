@@ -1,13 +1,14 @@
-# Self-play models (selfplay.md §2, §7.1). Committed; keys are not. A teammate fills one key in backend/.env
-# (see backend/.env.selfplay.example) and every engine role and player is configured from this file: during a
-# self-play run it overrides the LLM_*_<ROLE> settings of backend/.env, so every machine runs the same setup.
+# Self-play models (selfplay.md §2, §7.1). Committed; keys are not. Every engine role and every player is
+# configured from this file: during a self-play run it overrides the LLM_*_<ROLE> settings of backend/.env, so
+# every machine runs the same setups. Nobody edits it to run a shard: a session is played on the engine setup
+# and by the player model its manifest entry names, and `check` rejects a session whose record says otherwise.
 #
 # A profile's key is the first of `key_env` that is set. The later names are the per-role keys of an older
 # backend/.env, so a machine already set up for live play needs nothing new.
 #
-# Prices are USD per million tokens, ESTIMATES used for the --budget-usd cap and the cost report. Check the
-# providers' pricing pages before round 3 (selfplay.md S3); a token count is logged per call, so costs can be
-# recomputed afterwards. Subscription models cost 0 here: they spend the subscription's quota instead.
+# Prices are USD per million tokens, ESTIMATES used for the --budget-usd cap and the cost report; a token
+# count is logged per call, so costs can be recomputed afterwards. Subscription models cost 0 here: they
+# spend the subscription's quota instead (cap those with --max-tokens or --max-sessions).
 
 profiles:
   deepseek-flash:
@@ -22,59 +23,91 @@ profiles:
     model: deepseek-v4-pro
     key_env: [DEEPSEEK_API_KEY, LLM_API_KEY_PROPOSER, LLM_API_KEY_REVIEW]
     price: { input: 0.55, output: 2.20 }
-  # Moonshot (kimi-k2.6 player, kimi-k3 judge) was dropped on 2026-11-17: the account is not funded. The
-  # rounds played before that have no Kimi sessions either (pilot, base20, carc-test20).
-  # Subscription models through the local command lines; one session at a time, test split only.
-  claude:
+  # Moonshot (kimi-k2.6 player, kimi-k3 judge) was dropped on 2026-11-17: the account is not funded.
+  # Subscription models through the local command lines (`claude -p`, `codex exec`), on each teammate's own
+  # login. Claude models are named by their full id, never by an alias, so six machines run the same model.
+  claude-haiku:
     provider: claude_cli
-    model: sonnet
-    concurrency: 1
+    model: claude-haiku-5-5
+    price: { input: 0, output: 0 }
+  claude-sonnet:
+    provider: claude_cli
+    model: claude-sonnet-5-5
     price: { input: 0, output: 0 }
   claude-opus:
     provider: claude_cli
     model: claude-opus-5-5
-    concurrency: 1
     price: { input: 0, output: 0 }
   gpt:
     provider: codex_cli
-    model: ""  # empty: whatever `codex exec` uses by default
-    concurrency: 1
+    model: ""  # empty: the default of `codex exec`; the codex version is recorded with every session
     price: { input: 0, output: 0 }
-  # The third provider (selfplay.md S1): add it here once the key exists, then name it in `players.third`.
-  # qwen:
-  #   provider: openai
-  #   base_url: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
-  #   model: <model id>
-  #   key_env: [QWEN_API_KEY]
-  #   price: { input: 0, output: 0 }
 
-# Which profile each engine role uses during self-play (fixed, selfplay.md §2).
-engine_roles:
-  review: deepseek-flash
-  narrator: deepseek-flash
-  guard: deepseek-flash
-  tension: deepseek-flash
-  scorer: deepseek-flash
-  options: deepseek-flash
-  proposer: deepseek-v4-pro
-  # offline labelling only, never called while a session is played; cross-checked by Claude and GPT (annotation.md)
-  judge: deepseek-v4-pro
+# Engine setups (selfplay.md §2): which profile each engine role uses. One session runs on one setup, every
+# role and the narrator's fallback from the same family; setups are never mixed inside a session. The first
+# one is the default (older manifests without an `engine` field were played on it).
+#   narrator_fallback  the narrator's fallback chain, in order: a fresh call to the same model. What fails is
+#                      a cut-off reply or a dropped connection, which a new call fixes; a passage by another
+#                      family would break "one engine per session".
+#   concurrency        sessions of this engine played at once (default: run.concurrency)
+#   env                timeouts for this setup. A command-line call starts an agent process and takes several
+#                      times as long as an HTTP request, so those setups get a longer narration budget.
+engines:
+  deepseek:
+    roles:
+      review: deepseek-flash
+      narrator: deepseek-flash
+      guard: deepseek-flash
+      tension: deepseek-flash
+      scorer: deepseek-flash
+      options: deepseek-flash
+      proposer: deepseek-v4-pro
+    narrator_fallback: [deepseek-flash, deepseek-flash]
+  claude:
+    roles:
+      review: claude-haiku
+      narrator: claude-haiku
+      guard: claude-haiku
+      tension: claude-haiku
+      scorer: claude-haiku
+      options: claude-haiku
+      proposer: claude-sonnet
+    narrator_fallback: [claude-haiku, claude-haiku]
+    concurrency: 3
+    env: { NARRATOR_TURN_BUDGET_S: 420, LLM_TIMEOUT_NARRATOR_FALLBACK: 120, LLM_CLI_CONCURRENCY: 4 }
+  codex:
+    roles:
+      review: gpt
+      narrator: gpt
+      guard: gpt
+      tension: gpt
+      scorer: gpt
+      options: gpt
+      proposer: gpt
+    narrator_fallback: [gpt, gpt]
+    concurrency: 3
+    env: { NARRATOR_TURN_BUDGET_S: 420, LLM_TIMEOUT_NARRATOR_FALLBACK: 120, LLM_CLI_CONCURRENCY: 4 }
 
-# The narrator's fallback chain, in order (LLM_FALLBACK_NARRATOR): a fresh call to the same model, twice. The
-# live check showed what fails is a cut-off reply or a dropped connection, which a new call fixes, while the
-# slower models (v4-pro) never finish inside the 30 s fallback timeout; and a passage by another
-# model would break "the narrator is fixed" (selfplay.md §2).
-narrator_fallback: [deepseek-flash, deepseek-flash]
+# Offline labelling only, never called while a session is played (annotation.md, ml/m1/judge.py).
+judge: deepseek-v4-pro
 
-players:
-  # shares of the API sessions in a round; `third` takes its share once it names a profile, until then its
-  # share is split evenly between the first two
-  shares: { deepseek-flash: 0.35, deepseek-v4-pro: 0.25, third: 0.25 }
-  third: null
-  # sessions played by these models go to the test split only (the unseen-player test, selfplay.md §2)
-  test_only: [claude, claude-opus, gpt]
-  # subscription models are added on top of the API sessions, a fixed number per round (`manifest --subscription`)
-  subscription: [claude, gpt]
+# What `manifest` deals out (selfplay.md §7): each engine's share of the round's sessions, and inside an
+# engine the share of each player model. A round fixes only who plays what; it assigns no train / dev / test
+# split (`split` is "unassigned" in the manifest): whoever trains a model splits by session afterwards, with
+# the engine, player model, DM policy and persona stratum of every session on record.
+#   deepseek is the small baseline on the setup of the earlier rounds, which is what makes this round
+#   comparable with them; it is the only part that needs a funded DEEPSEEK_API_KEY.
+plan:
+  engines:
+    claude:
+      share: 0.45
+      players: { claude-haiku: 0.4, claude-sonnet: 0.2, gpt: 0.4 }
+    codex:
+      share: 0.45
+      players: { claude-haiku: 0.4, claude-sonnet: 0.2, gpt: 0.4 }
+    deepseek:
+      share: 0.10
+      players: { deepseek-flash: 0.6, deepseek-v4-pro: 0.4 }
 
 # DM policy mix (selfplay.md §6); scorer = rule | llm | random
 dm:
@@ -82,9 +115,6 @@ dm:
   - { policy: A, scorer: rule, tau: 1.0, share: 0.3 }
   - { policy: explore_random, scorer: random, tau: 1.0, share: 0.1 }
   - { policy: explore_hot, scorer: llm, tau: 2.0, share: 0.1 }
-
-# train / dev / test shares for the sessions not reserved for test
-splits: { train: 0.7, dev: 0.15, test: 0.15 }
 
 run:
   concurrency: 6

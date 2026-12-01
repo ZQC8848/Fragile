@@ -69,6 +69,11 @@ FALLBACK_TIMEOUT_S = 30.0
 #: a command-line call starts an agent process: slower than an HTTP request
 CLI_TIMEOUT_S = 180.0
 CLI_PROVIDERS = {"claude_cli": "claude", "codex_cli": "codex"}
+#: command-line processes of one provider running at once, over every role and session of this process
+#: (LLM_CLI_CONCURRENCY overrides): each call starts an agent process, and a subscription throttles bursts
+CLI_CONCURRENCY = 4
+#: how the command lines word a reached usage limit (lower case); matched in their error output only
+QUOTA_WORDS = ("usage limit", "usage_limit", "limit reached", "rate limit", "rate_limit", "hit your limit", "quota")
 #: the only environment a command-line provider sees: enough to find the binary and its login
 _CLI_ENV = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TERM", "TMPDIR", "SHELL", "CLAUDE_CONFIG_DIR", "CODEX_HOME")
 
@@ -100,6 +105,16 @@ def load_env() -> None:
 
 class LLMError(RuntimeError):
     pass
+
+
+class LLMQuotaError(LLMError):
+    """A command-line provider reported that the subscription's usage limit is reached. Unlike any other
+    provider error it is never retried and never answered by a fallback or a rule: it travels up to whoever
+    runs the session, because every further call would fail the same way until the limit resets."""
+
+    def __init__(self, provider: str, message: str):
+        super().__init__(f"{provider}: usage limit reached: {message}")
+        self.provider = provider
 
 
 @dataclass
@@ -246,19 +261,45 @@ def _log_usage(res: LLMResult) -> None:
         usage.append({"role": res.role, "provider": res.provider, "model": res.model, **(res.usage or {"input_tokens": 0, "output_tokens": 0})})
 
 
-def _parse_claude_cli(stdout: str) -> tuple[str, dict[str, int] | None]:
-    """`claude -p --output-format json`: one result object; `structured_output` when a schema was given."""
+def is_quota_message(text: str) -> bool:
+    low = text.lower()
+    return any(w in low for w in QUOTA_WORDS)
+
+
+def _cli_failure(provider: str, message: str) -> LLMError:
+    """The error for a failed command-line call: a usage limit is told apart from everything else."""
+    if is_quota_message(message):
+        return LLMQuotaError(provider, message[:300])
+    return LLMError(f"{CLI_PROVIDERS[provider]} failed: {message[:300]}")
+
+
+_cli_gates: dict[tuple[int, str], asyncio.Semaphore] = {}
+
+
+def _cli_gate(provider: str) -> asyncio.Semaphore:
+    """One semaphore per provider and event loop."""
+    key = (id(asyncio.get_running_loop()), provider)
+    if key not in _cli_gates:
+        _cli_gates[key] = asyncio.Semaphore(max(1, int(os.getenv("LLM_CLI_CONCURRENCY") or CLI_CONCURRENCY)))
+    return _cli_gates[key]
+
+
+def _parse_claude_cli(stdout: str) -> tuple[str, dict[str, Any] | None]:
+    """`claude -p --output-format json`: one result object; `structured_output` when a schema was given.
+    The usage also names the model(s) that answered (`models`), as the command line reports them."""
     try:
         d = json.loads(stdout)
     except json.JSONDecodeError:
         raise LLMError(f"claude printed no JSON result: {stdout[:200]!r}") from None
     if d.get("is_error"):
-        raise LLMError(f"claude reported an error: {str(d.get('result'))[:300]}")
+        raise _cli_failure("claude_cli", f"claude reported an error: {d.get('result')}")
     u = d.get("usage") or {}
-    usage = {
+    usage: dict[str, Any] = {
         "input_tokens": int(u.get("input_tokens", 0)) + int(u.get("cache_creation_input_tokens", 0)) + int(u.get("cache_read_input_tokens", 0)),
         "output_tokens": int(u.get("output_tokens", 0)),
     }
+    if isinstance(d.get("modelUsage"), dict) and d["modelUsage"]:
+        usage["models"] = sorted(d["modelUsage"])
     if d.get("structured_output") is not None:
         return json.dumps(d["structured_output"], ensure_ascii=False), usage
     return str(d.get("result") or ""), usage
@@ -269,13 +310,19 @@ def _allows_null(schema: dict[str, Any]) -> bool:
     return t == "null" or (isinstance(t, list) and "null" in t) or any(_allows_null(x) for x in schema.get("anyOf", []))
 
 
+#: JSON-schema keywords OpenAI's strict structured outputs reject ("... is not permitted when strict is true").
+#: A value that is itself an object is a property of that name, not the keyword, and is kept.
+_STRICT_UNSUPPORTED = ("uniqueItems",)
+
+
 def _strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
     """OpenAI's strict structured outputs (codex --output-schema): every object lists all its properties as
     required and allows no others; a property that was optional becomes nullable instead."""
     if not isinstance(schema, dict):
         return schema
+    # strict mode refuses these keywords outright; the reply is still validated against the full schema
     out = {k: _strict_schema(v) if isinstance(v, dict) else [_strict_schema(x) for x in v] if isinstance(v, list) and k == "anyOf" else v
-           for k, v in schema.items()}
+           for k, v in schema.items() if k not in _STRICT_UNSUPPORTED or isinstance(v, dict)}
     if out.get("type") == "object" and "properties" in out:
         required = set(schema.get("required", []))
         props = {}
@@ -287,9 +334,28 @@ def _strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _strictable(schema: Any) -> bool:
+    """Can strict mode express this schema at all? It cannot when an object is free-form (no `properties`),
+    as a proposed beat is: such a call goes out without --output-schema and is validated afterwards."""
+    if isinstance(schema, list):
+        return all(_strictable(x) for x in schema)
+    if not isinstance(schema, dict):
+        return True
+    t = schema.get("type")
+    if (t == "object" or (isinstance(t, list) and "object" in t)) and "properties" not in schema:
+        return False
+    return all(_strictable(v) for k, v in schema.items() if k in ("items", "anyOf")) and all(
+        _strictable(v) for v in (schema.get("properties") or {}).values())
+
+
 def _prune_nulls(data: Any, schema: dict[str, Any]) -> Any:
-    """Undo _strict_schema on a reply: drop the nulls it forced into properties that were only optional."""
-    if not isinstance(data, dict) or not isinstance(schema, dict):
+    """Undo _strict_schema on a reply: drop the nulls it forced into properties that were only optional,
+    at any depth (objects inside arrays included: a narrator segment's `speaker`)."""
+    if not isinstance(schema, dict):
+        return data
+    if isinstance(data, list):
+        return [_prune_nulls(x, schema.get("items") or {}) for x in data]
+    if not isinstance(data, dict):
         return data
     props = schema.get("properties") or {}
     out = {}
@@ -416,6 +482,8 @@ class LLMClient:
             t0 = time.perf_counter()
             try:
                 res = await self.call_text(system, prompt, temperature=temperature, json_mode=True, prompt_version=prompt_version, schema=schema)
+            except LLMQuotaError:
+                raise
             except Exception as e:  # noqa: BLE001 - a provider error (4xx, 5xx, timeout) gets the same retry, then the fallback
                 p = self.config.effective_provider
                 res = LLMResult(self.config.role, p, "mock" if p == "mock" else self.config.model, prompt_version)
@@ -628,24 +696,36 @@ class LLMClient:
                        "-s", "read-only", "-C", str(work), "--json", "-o", str(last)]
                 if self.config.model not in ("", "default"):
                     cmd += ["-m", self.config.model]
+                if schema is not None and not _strictable(schema):
+                    schema = None  # the prompt asks for JSON and call_json validates the reply
                 if schema is not None:
                     (Path(tmp) / "schema.json").write_text(json.dumps(_strict_schema(schema)), encoding="utf-8")
                     cmd += ["--output-schema", str(Path(tmp) / "schema.json")]
                 # codex exec has no system prompt option: the instructions go first in the one prompt
                 stdin = f"{system}\n\nDo not run commands or use tools; answer directly.\n\n{user}"
-            proc = await asyncio.create_subprocess_exec(
-                *cmd, cwd=work, env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            try:
-                out, err = await asyncio.wait_for(proc.communicate(stdin.encode("utf-8")), self.timeout_s())
-            except BaseException:
-                if proc.returncode is None:
-                    proc.kill()
-                    await proc.wait()
-                raise
+            async with _cli_gate(provider):
+                proc = await asyncio.create_subprocess_exec(
+                    *cmd, cwd=work, env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                )
+                try:
+                    out, err = await asyncio.wait_for(proc.communicate(stdin.encode("utf-8")), self.timeout_s())
+                except BaseException:
+                    if proc.returncode is None:
+                        proc.kill()
+                        await proc.wait()
+                    raise
             if proc.returncode != 0:
-                tail = _codex_error(out.decode("utf-8", "replace")) or (err or out).decode("utf-8", "replace").strip()[-300:]
-                raise LLMError(f"{CLI_PROVIDERS[provider]} exited with {proc.returncode}: {tail}")
+                text_out = out.decode("utf-8", "replace")
+                if provider == "claude_cli":
+                    # a reached limit is an error result on stdout with a non-zero exit
+                    try:
+                        _parse_claude_cli(text_out)
+                    except LLMQuotaError:
+                        raise
+                    except LLMError:
+                        pass
+                tail = _codex_error(text_out) or (err or out).decode("utf-8", "replace").strip()[-300:]
+                raise _cli_failure(provider, f"exited with {proc.returncode}: {tail}")
             if provider == "claude_cli":
                 return _parse_claude_cli(out.decode("utf-8", "replace"))
             text = last.read_text(encoding="utf-8") if last.exists() else ""

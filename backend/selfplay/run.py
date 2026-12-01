@@ -3,7 +3,7 @@ turn loop, no frontend and no WebSocket.
 
     data/selfplay_raw/<round>/<shard>/<session>/    the session's own logs (turns, decisions, events,
                                                     session.json) plus
-        persona.json      the manifest entry: persona, player model, DM policy, split, seed
+        persona.json      the manifest entry: persona, engine setup, player model, DM policy, seed
         player.jsonl      one line per player attempt: what it saw (minus the passages), wrote, and what happened
         selfplay.json     status, ending, turns, tokens and cost per model, timings, git commit, prompt versions
     data/selfplay_raw/<round>/<shard>/_ledger.jsonl one line per session attempt with its cost: the budget
@@ -11,6 +11,14 @@ turn loop, no frontend and no WebSocket.
 A session is done when its selfplay.json says ended, max_turns or error; running the same shard again skips
 those and plays the rest from the start (an interrupted session is replayed whole; with the response cache
 on, its earlier calls cost nothing). Errors are final unless --retry-errors.
+
+Every session names its engine setup (profiles.yaml `engines`). The engine roles are configured per process,
+so a shard is played one engine at a time: all of its `claude` sessions, then all of its `codex` sessions, and
+so on; --engine plays only the named ones.
+
+A subscription's usage limit is not an error: the session that met it is marked `paused` (not final, so it is
+replayed on the next run), no further session that needs that provider is started, and the sessions of the
+other engines go on. Run the same command again once the limit has reset.
 
 Caps: --budget-usd stops starting sessions once the ledger reaches it, and aborts the running ones at 125%
 (they are replayed next time). --max-tokens does the same on tokens, --max-sessions limits how many
@@ -32,10 +40,11 @@ from pathlib import Path
 from typing import Any
 
 from app.session import Session
-from engine.llm import USAGE, LLMOutputError, load_prompt
+from engine.llm import USAGE, LLMOutputError, LLMQuotaError, load_prompt
+from engine.llm.client import CLI_PROVIDERS
 from engine.paths import DATA_DIR, REPO_ROOT
 
-from .manifest import current_prompt_versions
+from .manifest import current_prompt_versions, engine_of
 from .persona import Persona, PersonaGenerator
 from .profiles import Profile, Profiles
 
@@ -57,6 +66,17 @@ def git_info() -> dict[str, Any]:
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=False).stdout.strip()
 
     return {"commit": git("rev-parse", "HEAD") or None, "dirty": bool(git("status", "--porcelain", "--untracked-files=no"))}
+
+
+def cli_versions(providers: set[str]) -> dict[str, str]:
+    """`claude --version` / `codex --version` for the command-line providers a run uses: an unnamed default
+    model is whatever that version ships, so the version is part of a session's record."""
+    out = {}
+    for provider in sorted(providers & set(CLI_PROVIDERS)):
+        exe = CLI_PROVIDERS[provider]
+        r = subprocess.run([exe, "--version"], capture_output=True, text=True, check=False) if shutil.which(exe) else None
+        out[exe] = (r.stdout.strip() or r.stderr.strip())[:80] if r else "not installed"
+    return out
 
 
 def now() -> str:
@@ -254,6 +274,8 @@ def usage_summary(usage: list[dict[str, Any]], profiles: Profiles) -> dict[str, 
         row["input_tokens"] += int(u.get("input_tokens", 0))
         row["output_tokens"] += int(u.get("output_tokens", 0))
         row["roles"][u["role"]] = row["roles"].get(u["role"], 0) + 1
+        if u.get("models"):  # what the command line says answered, next to the model that was asked for
+            row["reported_models"] = sorted(set(row.get("reported_models", [])) | set(u["models"]))
         p = profiles.price_of(u["provider"], u["model"])
         row["cost_usd"] += p.cost(int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))) if p else 0.0
         row["priced"] = p is not None
@@ -269,7 +291,7 @@ def usage_summary(usage: list[dict[str, Any]], profiles: Profiles) -> dict[str, 
 # =============================================================================================== one session
 async def play_session(entry: dict[str, Any], header: dict[str, Any], root: Path, profiles: Profiles, gen: PersonaGenerator,
                        spend: Spend, *, max_turns: int, cache: bool = True, git: dict[str, Any] | None = None,
-                       mock_handler=None) -> dict[str, Any]:
+                       mock_handler=None, cli: dict[str, str] | None = None) -> dict[str, Any]:
     sid = entry["id"]
     d = root / sid
     if d.exists():
@@ -278,12 +300,15 @@ async def play_session(entry: dict[str, Any], header: dict[str, Any], root: Path
     (d / "persona.json").write_text(json.dumps({**{k: header[k] for k in ("round", "tag") if k in header},
                                                 "shard": header.get("shard"), **entry}, indent=1, ensure_ascii=False), encoding="utf-8")
     profile = profiles[entry["player_profile"]]
+    engine = engine_of(entry, profiles)
     usage: list[dict[str, Any]] = []
     token = USAGE.set(usage)
     t0 = time.perf_counter()
     info: dict[str, Any] = {
         "session": sid, "round": header.get("round"), "shard": header.get("shard"), "status": "running",
-        "split": entry["split"], "player_profile": profile.name, "player_model": profile.model or profile.provider,
+        "split": entry.get("split"), "engine": engine, "engine_roles": profiles.models_of(engine),
+        "player_profile": profile.name, "player_model": profile.model or profile.provider,
+        "player_provider_model": f"{profile.provider}:{profile.model or 'default'}", "cli": cli or {},
         "dm": entry["dm"], "started": now(), "git": git or git_info(), "prompt_versions": current_prompt_versions(),
         "generator_version": entry["persona"]["generator_version"], "profiles_hash": profiles.hash,
     }
@@ -319,6 +344,9 @@ async def play_session(entry: dict[str, Any], header: dict[str, Any], root: Path
               player=player.counts, finished=now())
     except BudgetExceeded as e:
         write(status="aborted", error=str(e), player=player.counts, finished=now())
+    except LLMQuotaError as e:
+        # not this session's fault and not final: it is replayed once the subscription's limit has reset
+        write(status="paused", error=str(e), quota_provider=e.provider, player=player.counts, finished=now())
     except Exception as e:  # noqa: BLE001 - one session's crash is recorded and never stops the shard
         write(status="error", error=f"{e.__class__.__name__}: {e}", traceback=traceback.format_exc()[-4000:],
               player=player.counts, finished=now())
@@ -339,6 +367,13 @@ def session_status(d: Path) -> str | None:
         return None
 
 
+def providers_of(entry: dict[str, Any], profiles: Profiles) -> set[str]:
+    """Every provider a session calls: its engine's roles and fallbacks, and its player."""
+    engine = engine_of(entry, profiles)
+    names = set(profiles.roles_of(engine).values()) | set(profiles.engine(engine).get("narrator_fallback") or [])
+    return {profiles[n].provider for n in names | {entry["player_profile"]}}
+
+
 def available(profile: Profile) -> tuple[bool, str]:
     if profile.provider == "mock":
         return True, "mock"
@@ -351,9 +386,9 @@ def available(profile: Profile) -> tuple[bool, str]:
 async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profiles: Profiles | None = None,
                     concurrency: int | None = None, budget_usd: float | None = None, max_tokens: int | None = None,
                     max_sessions: int | None = None, max_turns: int | None = None, retry_errors: bool = False,
-                    only: set[str] | None = None, cache: bool = True, mock_handler=None, progress=print) -> dict[str, Any]:
+                    only: set[str] | None = None, engines: set[str] | None = None, cache: bool = True, mock_handler=None,
+                    progress=print) -> dict[str, Any]:
     prof = profiles or Profiles()
-    prof.apply_engine_roles(cache=cache)
     gen = PersonaGenerator()
     shard = manifest.get("shard") or "all"
     root = Path(raw_dir) / manifest["round"] / shard
@@ -362,14 +397,19 @@ async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profil
     git = git_info()
     max_turns = int(max_turns or prof.run.get("max_turns", 60))
 
-    for role, name in prof.engine_roles.items():
-        ok, why = available(prof[name])
-        if not ok:
-            raise RuntimeError(f"engine role {role} ({name}) is not usable here: {why}; run `python -m selfplay doctor`")
+    # which engines can run here at all: every role and fallback of the setup needs its key or command line
+    engine_ok: dict[str, tuple[bool, str]] = {}
+    for name in dict.fromkeys(engine_of(e, prof) for e in manifest["sessions"]):
+        bad = [(n, why) for n in sorted(set(prof.roles_of(name).values()) | set(prof.engine(name).get("narrator_fallback") or []))
+               for ok, why in [available(prof[n])] if not ok]
+        engine_ok[name] = (not bad, "; ".join(f"{n}: {why}" for n, why in bad))
 
     todo, skipped, unavailable = [], [], {}
     for entry in manifest["sessions"]:
         if only and entry["id"] not in only:
+            continue
+        engine = engine_of(entry, prof)
+        if engines and engine not in engines:
             continue
         status = session_status(root / entry["id"])
         if status in FINAL and not (retry_errors and status == "error"):
@@ -380,6 +420,9 @@ async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profil
             info = json.loads((root / entry["id"] / "selfplay.json").read_text(encoding="utf-8"))
             if status == "running":
                 spend.close(entry["id"], "interrupted", info.get("usage", {}).get("cost_usd", 0), info.get("usage", {}).get("tokens", 0))
+        if not engine_ok[engine][0]:
+            unavailable[entry["id"]] = f"engine {engine}: {engine_ok[engine][1]}"
+            continue
         ok, why = available(prof[entry["player_profile"]])
         if not ok:
             unavailable[entry["id"]] = why
@@ -388,12 +431,15 @@ async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profil
     if max_sessions is not None:
         todo = todo[:max_sessions]
 
-    sem = asyncio.Semaphore(int(concurrency or prof.run.get("concurrency", 6)))
+    cli = cli_versions({p for e in todo for p in providers_of(e, prof)})
     per_profile = {n: asyncio.Semaphore(p.concurrency) for n, p in prof.profiles.items() if p.concurrency}
     results: list[dict[str, Any]] = []
     not_started: list[str] = []
+    #: providers whose usage limit was met during this run, and the sessions left for the next run because of it
+    limited: set[str] = set()
+    paused: list[str] = []
 
-    async def one(entry: dict[str, Any]) -> None:
+    async def one(entry: dict[str, Any], sem: asyncio.Semaphore) -> None:
         gate = per_profile.get(entry["player_profile"])
         if gate is not None:
             await gate.acquire()
@@ -402,10 +448,18 @@ async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profil
                 if spend.over():
                     not_started.append(entry["id"])
                     return
-                progress(f"start  {entry['id']}  {entry['player_profile']}  dm {entry['dm']['policy']}  {entry['split']}")
+                if limited & providers_of(entry, prof):
+                    paused.append(entry["id"])
+                    return
+                progress(f"start  {entry['id']}  engine {engine_of(entry, prof)}  player {entry['player_profile']}  dm {entry['dm']['policy']}")
                 info = await play_session(entry, manifest, root, prof, gen, spend, max_turns=max_turns, cache=cache, git=git,
-                                          mock_handler=mock_handler)
+                                          mock_handler=mock_handler, cli=cli)
                 results.append(info)
+                if info["status"] == "paused":
+                    limited.add(info.get("quota_provider") or "?")
+                    paused.append(entry["id"])
+                    progress(f"paused    {entry['id']}  {info.get('error')}")
+                    return
                 usd, _ = spend.total()
                 progress(f"{info['status']:<9} {entry['id']}  ending {info.get('ending')}  turns {info.get('turns')}  "
                          f"{info['wall_s']:.0f}s  ${info['usage']['cost_usd']:.3f}  (shard ${usd:.2f})")
@@ -413,11 +467,19 @@ async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profil
             if gate is not None:
                 gate.release()
 
-    await asyncio.gather(*(one(e) for e in todo))
+    # the engine roles are set per process (environment + cached role clients): one engine at a time
+    for engine in dict.fromkeys(engine_of(e, prof) for e in todo):
+        group = [e for e in todo if engine_of(e, prof) == engine]
+        prof.apply_engine_roles(engine, cache=cache)
+        sem = asyncio.Semaphore(int(concurrency or prof.engine(engine).get("concurrency") or prof.run.get("concurrency", 6)))
+        progress(f"engine {engine}: {len(group)} sessions")
+        await asyncio.gather(*(one(e, sem) for e in group))
     usd, tokens = spend.total()
+    played = [r for r in results if r["status"] != "paused"]
     return {
-        "round": manifest["round"], "shard": shard, "dir": str(root), "played": len(results),
-        "statuses": {k: sum(r["status"] == k for r in results) for k in sorted({r["status"] for r in results})},
+        "round": manifest["round"], "shard": shard, "dir": str(root), "played": len(played),
+        "statuses": {k: sum(r["status"] == k for r in played) for k in sorted({r["status"] for r in played})},
         "skipped_done": len(skipped), "unavailable": unavailable, "not_started_budget": not_started,
+        "paused_usage_limit": sorted(paused), "usage_limit_reached": sorted(limited),
         "spent_usd": round(usd, 4), "tokens": tokens, "git": git,
     }

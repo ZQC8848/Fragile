@@ -1,4 +1,4 @@
-"""`python -m selfplay doctor`: can this machine run self-play, and which sessions (selfplay.md §7.1)?
+"""`python -m selfplay doctor`: can this machine run self-play, and which engines' sessions (selfplay.md §7.1)?
 
 Checks the Python packages, git, each profile's key and endpoint (a free GET /models), and whether the
 claude and codex command lines are installed. `--probe` also asks each command line for one tiny JSON
@@ -70,7 +70,8 @@ def check(probe: bool = False, profiles: Profiles | None = None) -> dict[str, An
     rows.append(("git", git.returncode == 0, git.stdout.strip()[:10] or "not a git checkout"))
 
     status: dict[str, tuple[bool, str]] = {}
-    needed = set(prof.engine_roles.values()) | set(prof.player_shares()) | set(prof.players.get("subscription") or [])
+    planned = list(prof.engine_shares())
+    needed = set().union(*(prof.needed_profiles(e) for e in planned))
     for name in sorted(needed):
         p = prof[name]
         if p.provider == "mock":
@@ -81,9 +82,9 @@ def check(probe: bool = False, profiles: Profiles | None = None) -> dict[str, An
             status[name] = _endpoint(p)
         rows.append((f"profile: {name}", *status[name]))
 
-    engine_ok = all(status[n][0] for n in set(prof.engine_roles.values()))
-    players = {n: status[n][0] and engine_ok for n in sorted(set(prof.player_shares()) | set(prof.players.get("subscription") or []))}
-    return {"rows": rows, "engine_ok": engine_ok, "players": players}
+    # an engine runs here when every profile its sessions can call does: its roles, fallbacks and players
+    engines = {e: sorted(n for n in prof.needed_profiles(e) if not status[n][0]) for e in planned}
+    return {"rows": rows, "engine_ok": any(not bad for bad in engines.values()), "engines": engines}
 
 
 def report(result: dict[str, Any]) -> str:
@@ -91,12 +92,14 @@ def report(result: dict[str, Any]) -> str:
     for what, ok, note in result["rows"]:
         lines.append(f"  {'ok ' if ok else 'NO '} {what:<26} {note}")
     lines.append("")
+    for engine, bad in result["engines"].items():
+        lines.append(f"  {'ok ' if not bad else 'NO '} engine: {engine:<19} "
+                     + ("its sessions can be played here" if not bad else f"cannot run here: fix {', '.join(bad)}"))
+    lines.append("")
     if not result["engine_ok"]:
-        lines.append("The engine roles cannot run here, so no session can: fix the profiles marked NO above.")
+        lines.append("No engine can run here, so no session can: fix the profiles marked NO above.")
+    elif any(result["engines"].values()):
+        lines.append("The runner skips the sessions of the engines marked NO and reports them as unavailable.")
     else:
-        can = [n for n, ok in result["players"].items() if ok]
-        cannot = [n for n, ok in result["players"].items() if not ok]
-        lines.append(f"This machine can play sessions whose player is: {', '.join(can) or 'none'}.")
-        if cannot:
-            lines.append(f"It skips sessions played by: {', '.join(cannot)} (the runner reports them as unavailable).")
+        lines.append("This machine can play every session of the round.")
     return "\n".join(lines)

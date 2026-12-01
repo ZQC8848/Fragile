@@ -14,7 +14,14 @@ import yaml
 import selfplay.run as run_mod
 from engine.llm import USAGE, LLMConfig
 from engine.llm.cache import ResponseCache
-from engine.llm.client import LLMClient, _codex_usage, _parse_claude_cli, _prune_nulls, _strict_schema
+from engine.llm.client import (
+    LLMClient,
+    _codex_usage,
+    _parse_claude_cli,
+    _prune_nulls,
+    _strict_schema,
+    _strictable,
+)
 from selfplay import manifest
 from selfplay.pack import check_round, pack_shard, read_pack
 from selfplay.profiles import PROFILES_FILE, Profiles
@@ -24,12 +31,23 @@ from tools.selfplay_report import build as build_report
 GIT = {"commit": "c0ffee" * 6 + "abcd", "dirty": False}
 
 
-def mock_profiles(**players) -> Profiles:
+ENGINE_ROLES = ("review", "narrator", "guard", "tension", "scorer", "options", "proposer")
+
+
+def mock_profiles(engines: tuple[str, ...] = ("mock",)) -> Profiles:
+    """The real profiles file with every engine replaced by offline ones, each played by the mock player."""
     data = yaml.safe_load(PROFILES_FILE.read_text(encoding="utf-8"))
-    data["engine_roles"] = {r: "mock" for r in data["engine_roles"]}
-    data["narrator_fallback"] = []
-    data["players"] = {"shares": {"mock": 1.0}, "third": None, "test_only": [], "subscription": [], **players}
+    data["engines"] = {e: {"roles": dict.fromkeys(ENGINE_ROLES, "mock"), "narrator_fallback": []} for e in engines}
+    data["plan"] = {"engines": {e: {"share": 1.0, "players": {"mock": 1.0}} for e in engines}}
+    data["judge"] = None
     return Profiles(data)
+
+
+def record_of(m: dict, entry: dict) -> dict:
+    """What selfplay.json says about a session played as its manifest entry asks."""
+    return {"prompt_versions": m["prompt_versions"], "generator_version": m["generator_version"], "engine": entry["engine"],
+            "engine_roles": m["engines"][entry["engine"]], "player_profile": entry["player_profile"],
+            "player_provider_model": m["players"][entry["player_profile"]]}
 
 
 @pytest.fixture
@@ -38,25 +56,37 @@ def clean_git(monkeypatch):
 
 
 # --------------------------------------------------------------------------- manifest
-def test_manifest_is_balanced_and_test_only_models_stay_in_test():
+def test_manifest_deals_engines_and_players_as_planned_and_assigns_no_split():
     prof = Profiles()
-    m = manifest.build("rtest", 60, subscription=3, profiles=prof)
+    m = manifest.build("rtest", 120, profiles=prof)
     s = manifest.summary(m)
-    assert s["sessions"] == 66
-    assert s["player"] == manifest.quotas(60, prof.player_shares()) | {"claude": 3, "gpt": 3}
-    test_only = set(prof.players["test_only"])
-    assert all(x["split"] == "test" for x in m["sessions"] if x["player_profile"] in test_only)
-    others = [x for x in m["sessions"] if x["player_profile"] not in test_only]
-    assert Counter(x["split"] for x in others)["train"] >= 0.6 * len(others)
-    # every player model shows up in both the tail and the population strata
-    for model, n in s["player"].items():
+    assert s["sessions"] == 120
+    assert s["engine"] == manifest.quotas(120, prof.engine_shares())
+    for engine, n in s["engine"].items():
+        players = Counter(x["player_profile"] for x in m["sessions"] if x["engine"] == engine)
+        assert players == manifest.quotas(n, prof.player_shares(engine)), engine
+    # the round leaves the train / dev / test split to whoever trains on it
+    assert {x["split"] for x in m["sessions"]} == {manifest.UNASSIGNED}
+    # every engine shows up in both the tail and the population strata
+    for engine, n in s["engine"].items():
         if n >= 6:
-            strata = {manifest.stratum(x["persona"])[0] for x in m["sessions"] if x["player_profile"] == model}
-            assert strata == {"tail", "population"}, model
-    # DM policies spread within a player model
-    flash = Counter(x["dm"]["policy"] for x in m["sessions"] if x["player_profile"] == "deepseek-flash")
-    assert flash["B"] > flash["A"] > 0
-    assert m["prompt_versions"]["selfplay"] == 2
+            assert {manifest.stratum(x["persona"])[0] for x in m["sessions"] if x["engine"] == engine} == {"tail", "population"}, engine
+    # DM policies spread within an engine
+    for engine in ("claude", "codex"):
+        dm = Counter(x["dm"]["policy"] for x in m["sessions"] if x["engine"] == engine)
+        assert dm["B"] > dm["A"] > 0
+    # the header pins what every role and player runs on, by provider and model
+    assert set(m["engines"]) == set(s["engine"]) and m["engines"]["claude"]["narrator"] == "claude_cli:claude-haiku-5-5"
+    assert m["players"]["deepseek-flash"] == "openai:deepseek-flash"
+    assert m["schema_version"] == 2 and m["prompt_versions"]["selfplay"] == 2
+
+
+def test_no_claude_model_is_named_by_an_alias():
+    """Six machines must run the same model: an alias (sonnet, haiku) resolves to whatever is current there."""
+    prof = Profiles()
+    for p in prof.profiles.values():
+        if p.provider == "claude_cli":
+            assert p.model.startswith("claude-") and p.model[-1].isdigit(), p.name
 
 
 def test_manifest_is_deterministic_per_round_and_rounds_differ():
@@ -67,30 +97,51 @@ def test_manifest_is_deterministic_per_round_and_rounds_differ():
 
 
 def test_shards_partition_the_round_evenly(tmp_path):
-    m = manifest.build("rshard", 37, subscription=2, profiles=Profiles())
+    m = manifest.build("rshard", 420, profiles=Profiles())
     parts = manifest.shard(m, 6)
     ids = [x["id"] for p in parts for x in p["sessions"]]
     assert sorted(ids) == sorted(x["id"] for x in m["sessions"]) and len(set(ids)) == len(ids)
-    for model in {x["player_profile"] for x in m["sessions"]}:
-        per = [sum(x["player_profile"] == model for x in p["sessions"]) for p in parts]
-        assert max(per) - min(per) <= 1, (model, per)
+    assert [len(p["sessions"]) for p in parts] == [70] * 6
+    for engine in {x["engine"] for x in m["sessions"]}:
+        per = [sum(x["engine"] == engine for x in p["sessions"]) for p in parts]
+        assert max(per) - min(per) <= 1, (engine, per)
+    for key in {(x["engine"], x["player_profile"]) for x in m["sessions"]}:
+        per = [sum((x["engine"], x["player_profile"]) == key for x in p["sessions"]) for p in parts]
+        assert max(per) - min(per) <= 2, (key, per)
     paths = manifest.write(m, 6, tmp_path)
     assert [p.name for p in paths] == ["manifest.json", *(f"shard-{i:02d}.json" for i in range(1, 7))]
     with pytest.raises(FileExistsError):
         manifest.write(m, 6, tmp_path)
 
 
-def test_profiles_resolve_the_third_share_and_the_narrator_fallback(monkeypatch):
+def test_an_engine_setup_configures_every_role_and_its_own_fallback(monkeypatch):
     prof = Profiles()
-    shares = prof.player_shares()
-    assert shares["deepseek-flash"] == pytest.approx(0.475 / 0.85) and shares["deepseek-v4-pro"] == pytest.approx(0.375 / 0.85)
+    assert sum(prof.engine_shares().values()) == pytest.approx(1.0) and sum(prof.player_shares("claude").values()) == pytest.approx(1.0)
     monkeypatch.setenv("DEEPSEEK_API_KEY", "k-deepseek")
-    prof.apply_engine_roles()
+    monkeypatch.setenv("LLM_TIMEOUT_NARRATOR", "5")  # a stray setting of backend/.env must not leak into a run
+    prof.apply_engine_roles("deepseek")
     assert os.environ["LLM_MODEL_NARRATOR"] == "deepseek-flash" and os.environ["LLM_API_KEY_NARRATOR"] == "k-deepseek"
     assert os.environ["LLM_FALLBACK_NARRATOR"] == "review:deepseek-flash,review:deepseek-flash"
-    data = {**prof.data, "narrator_fallback": ["deepseek-v4-pro", "deepseek-flash"]}
-    assert Profiles(data)._fallback_items() == ["proposer:deepseek-v4-pro", "review:deepseek-flash"]
+    assert "LLM_TIMEOUT_NARRATOR" not in os.environ and "NARRATOR_TURN_BUDGET_S" not in os.environ
     assert "narrator" in os.environ["LLM_LIVE_ROLES"] and os.environ["LLM_CACHE"] == "1"
+
+    prof.apply_engine_roles("claude")
+    assert os.environ["LLM_PROVIDER_NARRATOR"] == "claude_cli" and os.environ["LLM_MODEL_NARRATOR"] == "claude-haiku-5-5"
+    assert os.environ["LLM_MODEL_PROPOSER"] == "claude-sonnet-5-5"
+    # the fallback stays in the family, and a command-line setup gets a longer narration budget
+    assert os.environ["LLM_FALLBACK_NARRATOR"] == "review:claude-haiku-5-5,review:claude-haiku-5-5"
+    assert float(os.environ["NARRATOR_TURN_BUDGET_S"]) > 150
+    # the offline judge keeps its own model whatever engine is applied
+    assert os.environ["LLM_MODEL_JUDGE"] == "deepseek-v4-pro" and prof.engine_roles["judge"] == "deepseek-v4-pro"
+
+    data = json.loads(json.dumps(prof.data))
+    data["engines"]["deepseek"]["narrator_fallback"] = ["deepseek-v4-pro", "deepseek-flash"]
+    assert Profiles(data)._fallback_items("deepseek") == ["proposer:deepseek-v4-pro", "review:deepseek-flash"]
+    data["engines"]["claude"]["env"] = {"LLM_API_KEY_REVIEW": "x"}
+    with pytest.raises(ValueError, match="may not set"):
+        Profiles(data)
+    with pytest.raises(KeyError, match="no engine"):
+        prof.apply_engine_roles("kimi")
 
 
 # --------------------------------------------------------------------------- offline sessions
@@ -123,6 +174,8 @@ async def test_three_offline_sessions_play_resume_pack_and_check(tmp_path, clean
     assert archive.read_bytes() == before  # reproducible: repacking changes nothing
     assert set(read_pack(archive)) >= {"persona.json", "selfplay.json", "turns.jsonl", "player.jsonl"}
 
+    assert info["engine"] == "mock" and info["engine_roles"] == m["engines"]["mock"] and info["split"] == manifest.UNASSIGNED
+
     ok = check_round("roff", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"], complete=True)
     assert ok["ok"], ok["problems"]
     bad = check_round("roff", manifests_dir=mdir, packs_dir=packs, commit="f" * 40)
@@ -143,8 +196,7 @@ def test_check_finds_missing_misplaced_and_unexpected_sessions(tmp_path):
     def fake(sid: str, shard: str, **info):
         src = tmp_path / "src" / sid
         src.mkdir(parents=True, exist_ok=True)
-        (src / "selfplay.json").write_text(json.dumps({"status": "ended", "git": GIT, "prompt_versions": m["prompt_versions"],
-                                                       "generator_version": m["generator_version"], **info}))
+        (src / "selfplay.json").write_text(json.dumps({"status": "ended", "git": GIT, **record_of(m, m["sessions"][0]), **info}))
         from selfplay.pack import pack_session
 
         pack_session(src, packs / "rchk" / shard / f"{sid}.tar.gz")
@@ -159,6 +211,45 @@ def test_check_finds_missing_misplaced_and_unexpected_sessions(tmp_path):
     assert r["missing"] == [s2[1]["id"]] and "1 sessions missing" in text
 
 
+def test_check_holds_a_session_to_the_engine_and_player_of_its_manifest_entry(tmp_path):
+    from selfplay.pack import pack_session
+
+    prof = mock_profiles(("one", "two"))
+    m = manifest.build("reng", 4, profiles=prof)
+    mdir, packs = tmp_path / "manifests", tmp_path / "packs"
+    manifest.write(m, 1, mdir)
+    by_engine = {e: next(x for x in m["sessions"] if x["engine"] == e) for e in ("one", "two")}
+    a, b = by_engine["one"], by_engine["two"]
+    c, d = (x for x in m["sessions"] if x["id"] not in (a["id"], b["id"]))
+
+    def fake(entry: dict, **info):
+        src = tmp_path / "src" / entry["id"]
+        src.mkdir(parents=True, exist_ok=True)
+        (src / "selfplay.json").write_text(json.dumps({"status": "ended", "git": GIT, **record_of(m, entry), **info}))
+        pack_session(src, packs / "reng" / "shard-01" / f"{entry['id']}.tar.gz")
+
+    fake(a)
+    assert check_round("reng", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])["ok"]
+    fake(b, engine="one")  # played on the other setup
+    fake(c, engine_roles={**m["engines"][c["engine"]], "narrator": "openai:some-other-model"})  # an edited profiles.yaml
+    fake(d, player_profile="gpt")
+    r = check_round("reng", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])
+    text = "\n".join(r["problems"])
+    assert not r["ok"] and len(r["problems"]) == 3
+    assert f"{b['id']}: played on engine one, the manifest says two" in text
+    assert f"{c['id']}: the models of engine {c['engine']} differ" in text and f"{d['id']}: played by gpt" in text
+
+
+def test_check_warns_when_the_command_line_answered_with_another_model():
+    from selfplay.pack import _unexpected_models
+
+    def info(reported):
+        return {"usage": {"by_model": {"claude_cli:claude-haiku-5-5": {"reported_models": reported}, "codex_cli:default": {}}}}
+
+    assert _unexpected_models(info(["claude-haiku-5-5-20261001"])) == []
+    assert _unexpected_models(info(["claude-sonnet-5-5"])) == ["claude_cli:claude-haiku-5-5 -> claude-sonnet-5-5"]
+
+
 def test_check_only_warns_about_a_dirty_tree_in_a_round_declared_nonstandard(tmp_path):
     from selfplay.pack import pack_session
 
@@ -168,14 +259,71 @@ def test_check_only_warns_about_a_dirty_tree_in_a_round_declared_nonstandard(tmp
     sid = m["sessions"][0]["id"]
     src = tmp_path / "src" / sid
     src.mkdir(parents=True)
-    (src / "selfplay.json").write_text(json.dumps({"status": "ended", "git": {**GIT, "dirty": True},
-                                                   "prompt_versions": m["prompt_versions"], "generator_version": m["generator_version"]}))
+    (src / "selfplay.json").write_text(json.dumps({"status": "ended", "git": {**GIT, "dirty": True}, **record_of(m, m["sessions"][0])}))
     pack_session(src, packs / "rns" / "shard-01" / f"{sid}.tar.gz")
     r = check_round("rns", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])
     assert not r["ok"] and "uncommitted" in r["problems"][0]
     (mdir / "rns" / "manifest.json").write_text(json.dumps({**m, "nonstandard": "all roles on another model"}))
     r = check_round("rns", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])
     assert r["ok"] and any("non-standard" in w for w in r["warnings"]) and any("uncommitted" in w for w in r["warnings"])
+
+
+async def test_a_shard_is_played_one_engine_at_a_time_on_that_engines_models(tmp_path, clean_git, monkeypatch):
+    prof = mock_profiles(("one", "two"))
+    part = manifest.shard(manifest.build("rgrp", 4, profiles=prof), 1)[0]
+    applied = []
+    real = Profiles.apply_engine_roles
+    monkeypatch.setattr(Profiles, "apply_engine_roles", lambda self, engine=None, **kw: (applied.append(engine), real(self, engine, **kw))[1])
+    lines = []
+    res = await run_shard(part, raw_dir=tmp_path / "raw", profiles=prof, max_turns=3, progress=lines.append)
+    assert res["played"] == 4 and sorted(applied) == ["one", "two"]
+    for entry in part["sessions"]:
+        info = json.loads((tmp_path / "raw" / "rgrp" / "shard-01" / entry["id"] / "selfplay.json").read_text())
+        assert info["engine"] == entry["engine"]
+    # --engine plays only the named setup
+    only = await run_shard(part, raw_dir=tmp_path / "raw2", profiles=prof, max_turns=3, engines={"two"}, progress=lambda _: None)
+    assert only["played"] == sum(x["engine"] == "two" for x in part["sessions"])
+
+
+async def test_a_usage_limit_pauses_the_shard_and_the_next_run_resumes_it(tmp_path, clean_git):
+    from engine.llm import LLMQuotaError
+
+    prof = mock_profiles()
+    part = manifest.shard(manifest.build("rlim", 3, profiles=prof), 1)[0]
+    calls = {"n": 0}
+
+    def limited_player(system: str, user: str):
+        calls["n"] += 1
+        if calls["n"] > 2:
+            raise LLMQuotaError("mock", "You have hit your usage limit; it resets at 3pm")
+        return run_mod.mock_player(system, user)
+
+    raw = tmp_path / "raw"
+    res = await run_shard(part, raw_dir=raw, profiles=prof, concurrency=1, max_turns=4, mock_handler=limited_player, progress=lambda _: None)
+    # the session that met the limit is paused, not an error; the others are not started at all
+    assert res["played"] == 0 and res["usage_limit_reached"] == ["mock"] and len(res["paused_usage_limit"]) == 3
+    first = json.loads((raw / "rlim" / "shard-01" / part["sessions"][0]["id"] / "selfplay.json").read_text())
+    assert first["status"] == "paused" and first["quota_provider"] == "mock" and "usage limit" in first["error"]
+    assert not (raw / "rlim" / "shard-01" / part["sessions"][1]["id"]).exists()
+    assert pack_shard(part, raw_dir=raw, packs_dir=tmp_path / "packs")["packed"] == 0  # a paused session is never packed
+
+    again = await run_shard(part, raw_dir=raw, profiles=prof, concurrency=1, max_turns=4, progress=lambda _: None)
+    assert again["played"] == 3 and not again["usage_limit_reached"] and set(again["statuses"]) <= {"ended", "max_turns"}
+
+
+def test_a_usage_limit_is_told_apart_from_other_command_line_errors():
+    from engine.llm import LLMQuotaError
+    from engine.llm.client import LLMError, _cli_failure
+
+    limit = json.dumps({"is_error": True, "result": "Claude usage limit reached. Your limit will reset at 5pm."})
+    with pytest.raises(LLMQuotaError) as e:
+        _parse_claude_cli(limit)
+    assert e.value.provider == "claude_cli"
+    with pytest.raises(LLMError) as e:
+        _parse_claude_cli(json.dumps({"is_error": True, "result": "Invalid model name"}))
+    assert not isinstance(e.value, LLMQuotaError)
+    assert isinstance(_cli_failure("codex_cli", "exited with 1: You've hit your usage limit. Try again in 2 hours."), LLMQuotaError)
+    assert not isinstance(_cli_failure("codex_cli", "exited with 1: stream disconnected"), LLMQuotaError)
 
 
 async def test_the_budget_stops_new_sessions(tmp_path, clean_git):
@@ -260,6 +408,9 @@ def test_command_line_outputs_parse():
     text, usage = _parse_claude_cli(json.dumps({"result": "x", "structured_output": {"mode": "single", "text": "hi"}, "is_error": False,
                                                 "usage": {"input_tokens": 5, "cache_read_input_tokens": 100, "output_tokens": 9}}))
     assert json.loads(text) == {"mode": "single", "text": "hi"} and usage == {"input_tokens": 105, "output_tokens": 9}
+    _, usage = _parse_claude_cli(json.dumps({"result": "x", "usage": {"input_tokens": 1, "output_tokens": 1},
+                                             "modelUsage": {"claude-haiku-5-5-20261001": {"inputTokens": 1}}}))
+    assert usage["models"] == ["claude-haiku-5-5-20261001"]  # the model that answered goes into the session's record
     events = '{"type":"turn.started"}\nnot json\n{"type":"turn.completed","usage":{"input_tokens":12735,"output_tokens":270}}'
     assert _codex_usage(events) == {"input_tokens": 12735, "output_tokens": 270}
 
@@ -271,6 +422,21 @@ def test_codex_gets_a_strict_schema_and_the_nulls_are_pruned():
     assert ch["required"] == ["speech", "action", "expression", "addressee"]
     reply = {"mode": "single", "text": "I wave.", "channels": None, "deliberate_violation": None}
     assert _prune_nulls(reply, run_mod.SCHEMA) == {"mode": "single", "text": "I wave.", "deliberate_violation": None}
+    # every role's schema is either accepted by strict mode or sent without one: strict mode refuses
+    # `uniqueItems` (review, narrator) and cannot express a free-form object (a proposed beat)
+    from engine.paths import REPO_ROOT
+
+    sendable = {}
+    for f in sorted((REPO_ROOT / "schemas" / "llm").glob("*.json")):
+        schema = json.loads(f.read_text(encoding="utf-8"))
+        sendable[f.stem] = _strictable(schema)
+        assert "uniqueItems" not in json.dumps(_strict_schema(schema)), f.stem
+    assert [k for k, ok in sendable.items() if not ok] == ["proposer"]
+    # objects inside an array too: the narrator's segments carry an optional speaker
+    nested = {"type": "object", "properties": {"segments": {"type": "array", "items": {
+        "type": "object", "properties": {"text": {"type": "string"}, "speaker": {"enum": ["mia"]}}, "required": ["text"]}}}}
+    assert _prune_nulls({"segments": [{"text": "a", "speaker": None}, {"text": "b", "speaker": "mia"}]}, nested) == {
+        "segments": [{"text": "a"}, {"text": "b", "speaker": "mia"}]}
 
 
 @pytest.mark.parametrize("provider", ["claude_cli", "codex_cli"])
@@ -298,7 +464,7 @@ async def test_command_line_calls_run_isolated(monkeypatch, provider):
     monkeypatch.setattr("engine.llm.client.shutil.which", lambda exe: f"/usr/bin/{exe}")
     monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_exec)
     client = LLMClient(LLMConfig(role="selfplay", provider=provider, model="sonnet", live=True))
-    res = await client.call_json("SYSTEM", "the user turn", schema={"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object"})
+    res = await client.call_json("SYSTEM", "the user turn", schema={"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "properties": {"ok": {"type": "boolean"}}})
     assert res.data == {"ok": True}
     assert "ANTHROPIC_API_KEY" not in seen["env"] and not any(k.startswith("LLM_") for k in seen["env"])
     assert seen["files"] == [] and "fragile-llm-" in str(seen["cwd"])

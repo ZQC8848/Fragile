@@ -1,8 +1,8 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "round": "r1",
  "tag": "selfplay-r1",
- "created": "2026-11-17",
+ "created": "2026-11-30",
  "persona_seed": 270876940,
  "generator_version": 2,
  "prompt_versions": {
@@ -14,30 +14,57 @@
   "proposer": 2,
   "options": 1,
   "selfplay": 2,
-  "judge": 1
+  "judge": 2
  },
- "profiles_hash": "c409ed559d3d",
- "engine_roles": {
-  "review": "deepseek-flash",
-  "narrator": "deepseek-flash",
-  "guard": "deepseek-flash",
-  "tension": "deepseek-flash",
-  "scorer": "deepseek-flash",
-  "options": "deepseek-flash",
-  "proposer": "deepseek-v4-pro",
-  "judge": "deepseek-v4-pro"
+ "profiles_hash": "b6e75a8c6125",
+ "engines": {
+  "claude": {
+   "review": "claude_cli:claude-haiku-5-5",
+   "narrator": "claude_cli:claude-haiku-5-5",
+   "guard": "claude_cli:claude-haiku-5-5",
+   "tension": "claude_cli:claude-haiku-5-5",
+   "scorer": "claude_cli:claude-haiku-5-5",
+   "options": "claude_cli:claude-haiku-5-5",
+   "proposer": "claude_cli:claude-sonnet-5-5"
+  },
+  "codex": {
+   "review": "codex_cli:default",
+   "narrator": "codex_cli:default",
+   "guard": "codex_cli:default",
+   "tension": "codex_cli:default",
+   "scorer": "codex_cli:default",
+   "options": "codex_cli:default",
+   "proposer": "codex_cli:default"
+  },
+  "deepseek": {
+   "review": "openai:deepseek-flash",
+   "narrator": "openai:deepseek-flash",
+   "guard": "openai:deepseek-flash",
+   "tension": "openai:deepseek-flash",
+   "scorer": "openai:deepseek-flash",
+   "options": "openai:deepseek-flash",
+   "proposer": "openai:deepseek-v4-pro"
+  }
+ },
+ "players": {
+  "claude-haiku": "claude_cli:claude-haiku-5-5",
+  "claude-sonnet": "claude_cli:claude-sonnet-5-5",
+  "deepseek-flash": "openai:deepseek-flash",
+  "deepseek-v4-pro": "openai:deepseek-v4-pro",
+  "gpt": "codex_cli:default"
  },
  "n": 420,
  "sessions": [
   {
    "id": "r1-0000",
    "index": 0,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 3528281349,
    "persona": {
@@ -104,12 +131,13 @@
   {
    "id": "r1-0001",
    "index": 1,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2006963954,
    "persona": {
@@ -185,11 +213,12 @@
   {
    "id": "r1-0002",
    "index": 2,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3684170202,
@@ -257,11 +286,12 @@
   {
    "id": "r1-0003",
    "index": 3,
-   "split": "test",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 157400545,
@@ -330,11 +360,12 @@
   {
    "id": "r1-0004",
    "index": 4,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1839352693,
@@ -405,11 +436,12 @@
   {
    "id": "r1-0005",
    "index": 5,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2845199853,
@@ -478,8 +510,9 @@
   {
    "id": "r1-0006",
    "index": 6,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -551,8 +584,9 @@
   {
    "id": "r1-0007",
    "index": 7,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -624,8 +658,9 @@
   {
    "id": "r1-0008",
    "index": 8,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -697,11 +732,12 @@
   {
    "id": "r1-0009",
    "index": 9,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2550168103,
@@ -775,11 +811,12 @@
   {
    "id": "r1-0010",
    "index": 10,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2201745213,
@@ -848,12 +885,13 @@
   {
    "id": "r1-0011",
    "index": 11,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 554751246,
    "persona": {
@@ -922,11 +960,12 @@
   {
    "id": "r1-0012",
    "index": 12,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1786292598,
@@ -1001,12 +1040,13 @@
   {
    "id": "r1-0013",
    "index": 13,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 2440502137,
    "persona": {
@@ -1083,11 +1123,12 @@
   {
    "id": "r1-0014",
    "index": 14,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3253635947,
@@ -1156,11 +1197,12 @@
   {
    "id": "r1-0015",
    "index": 15,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2938162579,
@@ -1228,11 +1270,12 @@
   {
    "id": "r1-0016",
    "index": 16,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3104091952,
@@ -1302,8 +1345,9 @@
   {
    "id": "r1-0017",
    "index": 17,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -1376,12 +1420,13 @@
   {
    "id": "r1-0018",
    "index": 18,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 758025495,
    "persona": {
@@ -1448,12 +1493,13 @@
   {
    "id": "r1-0019",
    "index": 19,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 3642199698,
    "persona": {
@@ -1522,8 +1568,9 @@
   {
    "id": "r1-0020",
    "index": 20,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -1599,11 +1646,12 @@
   {
    "id": "r1-0021",
    "index": 21,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 46353433,
@@ -1682,8 +1730,9 @@
   {
    "id": "r1-0022",
    "index": 22,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -1755,11 +1804,12 @@
   {
    "id": "r1-0023",
    "index": 23,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1076026834,
@@ -1829,12 +1879,13 @@
   {
    "id": "r1-0024",
    "index": 24,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 2875653272,
    "persona": {
@@ -1902,11 +1953,12 @@
   {
    "id": "r1-0025",
    "index": 25,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1132795718,
@@ -1982,12 +2034,13 @@
   {
    "id": "r1-0026",
    "index": 26,
-   "split": "test",
+   "split": "unassigned",
+   "engine": "codex",
    "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 1545623428,
    "persona": {
@@ -2054,12 +2107,13 @@
   {
    "id": "r1-0027",
    "index": 27,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2449930714,
    "persona": {
@@ -2126,8 +2180,9 @@
   {
    "id": "r1-0028",
    "index": 28,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -2199,11 +2254,12 @@
   {
    "id": "r1-0029",
    "index": 29,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3820425386,
@@ -2278,11 +2334,12 @@
   {
    "id": "r1-0030",
    "index": 30,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 702314053,
@@ -2352,11 +2409,12 @@
   {
    "id": "r1-0031",
    "index": 31,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 102014572,
@@ -2427,11 +2485,12 @@
   {
    "id": "r1-0032",
    "index": 32,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1701584097,
@@ -2500,8 +2559,9 @@
   {
    "id": "r1-0033",
    "index": 33,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -2574,8 +2634,9 @@
   {
    "id": "r1-0034",
    "index": 34,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "explore_random",
     "scorer": "random",
@@ -2647,8 +2708,9 @@
   {
    "id": "r1-0035",
    "index": 35,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -2720,11 +2782,12 @@
   {
    "id": "r1-0036",
    "index": 36,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1410518369,
@@ -2800,11 +2863,12 @@
   {
    "id": "r1-0037",
    "index": 37,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 390040855,
@@ -2874,11 +2938,12 @@
   {
    "id": "r1-0038",
    "index": 38,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3407821835,
@@ -2947,11 +3012,12 @@
   {
    "id": "r1-0039",
    "index": 39,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 736879680,
@@ -3020,12 +3086,13 @@
   {
    "id": "r1-0040",
    "index": 40,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "explore_random",
+    "scorer": "random",
+    "tau": 1.0
    },
    "seed": 4080135539,
    "persona": {
@@ -3093,8 +3160,9 @@
   {
    "id": "r1-0041",
    "index": 41,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -3167,8 +3235,9 @@
   {
    "id": "r1-0042",
    "index": 42,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -3241,8 +3310,9 @@
   {
    "id": "r1-0043",
    "index": 43,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -3314,8 +3384,9 @@
   {
    "id": "r1-0044",
    "index": 44,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -3387,8 +3458,9 @@
   {
    "id": "r1-0045",
    "index": 45,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -3460,11 +3532,12 @@
   {
    "id": "r1-0046",
    "index": 46,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 696802277,
@@ -3532,12 +3605,13 @@
   {
    "id": "r1-0047",
    "index": 47,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "A",
+    "scorer": "rule",
+    "tau": 1.0
    },
    "seed": 1509919923,
    "persona": {
@@ -3616,8 +3690,9 @@
   {
    "id": "r1-0048",
    "index": 48,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -3689,8 +3764,9 @@
   {
    "id": "r1-0049",
    "index": 49,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -3760,8 +3836,9 @@
   {
    "id": "r1-0050",
    "index": 50,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -3842,11 +3919,12 @@
   {
    "id": "r1-0051",
    "index": 51,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3146484888,
@@ -3914,8 +3992,9 @@
   {
    "id": "r1-0052",
    "index": 52,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -3988,11 +4067,12 @@
   {
    "id": "r1-0053",
    "index": 53,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1902556429,
@@ -4061,8 +4141,9 @@
   {
    "id": "r1-0054",
    "index": 54,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "explore_hot",
     "scorer": "llm",
@@ -4135,11 +4216,12 @@
   {
    "id": "r1-0055",
    "index": 55,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1884699715,
@@ -4208,11 +4290,12 @@
   {
    "id": "r1-0056",
    "index": 56,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1604592540,
@@ -4281,8 +4364,9 @@
   {
    "id": "r1-0057",
    "index": 57,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -4354,8 +4438,9 @@
   {
    "id": "r1-0058",
    "index": 58,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -4426,11 +4511,12 @@
   {
    "id": "r1-0059",
    "index": 59,
-   "split": "test",
-   "player_profile": "gpt",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 85237344,
@@ -4508,8 +4594,9 @@
   {
    "id": "r1-0060",
    "index": 60,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -4580,11 +4667,12 @@
   {
    "id": "r1-0061",
    "index": 61,
-   "split": "test",
-   "player_profile": "gpt",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2982273089,
@@ -4663,12 +4751,13 @@
   {
    "id": "r1-0062",
    "index": 62,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 4282018178,
    "persona": {
@@ -4735,11 +4824,12 @@
   {
    "id": "r1-0063",
    "index": 63,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3477284488,
@@ -4816,12 +4906,13 @@
   {
    "id": "r1-0064",
    "index": 64,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 2808002229,
    "persona": {
@@ -4888,11 +4979,12 @@
   {
    "id": "r1-0065",
    "index": 65,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3189772898,
@@ -4961,8 +5053,9 @@
   {
    "id": "r1-0066",
    "index": 66,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -5038,11 +5131,12 @@
   {
    "id": "r1-0067",
    "index": 67,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1317099403,
@@ -5110,8 +5204,9 @@
   {
    "id": "r1-0068",
    "index": 68,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -5190,11 +5285,12 @@
   {
    "id": "r1-0069",
    "index": 69,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1922809799,
@@ -5263,11 +5359,12 @@
   {
    "id": "r1-0070",
    "index": 70,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3612059838,
@@ -5335,8 +5432,9 @@
   {
    "id": "r1-0071",
    "index": 71,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -5409,8 +5507,9 @@
   {
    "id": "r1-0072",
    "index": 72,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -5481,11 +5580,12 @@
   {
    "id": "r1-0073",
    "index": 73,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2242026369,
@@ -5554,12 +5654,13 @@
   {
    "id": "r1-0074",
    "index": 74,
-   "split": "test",
-   "player_profile": "gpt",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 920734483,
    "persona": {
@@ -5627,8 +5728,9 @@
   {
    "id": "r1-0075",
    "index": 75,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -5701,11 +5803,12 @@
   {
    "id": "r1-0076",
    "index": 76,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1524060306,
@@ -5774,12 +5877,13 @@
   {
    "id": "r1-0077",
    "index": 77,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 1546063001,
    "persona": {
@@ -5853,11 +5957,12 @@
   {
    "id": "r1-0078",
    "index": 78,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2772531941,
@@ -5928,11 +6033,12 @@
   {
    "id": "r1-0079",
    "index": 79,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1717651534,
@@ -6009,11 +6115,12 @@
   {
    "id": "r1-0080",
    "index": 80,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 724918056,
@@ -6088,8 +6195,9 @@
   {
    "id": "r1-0081",
    "index": 81,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -6162,11 +6270,12 @@
   {
    "id": "r1-0082",
    "index": 82,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2559674689,
@@ -6234,12 +6343,13 @@
   {
    "id": "r1-0083",
    "index": 83,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2439676922,
    "persona": {
@@ -6312,8 +6422,9 @@
   {
    "id": "r1-0084",
    "index": 84,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -6384,11 +6495,12 @@
   {
    "id": "r1-0085",
    "index": 85,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3714117259,
@@ -6457,11 +6569,12 @@
   {
    "id": "r1-0086",
    "index": 86,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3844265281,
@@ -6540,11 +6653,12 @@
   {
    "id": "r1-0087",
    "index": 87,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3912779097,
@@ -6614,8 +6728,9 @@
   {
    "id": "r1-0088",
    "index": 88,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -6689,8 +6804,9 @@
   {
    "id": "r1-0089",
    "index": 89,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -6762,8 +6878,9 @@
   {
    "id": "r1-0090",
    "index": 90,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -6835,12 +6952,13 @@
   {
    "id": "r1-0091",
    "index": 91,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "A",
+    "scorer": "rule",
+    "tau": 1.0
    },
    "seed": 864695433,
    "persona": {
@@ -6907,11 +7025,12 @@
   {
    "id": "r1-0092",
    "index": 92,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 466295176,
@@ -6990,11 +7109,12 @@
   {
    "id": "r1-0093",
    "index": 93,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3364686159,
@@ -7066,11 +7186,12 @@
   {
    "id": "r1-0094",
    "index": 94,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3091772943,
@@ -7150,12 +7271,13 @@
   {
    "id": "r1-0095",
    "index": 95,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2537798091,
    "persona": {
@@ -7233,11 +7355,12 @@
   {
    "id": "r1-0096",
    "index": 96,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3987213295,
@@ -7304,8 +7427,9 @@
   {
    "id": "r1-0097",
    "index": 97,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -7376,8 +7500,9 @@
   {
    "id": "r1-0098",
    "index": 98,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -7454,11 +7579,12 @@
   {
    "id": "r1-0099",
    "index": 99,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2502765800,
@@ -7528,11 +7654,12 @@
   {
    "id": "r1-0100",
    "index": 100,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2647128859,
@@ -7607,11 +7734,12 @@
   {
    "id": "r1-0101",
    "index": 101,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1812612903,
@@ -7680,11 +7808,12 @@
   {
    "id": "r1-0102",
    "index": 102,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1354955662,
@@ -7763,11 +7892,12 @@
   {
    "id": "r1-0103",
    "index": 103,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2881189982,
@@ -7837,12 +7967,13 @@
   {
    "id": "r1-0104",
    "index": 104,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "explore_random",
+    "scorer": "random",
+    "tau": 1.0
    },
    "seed": 2181177395,
    "persona": {
@@ -7910,11 +8041,12 @@
   {
    "id": "r1-0105",
    "index": 105,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3608833953,
@@ -7993,11 +8125,12 @@
   {
    "id": "r1-0106",
    "index": 106,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2364535531,
@@ -8075,11 +8208,12 @@
   {
    "id": "r1-0107",
    "index": 107,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 944404609,
@@ -8148,11 +8282,12 @@
   {
    "id": "r1-0108",
    "index": 108,
-   "split": "test",
+   "split": "unassigned",
+   "engine": "claude",
    "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 3690249844,
@@ -8222,8 +8357,9 @@
   {
    "id": "r1-0109",
    "index": 109,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "explore_random",
     "scorer": "random",
@@ -8297,11 +8433,12 @@
   {
    "id": "r1-0110",
    "index": 110,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2022233390,
@@ -8379,11 +8516,12 @@
   {
    "id": "r1-0111",
    "index": 111,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1989980628,
@@ -8452,8 +8590,9 @@
   {
    "id": "r1-0112",
    "index": 112,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "explore_hot",
     "scorer": "llm",
@@ -8530,11 +8669,12 @@
   {
    "id": "r1-0113",
    "index": 113,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 819694375,
@@ -8603,11 +8743,12 @@
   {
    "id": "r1-0114",
    "index": 114,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 3293294587,
@@ -8676,8 +8817,9 @@
   {
    "id": "r1-0115",
    "index": 115,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -8750,12 +8892,13 @@
   {
    "id": "r1-0116",
    "index": 116,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 4028315395,
    "persona": {
@@ -8823,11 +8966,12 @@
   {
    "id": "r1-0117",
    "index": 117,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2143837790,
@@ -8896,11 +9040,12 @@
   {
    "id": "r1-0118",
    "index": 118,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2424901634,
@@ -8968,8 +9113,9 @@
   {
    "id": "r1-0119",
    "index": 119,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -9041,11 +9187,12 @@
   {
    "id": "r1-0120",
    "index": 120,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 4267864672,
@@ -9114,11 +9261,12 @@
   {
    "id": "r1-0121",
    "index": 121,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 773799734,
@@ -9193,8 +9341,9 @@
   {
    "id": "r1-0122",
    "index": 122,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -9264,8 +9413,9 @@
   {
    "id": "r1-0123",
    "index": 123,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -9337,11 +9487,12 @@
   {
    "id": "r1-0124",
    "index": 124,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1171708926,
@@ -9416,11 +9567,12 @@
   {
    "id": "r1-0125",
    "index": 125,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3621490566,
@@ -9489,8 +9641,9 @@
   {
    "id": "r1-0126",
    "index": 126,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -9562,11 +9715,12 @@
   {
    "id": "r1-0127",
    "index": 127,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3399936649,
@@ -9636,11 +9790,12 @@
   {
    "id": "r1-0128",
    "index": 128,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1211809981,
@@ -9709,11 +9864,12 @@
   {
    "id": "r1-0129",
    "index": 129,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3730869716,
@@ -9783,8 +9939,9 @@
   {
    "id": "r1-0130",
    "index": 130,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -9856,8 +10013,9 @@
   {
    "id": "r1-0131",
    "index": 131,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -9930,8 +10088,9 @@
   {
    "id": "r1-0132",
    "index": 132,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -10003,11 +10162,12 @@
   {
    "id": "r1-0133",
    "index": 133,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3904378263,
@@ -10077,8 +10237,9 @@
   {
    "id": "r1-0134",
    "index": 134,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -10150,11 +10311,12 @@
   {
    "id": "r1-0135",
    "index": 135,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 201326601,
@@ -10228,11 +10390,12 @@
   {
    "id": "r1-0136",
    "index": 136,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1332263323,
@@ -10301,11 +10464,12 @@
   {
    "id": "r1-0137",
    "index": 137,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2746694684,
@@ -10373,11 +10537,12 @@
   {
    "id": "r1-0138",
    "index": 138,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2959573949,
@@ -10454,8 +10619,9 @@
   {
    "id": "r1-0139",
    "index": 139,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -10528,8 +10694,9 @@
   {
    "id": "r1-0140",
    "index": 140,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -10601,12 +10768,13 @@
   {
    "id": "r1-0141",
    "index": 141,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 799595867,
    "persona": {
@@ -10674,11 +10842,12 @@
   {
    "id": "r1-0142",
    "index": 142,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1565662293,
@@ -10752,8 +10921,9 @@
   {
    "id": "r1-0143",
    "index": 143,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -10825,11 +10995,12 @@
   {
    "id": "r1-0144",
    "index": 144,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1759776858,
@@ -10899,11 +11070,12 @@
   {
    "id": "r1-0145",
    "index": 145,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3854953448,
@@ -10972,12 +11144,13 @@
   {
    "id": "r1-0146",
    "index": 146,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 2062128707,
    "persona": {
@@ -11045,8 +11218,9 @@
   {
    "id": "r1-0147",
    "index": 147,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -11118,8 +11292,9 @@
   {
    "id": "r1-0148",
    "index": 148,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -11196,11 +11371,12 @@
   {
    "id": "r1-0149",
    "index": 149,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 487419099,
@@ -11268,11 +11444,12 @@
   {
    "id": "r1-0150",
    "index": 150,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3844773554,
@@ -11342,11 +11519,12 @@
   {
    "id": "r1-0151",
    "index": 151,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4097684024,
@@ -11420,8 +11598,9 @@
   {
    "id": "r1-0152",
    "index": 152,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -11498,11 +11677,12 @@
   {
    "id": "r1-0153",
    "index": 153,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4210347886,
@@ -11572,8 +11752,9 @@
   {
    "id": "r1-0154",
    "index": 154,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -11645,11 +11826,12 @@
   {
    "id": "r1-0155",
    "index": 155,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2496730901,
@@ -11718,11 +11900,12 @@
   {
    "id": "r1-0156",
    "index": 156,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2360578024,
@@ -11801,11 +11984,12 @@
   {
    "id": "r1-0157",
    "index": 157,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 4278430974,
@@ -11874,8 +12058,9 @@
   {
    "id": "r1-0158",
    "index": 158,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -11957,11 +12142,12 @@
   {
    "id": "r1-0159",
    "index": 159,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 316658270,
@@ -12036,8 +12222,9 @@
   {
    "id": "r1-0160",
    "index": 160,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -12120,11 +12307,12 @@
   {
    "id": "r1-0161",
    "index": 161,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 3468290646,
@@ -12190,11 +12378,12 @@
   {
    "id": "r1-0162",
    "index": 162,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3963789886,
@@ -12264,8 +12453,9 @@
   {
    "id": "r1-0163",
    "index": 163,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -12336,8 +12526,9 @@
   {
    "id": "r1-0164",
    "index": 164,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -12408,12 +12599,13 @@
   {
    "id": "r1-0165",
    "index": 165,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 297839095,
    "persona": {
@@ -12482,8 +12674,9 @@
   {
    "id": "r1-0166",
    "index": 166,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -12556,11 +12749,12 @@
   {
    "id": "r1-0167",
    "index": 167,
-   "split": "test",
-   "player_profile": "gpt",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1399524078,
@@ -12630,8 +12824,9 @@
   {
    "id": "r1-0168",
    "index": 168,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -12703,11 +12898,12 @@
   {
    "id": "r1-0169",
    "index": 169,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3636293976,
@@ -12782,8 +12978,9 @@
   {
    "id": "r1-0170",
    "index": 170,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -12855,11 +13052,12 @@
   {
    "id": "r1-0171",
    "index": 171,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3441849739,
@@ -12928,11 +13126,12 @@
   {
    "id": "r1-0172",
    "index": 172,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3585101996,
@@ -13001,8 +13200,9 @@
   {
    "id": "r1-0173",
    "index": 173,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -13079,8 +13279,9 @@
   {
    "id": "r1-0174",
    "index": 174,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -13151,8 +13352,9 @@
   {
    "id": "r1-0175",
    "index": 175,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -13230,11 +13432,12 @@
   {
    "id": "r1-0176",
    "index": 176,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4099621393,
@@ -13303,12 +13506,13 @@
   {
    "id": "r1-0177",
    "index": 177,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2269827322,
    "persona": {
@@ -13377,8 +13581,9 @@
   {
    "id": "r1-0178",
    "index": 178,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -13456,8 +13661,9 @@
   {
    "id": "r1-0179",
    "index": 179,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -13534,11 +13740,12 @@
   {
    "id": "r1-0180",
    "index": 180,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 682576338,
@@ -13607,8 +13814,9 @@
   {
    "id": "r1-0181",
    "index": 181,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -13687,12 +13895,13 @@
   {
    "id": "r1-0182",
    "index": 182,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 3133795896,
    "persona": {
@@ -13761,8 +13970,9 @@
   {
    "id": "r1-0183",
    "index": 183,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -13835,11 +14045,12 @@
   {
    "id": "r1-0184",
    "index": 184,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 3446391256,
@@ -13914,8 +14125,9 @@
   {
    "id": "r1-0185",
    "index": 185,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -13996,8 +14208,9 @@
   {
    "id": "r1-0186",
    "index": 186,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -14073,11 +14286,12 @@
   {
    "id": "r1-0187",
    "index": 187,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1844560772,
@@ -14146,12 +14360,13 @@
   {
    "id": "r1-0188",
    "index": 188,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2528621566,
    "persona": {
@@ -14218,12 +14433,13 @@
   {
    "id": "r1-0189",
    "index": 189,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 3269545070,
    "persona": {
@@ -14289,11 +14505,12 @@
   {
    "id": "r1-0190",
    "index": 190,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 65606076,
@@ -14361,11 +14578,12 @@
   {
    "id": "r1-0191",
    "index": 191,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3523773227,
@@ -14434,11 +14652,12 @@
   {
    "id": "r1-0192",
    "index": 192,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2249267071,
@@ -14507,8 +14726,9 @@
   {
    "id": "r1-0193",
    "index": 193,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -14589,12 +14809,13 @@
   {
    "id": "r1-0194",
    "index": 194,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2711756908,
    "persona": {
@@ -14665,11 +14886,12 @@
   {
    "id": "r1-0195",
    "index": 195,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1939029851,
@@ -14738,11 +14960,12 @@
   {
    "id": "r1-0196",
    "index": 196,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 85376882,
@@ -14810,8 +15033,9 @@
   {
    "id": "r1-0197",
    "index": 197,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -14882,11 +15106,12 @@
   {
    "id": "r1-0198",
    "index": 198,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1020189927,
@@ -14954,11 +15179,12 @@
   {
    "id": "r1-0199",
    "index": 199,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 997697234,
@@ -15032,11 +15258,12 @@
   {
    "id": "r1-0200",
    "index": 200,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2233149408,
@@ -15104,8 +15331,9 @@
   {
    "id": "r1-0201",
    "index": 201,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -15176,11 +15404,12 @@
   {
    "id": "r1-0202",
    "index": 202,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2689101932,
@@ -15249,12 +15478,13 @@
   {
    "id": "r1-0203",
    "index": 203,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2257661174,
    "persona": {
@@ -15330,11 +15560,12 @@
   {
    "id": "r1-0204",
    "index": 204,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2818519039,
@@ -15411,12 +15642,13 @@
   {
    "id": "r1-0205",
    "index": 205,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 1635207218,
    "persona": {
@@ -15490,11 +15722,12 @@
   {
    "id": "r1-0206",
    "index": 206,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1520608569,
@@ -15562,11 +15795,12 @@
   {
    "id": "r1-0207",
    "index": 207,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 962570103,
@@ -15636,11 +15870,12 @@
   {
    "id": "r1-0208",
    "index": 208,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1915245335,
@@ -15715,12 +15950,13 @@
   {
    "id": "r1-0209",
    "index": 209,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 3364167000,
    "persona": {
@@ -15794,11 +16030,12 @@
   {
    "id": "r1-0210",
    "index": 210,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3109499426,
@@ -15867,11 +16104,12 @@
   {
    "id": "r1-0211",
    "index": 211,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1809553741,
@@ -15939,8 +16177,9 @@
   {
    "id": "r1-0212",
    "index": 212,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -16013,11 +16252,12 @@
   {
    "id": "r1-0213",
    "index": 213,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4106526619,
@@ -16088,12 +16328,13 @@
   {
    "id": "r1-0214",
    "index": 214,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 1267408035,
    "persona": {
@@ -16161,11 +16402,12 @@
   {
    "id": "r1-0215",
    "index": 215,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4278469432,
@@ -16244,12 +16486,13 @@
   {
    "id": "r1-0216",
    "index": 216,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "A",
+    "scorer": "rule",
+    "tau": 1.0
    },
    "seed": 2659193957,
    "persona": {
@@ -16316,11 +16559,12 @@
   {
    "id": "r1-0217",
    "index": 217,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1553610092,
@@ -16388,12 +16632,13 @@
   {
    "id": "r1-0218",
    "index": 218,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 1281264611,
    "persona": {
@@ -16461,11 +16706,12 @@
   {
    "id": "r1-0219",
    "index": 219,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1439208583,
@@ -16534,11 +16780,12 @@
   {
    "id": "r1-0220",
    "index": 220,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 178761048,
@@ -16606,8 +16853,9 @@
   {
    "id": "r1-0221",
    "index": 221,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -16678,11 +16926,12 @@
   {
    "id": "r1-0222",
    "index": 222,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 512448093,
@@ -16750,8 +16999,9 @@
   {
    "id": "r1-0223",
    "index": 223,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "explore_random",
     "scorer": "random",
@@ -16824,8 +17074,9 @@
   {
    "id": "r1-0224",
    "index": 224,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -16897,12 +17148,13 @@
   {
    "id": "r1-0225",
    "index": 225,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2817897628,
    "persona": {
@@ -16969,12 +17221,13 @@
   {
    "id": "r1-0226",
    "index": 226,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 103240645,
    "persona": {
@@ -17041,12 +17294,13 @@
   {
    "id": "r1-0227",
    "index": 227,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 1954655839,
    "persona": {
@@ -17115,8 +17369,9 @@
   {
    "id": "r1-0228",
    "index": 228,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -17186,11 +17441,12 @@
   {
    "id": "r1-0229",
    "index": 229,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4266016011,
@@ -17269,8 +17525,9 @@
   {
    "id": "r1-0230",
    "index": 230,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -17343,11 +17600,12 @@
   {
    "id": "r1-0231",
    "index": 231,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1583272131,
@@ -17415,12 +17673,13 @@
   {
    "id": "r1-0232",
    "index": 232,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 3462169262,
    "persona": {
@@ -17488,11 +17747,12 @@
   {
    "id": "r1-0233",
    "index": 233,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 39766381,
@@ -17561,11 +17821,12 @@
   {
    "id": "r1-0234",
    "index": 234,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2207628547,
@@ -17635,11 +17896,12 @@
   {
    "id": "r1-0235",
    "index": 235,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2144876281,
@@ -17708,11 +17970,12 @@
   {
    "id": "r1-0236",
    "index": 236,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 359237869,
@@ -17790,11 +18053,12 @@
   {
    "id": "r1-0237",
    "index": 237,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3536586689,
@@ -17872,8 +18136,9 @@
   {
    "id": "r1-0238",
    "index": 238,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -17945,8 +18210,9 @@
   {
    "id": "r1-0239",
    "index": 239,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -18017,11 +18283,12 @@
   {
    "id": "r1-0240",
    "index": 240,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3491564592,
@@ -18095,8 +18362,9 @@
   {
    "id": "r1-0241",
    "index": 241,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "explore_hot",
     "scorer": "llm",
@@ -18178,8 +18446,9 @@
   {
    "id": "r1-0242",
    "index": 242,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -18251,11 +18520,12 @@
   {
    "id": "r1-0243",
    "index": 243,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 47294515,
@@ -18323,12 +18593,13 @@
   {
    "id": "r1-0244",
    "index": 244,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 1651024484,
    "persona": {
@@ -18396,11 +18667,12 @@
   {
    "id": "r1-0245",
    "index": 245,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3610226216,
@@ -18474,8 +18746,9 @@
   {
    "id": "r1-0246",
    "index": 246,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -18546,8 +18819,9 @@
   {
    "id": "r1-0247",
    "index": 247,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -18619,7 +18893,8 @@
   {
    "id": "r1-0248",
    "index": 248,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
     "policy": "B",
@@ -18693,11 +18968,12 @@
   {
    "id": "r1-0249",
    "index": 249,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 990183376,
@@ -18771,12 +19047,13 @@
   {
    "id": "r1-0250",
    "index": 250,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "explore_random",
+    "scorer": "random",
+    "tau": 1.0
    },
    "seed": 1351733022,
    "persona": {
@@ -18853,11 +19130,12 @@
   {
    "id": "r1-0251",
    "index": 251,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 3843502669,
@@ -18926,11 +19204,12 @@
   {
    "id": "r1-0252",
    "index": 252,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2359282830,
@@ -18999,11 +19278,12 @@
   {
    "id": "r1-0253",
    "index": 253,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 139790903,
@@ -19082,8 +19362,9 @@
   {
    "id": "r1-0254",
    "index": 254,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -19155,8 +19436,9 @@
   {
    "id": "r1-0255",
    "index": 255,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -19228,11 +19510,12 @@
   {
    "id": "r1-0256",
    "index": 256,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 4238783746,
@@ -19301,8 +19584,9 @@
   {
    "id": "r1-0257",
    "index": 257,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "explore_hot",
     "scorer": "llm",
@@ -19376,12 +19660,13 @@
   {
    "id": "r1-0258",
    "index": 258,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 540201792,
    "persona": {
@@ -19449,12 +19734,13 @@
   {
    "id": "r1-0259",
    "index": 259,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 3520063896,
    "persona": {
@@ -19532,8 +19818,9 @@
   {
    "id": "r1-0260",
    "index": 260,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -19605,12 +19892,13 @@
   {
    "id": "r1-0261",
    "index": 261,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 3070352551,
    "persona": {
@@ -19684,12 +19972,13 @@
   {
    "id": "r1-0262",
    "index": 262,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2325855813,
    "persona": {
@@ -19755,8 +20044,9 @@
   {
    "id": "r1-0263",
    "index": 263,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -19827,8 +20117,9 @@
   {
    "id": "r1-0264",
    "index": 264,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -19906,11 +20197,12 @@
   {
    "id": "r1-0265",
    "index": 265,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 414725098,
@@ -19980,11 +20272,12 @@
   {
    "id": "r1-0266",
    "index": 266,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 3308737401,
@@ -20054,11 +20347,12 @@
   {
    "id": "r1-0267",
    "index": 267,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2341643685,
@@ -20127,11 +20421,12 @@
   {
    "id": "r1-0268",
    "index": 268,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 3271158748,
@@ -20201,12 +20496,13 @@
   {
    "id": "r1-0269",
    "index": 269,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "explore_random",
+    "scorer": "random",
+    "tau": 1.0
    },
    "seed": 2665210928,
    "persona": {
@@ -20274,11 +20570,12 @@
   {
    "id": "r1-0270",
    "index": 270,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2316675221,
@@ -20346,11 +20643,12 @@
   {
    "id": "r1-0271",
    "index": 271,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2524935544,
@@ -20419,12 +20717,13 @@
   {
    "id": "r1-0272",
    "index": 272,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "A",
+    "scorer": "rule",
+    "tau": 1.0
    },
    "seed": 2532372775,
    "persona": {
@@ -20492,12 +20791,13 @@
   {
    "id": "r1-0273",
    "index": 273,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 2125040682,
    "persona": {
@@ -20563,11 +20863,12 @@
   {
    "id": "r1-0274",
    "index": 274,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3016983379,
@@ -20635,11 +20936,12 @@
   {
    "id": "r1-0275",
    "index": 275,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3764713099,
@@ -20709,8 +21011,9 @@
   {
    "id": "r1-0276",
    "index": 276,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -20782,12 +21085,13 @@
   {
    "id": "r1-0277",
    "index": 277,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 1679514217,
    "persona": {
@@ -20857,11 +21161,12 @@
   {
    "id": "r1-0278",
    "index": 278,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1812409854,
@@ -20934,8 +21239,9 @@
   {
    "id": "r1-0279",
    "index": 279,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -21017,11 +21323,12 @@
   {
    "id": "r1-0280",
    "index": 280,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4279447567,
@@ -21094,11 +21401,12 @@
   {
    "id": "r1-0281",
    "index": 281,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3283244389,
@@ -21168,11 +21476,12 @@
   {
    "id": "r1-0282",
    "index": 282,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1599454695,
@@ -21241,7 +21550,8 @@
   {
    "id": "r1-0283",
    "index": 283,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
     "policy": "B",
@@ -21324,11 +21634,12 @@
   {
    "id": "r1-0284",
    "index": 284,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1211612744,
@@ -21398,11 +21709,12 @@
   {
    "id": "r1-0285",
    "index": 285,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1654249550,
@@ -21471,8 +21783,9 @@
   {
    "id": "r1-0286",
    "index": 286,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -21544,11 +21857,12 @@
   {
    "id": "r1-0287",
    "index": 287,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 762384163,
@@ -21617,8 +21931,9 @@
   {
    "id": "r1-0288",
    "index": 288,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -21700,12 +22015,13 @@
   {
    "id": "r1-0289",
    "index": 289,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 409151950,
    "persona": {
@@ -21771,12 +22087,13 @@
   {
    "id": "r1-0290",
    "index": 290,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 2801197833,
    "persona": {
@@ -21852,11 +22169,12 @@
   {
    "id": "r1-0291",
    "index": 291,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3536949013,
@@ -21927,11 +22245,12 @@
   {
    "id": "r1-0292",
    "index": 292,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1129181050,
@@ -22001,11 +22320,12 @@
   {
    "id": "r1-0293",
    "index": 293,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3582154218,
@@ -22074,11 +22394,12 @@
   {
    "id": "r1-0294",
    "index": 294,
-   "split": "test",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 220938232,
@@ -22157,11 +22478,12 @@
   {
    "id": "r1-0295",
    "index": 295,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3952612166,
@@ -22231,8 +22553,9 @@
   {
    "id": "r1-0296",
    "index": 296,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -22310,11 +22633,12 @@
   {
    "id": "r1-0297",
    "index": 297,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1143028309,
@@ -22382,11 +22706,12 @@
   {
    "id": "r1-0298",
    "index": 298,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3950921316,
@@ -22456,11 +22781,12 @@
   {
    "id": "r1-0299",
    "index": 299,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1878656446,
@@ -22530,11 +22856,12 @@
   {
    "id": "r1-0300",
    "index": 300,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 361906106,
@@ -22604,11 +22931,12 @@
   {
    "id": "r1-0301",
    "index": 301,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 549564840,
@@ -22678,11 +23006,12 @@
   {
    "id": "r1-0302",
    "index": 302,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1893898113,
@@ -22751,11 +23080,12 @@
   {
    "id": "r1-0303",
    "index": 303,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 89211386,
@@ -22832,11 +23162,12 @@
   {
    "id": "r1-0304",
    "index": 304,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 677978076,
@@ -22905,11 +23236,12 @@
   {
    "id": "r1-0305",
    "index": 305,
-   "split": "train",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2824945864,
@@ -22979,12 +23311,13 @@
   {
    "id": "r1-0306",
    "index": 306,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 3883310460,
    "persona": {
@@ -23053,12 +23386,13 @@
   {
    "id": "r1-0307",
    "index": 307,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 3205671032,
    "persona": {
@@ -23126,11 +23460,12 @@
   {
    "id": "r1-0308",
    "index": 308,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2455285267,
@@ -23200,11 +23535,12 @@
   {
    "id": "r1-0309",
    "index": 309,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2334325937,
@@ -23283,8 +23619,9 @@
   {
    "id": "r1-0310",
    "index": 310,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -23357,12 +23694,13 @@
   {
    "id": "r1-0311",
    "index": 311,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 3024835277,
    "persona": {
@@ -23429,8 +23767,9 @@
   {
    "id": "r1-0312",
    "index": 312,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -23503,11 +23842,12 @@
   {
    "id": "r1-0313",
    "index": 313,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 110933589,
@@ -23576,8 +23916,9 @@
   {
    "id": "r1-0314",
    "index": 314,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -23659,8 +24000,9 @@
   {
    "id": "r1-0315",
    "index": 315,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -23732,8 +24074,9 @@
   {
    "id": "r1-0316",
    "index": 316,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -23810,11 +24153,12 @@
   {
    "id": "r1-0317",
    "index": 317,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 998635722,
@@ -23884,8 +24228,9 @@
   {
    "id": "r1-0318",
    "index": 318,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -23955,8 +24300,9 @@
   {
    "id": "r1-0319",
    "index": 319,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -24029,11 +24375,12 @@
   {
    "id": "r1-0320",
    "index": 320,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2430181090,
@@ -24111,8 +24458,9 @@
   {
    "id": "r1-0321",
    "index": 321,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -24192,11 +24540,12 @@
   {
    "id": "r1-0322",
    "index": 322,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 4287963192,
@@ -24270,11 +24619,12 @@
   {
    "id": "r1-0323",
    "index": 323,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2471947390,
@@ -24343,12 +24693,13 @@
   {
    "id": "r1-0324",
    "index": 324,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "explore_random",
+    "scorer": "random",
+    "tau": 1.0
    },
    "seed": 3912775484,
    "persona": {
@@ -24415,11 +24766,12 @@
   {
    "id": "r1-0325",
    "index": 325,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 206344865,
@@ -24488,8 +24840,9 @@
   {
    "id": "r1-0326",
    "index": 326,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -24567,12 +24920,13 @@
   {
    "id": "r1-0327",
    "index": 327,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 1401763142,
    "persona": {
@@ -24639,11 +24993,12 @@
   {
    "id": "r1-0328",
    "index": 328,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3974956222,
@@ -24712,8 +25067,9 @@
   {
    "id": "r1-0329",
    "index": 329,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -24794,8 +25150,9 @@
   {
    "id": "r1-0330",
    "index": 330,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -24868,11 +25225,12 @@
   {
    "id": "r1-0331",
    "index": 331,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2175919020,
@@ -24941,8 +25299,9 @@
   {
    "id": "r1-0332",
    "index": 332,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -25015,11 +25374,12 @@
   {
    "id": "r1-0333",
    "index": 333,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2773684220,
@@ -25089,12 +25449,13 @@
   {
    "id": "r1-0334",
    "index": 334,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 2915308690,
    "persona": {
@@ -25166,11 +25527,12 @@
   {
    "id": "r1-0335",
    "index": 335,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2092241759,
@@ -25239,12 +25601,13 @@
   {
    "id": "r1-0336",
    "index": 336,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 1628562499,
    "persona": {
@@ -25312,11 +25675,12 @@
   {
    "id": "r1-0337",
    "index": 337,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 380950720,
@@ -25384,8 +25748,9 @@
   {
    "id": "r1-0338",
    "index": 338,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -25463,11 +25828,12 @@
   {
    "id": "r1-0339",
    "index": 339,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1414728640,
@@ -25542,12 +25908,13 @@
   {
    "id": "r1-0340",
    "index": 340,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 1433310816,
    "persona": {
@@ -25624,12 +25991,13 @@
   {
    "id": "r1-0341",
    "index": 341,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 2405934860,
    "persona": {
@@ -25698,8 +26066,9 @@
   {
    "id": "r1-0342",
    "index": 342,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -25770,11 +26139,12 @@
   {
    "id": "r1-0343",
    "index": 343,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1910585311,
@@ -25844,8 +26214,9 @@
   {
    "id": "r1-0344",
    "index": 344,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -25922,8 +26293,9 @@
   {
    "id": "r1-0345",
    "index": 345,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -25994,8 +26366,9 @@
   {
    "id": "r1-0346",
    "index": 346,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -26067,12 +26440,13 @@
   {
    "id": "r1-0347",
    "index": 347,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 2374119811,
    "persona": {
@@ -26140,11 +26514,12 @@
   {
    "id": "r1-0348",
    "index": 348,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1363202252,
@@ -26212,8 +26587,9 @@
   {
    "id": "r1-0349",
    "index": 349,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -26285,11 +26661,12 @@
   {
    "id": "r1-0350",
    "index": 350,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1807694106,
@@ -26359,11 +26736,12 @@
   {
    "id": "r1-0351",
    "index": 351,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3278105588,
@@ -26434,8 +26812,9 @@
   {
    "id": "r1-0352",
    "index": 352,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -26508,11 +26887,12 @@
   {
    "id": "r1-0353",
    "index": 353,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1564652046,
@@ -26583,11 +26963,12 @@
   {
    "id": "r1-0354",
    "index": 354,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2506105577,
@@ -26666,11 +27047,12 @@
   {
    "id": "r1-0355",
    "index": 355,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2173569714,
@@ -26739,12 +27121,13 @@
   {
    "id": "r1-0356",
    "index": 356,
-   "split": "dev",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 1123860079,
    "persona": {
@@ -26813,8 +27196,9 @@
   {
    "id": "r1-0357",
    "index": 357,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -26891,11 +27275,12 @@
   {
    "id": "r1-0358",
    "index": 358,
-   "split": "test",
+   "split": "unassigned",
+   "engine": "claude",
    "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1227076752,
@@ -26973,11 +27358,12 @@
   {
    "id": "r1-0359",
    "index": 359,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1696742158,
@@ -27047,11 +27433,12 @@
   {
    "id": "r1-0360",
    "index": 360,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3789581875,
@@ -27120,11 +27507,12 @@
   {
    "id": "r1-0361",
    "index": 361,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1209332669,
@@ -27192,11 +27580,12 @@
   {
    "id": "r1-0362",
    "index": 362,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2998263979,
@@ -27264,12 +27653,13 @@
   {
    "id": "r1-0363",
    "index": 363,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 1680160201,
    "persona": {
@@ -27337,8 +27727,9 @@
   {
    "id": "r1-0364",
    "index": 364,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -27411,11 +27802,12 @@
   {
    "id": "r1-0365",
    "index": 365,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 4149216844,
@@ -27493,11 +27885,12 @@
   {
    "id": "r1-0366",
    "index": 366,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2752328201,
@@ -27566,11 +27959,12 @@
   {
    "id": "r1-0367",
    "index": 367,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1742144692,
@@ -27639,11 +28033,12 @@
   {
    "id": "r1-0368",
    "index": 368,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1549043178,
@@ -27713,11 +28108,12 @@
   {
    "id": "r1-0369",
    "index": 369,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 855908450,
@@ -27787,11 +28183,12 @@
   {
    "id": "r1-0370",
    "index": 370,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1664145016,
@@ -27870,8 +28267,9 @@
   {
    "id": "r1-0371",
    "index": 371,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -27943,11 +28341,12 @@
   {
    "id": "r1-0372",
    "index": 372,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3494706370,
@@ -28023,8 +28422,9 @@
   {
    "id": "r1-0373",
    "index": 373,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -28106,11 +28506,12 @@
   {
    "id": "r1-0374",
    "index": 374,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 623063090,
@@ -28181,11 +28582,12 @@
   {
    "id": "r1-0375",
    "index": 375,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 808216723,
@@ -28263,8 +28665,9 @@
   {
    "id": "r1-0376",
    "index": 376,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -28337,8 +28740,9 @@
   {
    "id": "r1-0377",
    "index": 377,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -28415,8 +28819,9 @@
   {
    "id": "r1-0378",
    "index": 378,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
     "policy": "explore_hot",
     "scorer": "llm",
@@ -28489,8 +28894,9 @@
   {
    "id": "r1-0379",
    "index": 379,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -28561,11 +28967,12 @@
   {
    "id": "r1-0380",
    "index": 380,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2308339976,
@@ -28634,11 +29041,12 @@
   {
    "id": "r1-0381",
    "index": 381,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2729939060,
@@ -28708,11 +29116,12 @@
   {
    "id": "r1-0382",
    "index": 382,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 901295872,
@@ -28782,8 +29191,9 @@
   {
    "id": "r1-0383",
    "index": 383,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -28864,11 +29274,12 @@
   {
    "id": "r1-0384",
    "index": 384,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 1619359981,
@@ -28937,11 +29348,12 @@
   {
    "id": "r1-0385",
    "index": 385,
-   "split": "test",
-   "player_profile": "gpt",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2027440181,
@@ -29010,8 +29422,9 @@
   {
    "id": "r1-0386",
    "index": 386,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -29081,8 +29494,9 @@
   {
    "id": "r1-0387",
    "index": 387,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -29159,8 +29573,9 @@
   {
    "id": "r1-0388",
    "index": 388,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -29232,8 +29647,9 @@
   {
    "id": "r1-0389",
    "index": 389,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -29306,8 +29722,9 @@
   {
    "id": "r1-0390",
    "index": 390,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -29379,11 +29796,12 @@
   {
    "id": "r1-0391",
    "index": 391,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 4074206525,
@@ -29451,8 +29869,9 @@
   {
    "id": "r1-0392",
    "index": 392,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
     "policy": "A",
     "scorer": "rule",
@@ -29523,11 +29942,12 @@
   {
    "id": "r1-0393",
    "index": 393,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2336960606,
@@ -29602,12 +30022,13 @@
   {
    "id": "r1-0394",
    "index": 394,
-   "split": "dev",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 1731972282,
    "persona": {
@@ -29675,11 +30096,12 @@
   {
    "id": "r1-0395",
    "index": 395,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_random",
-    "scorer": "random",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2007447910,
@@ -29747,11 +30169,12 @@
   {
    "id": "r1-0396",
    "index": 396,
-   "split": "test",
-   "player_profile": "gpt",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 565748227,
@@ -29820,12 +30243,13 @@
   {
    "id": "r1-0397",
    "index": 397,
-   "split": "dev",
+   "split": "unassigned",
+   "engine": "deepseek",
    "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 2655795742,
    "persona": {
@@ -29898,11 +30322,12 @@
   {
    "id": "r1-0398",
    "index": 398,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 3700368886,
@@ -29972,11 +30397,12 @@
   {
    "id": "r1-0399",
    "index": 399,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2744349872,
@@ -30046,8 +30472,9 @@
   {
    "id": "r1-0400",
    "index": 400,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -30120,11 +30547,12 @@
   {
    "id": "r1-0401",
    "index": 401,
-   "split": "test",
+   "split": "unassigned",
+   "engine": "codex",
    "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 644586433,
@@ -30194,11 +30622,12 @@
   {
    "id": "r1-0402",
    "index": 402,
-   "split": "dev",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1848723822,
@@ -30276,12 +30705,13 @@
   {
    "id": "r1-0403",
    "index": 403,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "explore_random",
+    "scorer": "random",
+    "tau": 1.0
    },
    "seed": 1050088120,
    "persona": {
@@ -30347,12 +30777,13 @@
   {
    "id": "r1-0404",
    "index": 404,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "explore_hot",
+    "policy": "B",
     "scorer": "llm",
-    "tau": 2.0
+    "tau": 1.0
    },
    "seed": 3986051992,
    "persona": {
@@ -30419,11 +30850,12 @@
   {
    "id": "r1-0405",
    "index": 405,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1190610101,
@@ -30491,11 +30923,12 @@
   {
    "id": "r1-0406",
    "index": 406,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 1071460560,
@@ -30573,11 +31006,12 @@
   {
    "id": "r1-0407",
    "index": 407,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "explore_random",
+    "scorer": "random",
     "tau": 1.0
    },
    "seed": 2287575657,
@@ -30651,12 +31085,13 @@
   {
    "id": "r1-0408",
    "index": 408,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "explore_hot",
-    "scorer": "llm",
-    "tau": 2.0
+    "policy": "A",
+    "scorer": "rule",
+    "tau": 1.0
    },
    "seed": 3234307176,
    "persona": {
@@ -30725,12 +31160,13 @@
   {
    "id": "r1-0409",
    "index": 409,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "codex",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 3396204675,
    "persona": {
@@ -30797,11 +31233,12 @@
   {
    "id": "r1-0410",
    "index": 410,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 858276826,
@@ -30871,12 +31308,13 @@
   {
    "id": "r1-0411",
    "index": 411,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-sonnet",
    "dm": {
-    "policy": "B",
+    "policy": "explore_hot",
     "scorer": "llm",
-    "tau": 1.0
+    "tau": 2.0
    },
    "seed": 3637183000,
    "persona": {
@@ -30943,11 +31381,12 @@
   {
    "id": "r1-0412",
    "index": 412,
-   "split": "test",
-   "player_profile": "claude",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
+    "policy": "B",
+    "scorer": "llm",
     "tau": 1.0
    },
    "seed": 2880104006,
@@ -31014,11 +31453,12 @@
   {
    "id": "r1-0413",
    "index": 413,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "gpt",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 1869660885,
@@ -31086,12 +31526,13 @@
   {
    "id": "r1-0414",
    "index": 414,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 2384203965,
    "persona": {
@@ -31169,8 +31610,9 @@
   {
    "id": "r1-0415",
    "index": 415,
-   "split": "train",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
     "policy": "B",
     "scorer": "llm",
@@ -31251,11 +31693,12 @@
   {
    "id": "r1-0416",
    "index": 416,
-   "split": "test",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-v4-pro",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 585710533,
@@ -31325,11 +31768,12 @@
   {
    "id": "r1-0417",
    "index": 417,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 3575683587,
@@ -31397,12 +31841,13 @@
   {
    "id": "r1-0418",
    "index": 418,
-   "split": "train",
-   "player_profile": "deepseek-flash",
+   "split": "unassigned",
+   "engine": "claude",
+   "player_profile": "claude-haiku",
    "dm": {
-    "policy": "A",
-    "scorer": "rule",
-    "tau": 1.0
+    "policy": "explore_hot",
+    "scorer": "llm",
+    "tau": 2.0
    },
    "seed": 2195251871,
    "persona": {
@@ -31480,11 +31925,12 @@
   {
    "id": "r1-0419",
    "index": 419,
-   "split": "test",
-   "player_profile": "deepseek-v4-pro",
+   "split": "unassigned",
+   "engine": "deepseek",
+   "player_profile": "deepseek-flash",
    "dm": {
-    "policy": "B",
-    "scorer": "llm",
+    "policy": "A",
+    "scorer": "rule",
     "tau": 1.0
    },
    "seed": 2740604199,

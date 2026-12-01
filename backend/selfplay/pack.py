@@ -7,7 +7,8 @@ a resume rewrites only the new sessions' files and git sees no change in the oth
 
 `check` accepts a round only when every archive belongs to its manifest and to the shard it sits in, appears
 once, and was played at the round's tag (the git commit of `selfplay-<round>`, clean tree) with the
-manifest's prompt and generator versions. Missing sessions are listed; `--complete` makes them an error.
+manifest's prompt and generator versions, on the engine setup and by the player model its manifest entry
+names. Missing sessions are listed; `--complete` makes them an error.
 """
 
 from __future__ import annotations
@@ -78,6 +79,20 @@ def read_pack(path: Path) -> dict[str, Any]:
     return out
 
 
+def _unexpected_models(info: dict[str, Any]) -> list[str]:
+    """`provider:asked -> reported` for every command-line model whose reported name does not contain the
+    one asked for (an alias or a silent substitution). An unnamed default is not checked."""
+    out = []
+    for key, row in ((info.get("usage") or {}).get("by_model") or {}).items():
+        asked = key.split(":", 1)[-1]
+        if asked in ("", "default"):
+            continue
+        # the command line also runs a small helper model on some calls: only a missing asked-for model counts
+        if row.get("reported_models") and not any(asked in m or m in asked for m in row["reported_models"]):
+            out.append(f"{key} -> {'/'.join(row['reported_models'])}")
+    return out
+
+
 def tag_commit(tag: str) -> str | None:
     r = subprocess.run(["git", "rev-list", "-n", "1", tag], cwd=REPO_ROOT, capture_output=True, text=True, check=False)
     return r.stdout.strip() or None
@@ -89,9 +104,11 @@ def check_round(round_name: str, *, manifests_dir: Path = MANIFESTS_DIR, packs_d
     mdir = Path(manifests_dir) / round_name
     manifest = load(mdir / "manifest.json")
     shard_of = {}
+    entry_of = {}
     for f in sorted(mdir.glob("shard-*.json")):
         for s in load(f)["sessions"]:
             shard_of[s["id"]] = f.stem
+            entry_of[s["id"]] = s
     expected = commit or tag_commit(manifest["tag"])
     problems: list[str] = []
     warnings: list[str] = []
@@ -136,6 +153,20 @@ def check_round(round_name: str, *, manifests_dir: Path = MANIFESTS_DIR, packs_d
             problems.append(f"{sid}: prompt versions {info.get('prompt_versions')} differ from the manifest's")
         if info.get("generator_version") != manifest["generator_version"]:
             problems.append(f"{sid}: persona generator v{info.get('generator_version')}, manifest v{manifest['generator_version']}")
+        entry = entry_of[sid]
+        if info.get("player_profile") != entry["player_profile"]:
+            problems.append(f"{sid}: played by {info.get('player_profile')}, the manifest says {entry['player_profile']}")
+        if "engine" in entry:  # schema 2: the session names its engine setup, and the record must match it
+            if info.get("engine") != entry["engine"]:
+                problems.append(f"{sid}: played on engine {info.get('engine')}, the manifest says {entry['engine']}")
+            elif info.get("engine_roles") != (manifest.get("engines") or {}).get(entry["engine"]):
+                problems.append(f"{sid}: the models of engine {entry['engine']} differ from the manifest's")
+            want = (manifest.get("players") or {}).get(entry["player_profile"])
+            if want is not None and info.get("player_provider_model") != want:
+                problems.append(f"{sid}: player model {info.get('player_provider_model')}, the manifest says {want}")
+            reported = _unexpected_models(info)
+            if reported:
+                warnings.append(f"{sid}: the command line reports models that were not asked for: {', '.join(reported)}")
     if dirty:
         warnings.append(f"{len(dirty)} sessions played on a working tree with uncommitted changes")
     missing = sorted(set(shard_of) - set(seen))

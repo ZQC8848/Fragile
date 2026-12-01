@@ -1,13 +1,16 @@
-"""A round's manifest (selfplay.md §7, §7.1): every session's persona, player model, DM policy, split and
-seed, fixed before anything runs, then cut into shards.
+"""A round's manifest (selfplay.md §7, §7.1): every session's persona, engine setup, player model, DM policy
+and seed, fixed before anything runs, then cut into shards.
 
     selfplay/manifests/<round>/manifest.json    the whole round
     selfplay/manifests/<round>/shard-NN.json    one teammate's part: the same header, a slice of sessions
 
 Stratified: sessions are ordered by stratum (tail or population x gender) and each assignment is spread
-evenly along that order, so every stratum gets about the same mix of player models; DM policies are
-spread within each player model, splits within each (model, policy). A round's personas come from a
-seed derived from the round name, so two rounds never share a persona.
+evenly along that order, so every stratum gets about the same mix of engines; player models are spread
+within each engine, DM policies within each (engine, player model). A round's personas come from a seed
+derived from the round name, so two rounds never share a persona.
+
+A round assigns no train / dev / test split: `split` is "unassigned" in every entry (schema 2). Splitting is
+done afterwards, by session, by whoever trains on the data.
 """
 
 from __future__ import annotations
@@ -25,7 +28,9 @@ from .persona import PersonaGenerator
 from .profiles import Profiles
 
 MANIFESTS_DIR = Path(__file__).resolve().parent / "manifests"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+#: what `split` says in a manifest that leaves the split to the training side
+UNASSIGNED = "unassigned"
 
 
 def round_seed(round_name: str) -> int:
@@ -55,54 +60,27 @@ def stratum(persona: dict[str, Any]) -> tuple[str, str]:
     return ("tail" if persona["sampling"]["tail"] else "population", persona["identity"]["gender"])
 
 
-def build(round_name: str, n: int, *, subscription: int = 0, seed: int | None = None, profiles: Profiles | None = None,
-          splits: dict[str, float] | None = None) -> dict[str, Any]:
-    """n API sessions plus `subscription` sessions per subscription model."""
+def build(round_name: str, n: int, *, seed: int | None = None, profiles: Profiles | None = None) -> dict[str, Any]:
+    """n sessions, dealt over the engines and player models of the plan in profiles.yaml."""
     prof = profiles or Profiles()
     gen = PersonaGenerator()
     seed = round_seed(round_name) if seed is None else seed
     rng = random.Random(seed)
-    test_only = set(prof.players.get("test_only") or [])
-    subs = list(prof.players.get("subscription") or []) if subscription else []
-    total = n + subscription * len(subs)
-    personas = [gen.generate_one(seed, i).to_json() for i in range(total)]
+    personas = [gen.generate_one(seed, i).to_json() for i in range(n)]
+    order = sorted(range(n), key=lambda i: (stratum(personas[i]), rng.random()))
 
-    # player models: API sessions spread over the strata, subscription sessions likewise
-    order = sorted(range(total), key=lambda i: (stratum(personas[i]), rng.random()))
-    api_idx = order[:]
-    sub_idx: list[int] = []
-    if subs:
-        m = subscription * len(subs)
-        sub_marks = {order[int((j + 0.5) * total / m)] for j in range(m)}
-        while len(sub_marks) < m:  # collisions on tiny rounds
-            sub_marks.add(next(i for i in order if i not in sub_marks))
-        sub_idx = [i for i in order if i in sub_marks]
-        api_idx = [i for i in order if i not in sub_marks]
+    # engines along the stratum order, player models within each engine, DM policies within each (engine, player)
+    engine = dict(zip(order, spread(quotas(n, prof.engine_shares())), strict=True))
     player: dict[int, str] = {}
-    for i, label in zip(api_idx, spread(quotas(len(api_idx), prof.player_shares())), strict=True):
-        player[i] = label
-    for i, label in zip(sub_idx, spread({s: subscription for s in subs}), strict=True):
-        player[i] = label
-
-    # DM policy within each player model, along the stratum order
+    for e in dict.fromkeys(engine[i] for i in order):
+        members = [i for i in order if engine[i] == e]
+        player.update(zip(members, spread(quotas(len(members), prof.player_shares(e))), strict=True))
     dm_shares = {d["policy"]: float(d["share"]) for d in prof.dm}
     dm_of = {d["policy"]: d for d in prof.dm}
     policy: dict[int, str] = {}
-    for model in dict.fromkeys(player[i] for i in order):
-        members = [i for i in order if player[i] == model]
-        for i, label in zip(members, spread(quotas(len(members), dm_shares)), strict=True):
-            policy[i] = label
-
-    # splits within each (model, policy)
-    split_shares = splits or prof.splits
-    split: dict[int, str] = {}
-    for key in dict.fromkeys((player[i], policy[i]) for i in order):
-        members = [i for i in order if (player[i], policy[i]) == key]
-        if key[0] in test_only:
-            split.update(dict.fromkeys(members, "test"))
-            continue
-        for i, label in zip(members, spread(quotas(len(members), split_shares)), strict=True):
-            split[i] = label
+    for key in dict.fromkeys((engine[i], player[i]) for i in order):
+        members = [i for i in order if (engine[i], player[i]) == key]
+        policy.update(zip(members, spread(quotas(len(members), dm_shares)), strict=True))
 
     sessions = []
     for i, p in enumerate(personas):
@@ -110,12 +88,14 @@ def build(round_name: str, n: int, *, subscription: int = 0, seed: int | None = 
         sessions.append({
             "id": f"{round_name}-{i:04d}",
             "index": i,
-            "split": split[i],
+            "split": UNASSIGNED,
+            "engine": engine[i],
             "player_profile": player[i],
             "dm": {"policy": d["policy"], "scorer": d["scorer"], "tau": float(d.get("tau", 1.0))},
             "seed": int(hashlib.sha256(f"{seed}:{i}".encode()).hexdigest()[:8], 16),
             "persona": p,
         })
+    used = list(dict.fromkeys(engine[i] for i in range(n)))
     return {
         "schema_version": SCHEMA_VERSION,
         "round": round_name,
@@ -125,16 +105,23 @@ def build(round_name: str, n: int, *, subscription: int = 0, seed: int | None = 
         "generator_version": gen.cfg["generator_version"],
         "prompt_versions": current_prompt_versions(),
         "profiles_hash": prof.hash,
-        "engine_roles": {r: prof[name].model or name for r, name in prof.engine_roles.items()},
-        "n": total,
+        # {engine: {role: "provider:model"}} and {player profile: "provider:model"}: what `check` holds a session to
+        "engines": {e: prof.models_of(e) for e in sorted(used)},
+        "players": {name: f"{prof[name].provider}:{prof[name].model or 'default'}" for name in sorted(set(player.values()))},
+        "n": n,
         "sessions": sessions,
     }
 
 
+def engine_of(entry: dict[str, Any], profiles: Profiles) -> str:
+    """The engine setup a manifest entry is played on; entries written before schema 2 name none."""
+    return entry.get("engine") or profiles.default_engine
+
+
 def shard(manifest: dict[str, Any], k: int) -> list[dict[str, Any]]:
-    """k shards: sessions dealt round-robin in (player model, index) order, so each shard gets about the same
-    number of every player model, the subscription ones included."""
-    ordered = sorted(manifest["sessions"], key=lambda s: (s["player_profile"], s["index"]))
+    """k shards: sessions dealt round-robin in (engine, player model, index) order, so each shard gets about
+    the same number of every engine and of every player model within it."""
+    ordered = sorted(manifest["sessions"], key=lambda s: (s.get("engine", ""), s["player_profile"], s["index"]))
     head = {key: v for key, v in manifest.items() if key != "sessions"}
     out = []
     for j in range(k):
@@ -162,7 +149,7 @@ def load(path: Path) -> dict[str, Any]:
 
 
 def summary(manifest: dict[str, Any]) -> dict[str, Any]:
-    """Counts per player model, DM policy, split and stratum: the balance check printed after generation."""
+    """Counts per engine, player model, DM policy and stratum: the balance check printed after generation."""
     def count(f) -> dict[str, int]:
         out: dict[str, int] = {}
         for s in manifest["sessions"]:
@@ -172,9 +159,11 @@ def summary(manifest: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "sessions": len(manifest["sessions"]),
+        "engine": count(lambda s: s.get("engine", "?")),
         "player": count(lambda s: s["player_profile"]),
+        "engine x player": count(lambda s: f"{s.get('engine', '?')} / {s['player_profile']}"),
         "dm": count(lambda s: s["dm"]["policy"]),
-        "split": count(lambda s: s["split"]),
+        "engine x dm": count(lambda s: f"{s.get('engine', '?')} / {s['dm']['policy']}"),
         "stratum": count(lambda s: "/".join(stratum(s["persona"]))),
-        "player x stratum": count(lambda s: f"{s['player_profile']} {'/'.join(stratum(s['persona']))}"),
+        "engine x stratum": count(lambda s: f"{s.get('engine', '?')} {'/'.join(stratum(s['persona']))}"),
     }
