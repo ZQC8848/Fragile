@@ -2,6 +2,9 @@
  "schema_version": 2,
  "round": "r1",
  "tag": "selfplay-r1",
+ "accepted_commits": [
+  "f20e114d339834df1f99069c9bbda1228f7cab72"
+ ],
  "created": "2026-11-30",
  "persona_seed": 270876940,
  "generator_version": 2,

@@ -4,7 +4,9 @@
 
 先说整体：每一轮由负责人生成一份"清单"（每一局的人格、引擎配置、玩家模型、DM 策略、随机种子都已经定好），切成几片，每人领一片。
 
-> **r1 起的变化（2026-11-30）**：引擎不再只用 DeepSeek。每片 70 局里大约 32 局由 Claude 订阅当引擎、31 局由 Codex 订阅当引擎、7 局由 DeepSeek 当引擎，哪一局用哪套由清单指定。所以你现在主要花的是**订阅额度**，DeepSeek 只要够跑 7 局（约 $2）。你要做的只有三步：**跑、打包、推送**。你不需要做任何选择，也不需要理解人格怎么抽样的。
+> **r1 起的变化（2026-11-30）**：引擎不再只用 DeepSeek。每片 70 局里大约 32 局由 Claude 订阅当引擎、31 局由 Codex 订阅当引擎、7 局由 DeepSeek 当引擎，哪一局用哪套，清单给了一个默认的搭配。所以按默认跑的话你主要花的是**订阅额度**，DeepSeek 只要够跑 7 局（约 $2）。
+>
+> **你也可以自己选模型**：想全用 Codex、全用 DeepSeek、用 Haiku，或者用清单里根本没有的模型，都可以，见 4.2 的"换模型"。跑出来的数据照常收，不会被拒。你要做的只有三步：**跑、打包、推送**。你不需要做任何选择，也不需要理解人格怎么抽样的。
 
 ```
 负责人：生成清单 → 提交并打 tag → 通知大家
@@ -90,7 +92,7 @@ uv sync
 
 `--force` 不能省：`selfplay-r1` 这个 tag 在 2026-11-30 重新打过（指向新规则的版本），不加 `--force` 你本地会留着旧的那个。
 
-**所有人必须用同一个 tag 的代码跑**，不是 `main`。`run` 开跑前会自己核对：当前检出的不是本轮 tag 的提交，或者工作区有改动，它会直接拒绝并告诉你怎么切过去。别在跑的过程中改任何文件。
+**建议所有人用同一个 tag 的代码跑**，不是 `main`。不在 tag 上或者工作区有改动，`run` 不会拒绝，只打印一行 `note:` 提示，跑出来的局照常收，只是会被标出来。如果你改的是 prompt、剧本数据或引擎代码，推送时在群里说一声，因为这会让你的局和别人的不一样。
 
 ### 4.2 跑
 
@@ -109,7 +111,20 @@ uv run python -m selfplay run --shard selfplay/manifests/r1/shard-03.json --budg
 **撞到订阅的用量上限怎么办**：这是预料之中的，不是出错。屏幕上会出现 `paused` 行，命令最后提示 `Usage limit reached for claude_cli`。这时已经跑完的局都保留着，撞到上限的那一局下次整局重跑。你可以：
 
 - 等额度恢复后重跑**同一条命令**；
-- 或者先跑另一套引擎，例如 Claude 的额度用完了，就先跑 Codex 的：加 `--engine codex`。
+- 或者把剩下的局换到别的模型上跑，例如 Claude 的额度用完了：加 `--engine codex`（见下面的"换模型"）。
+
+**换模型**：清单里每局的引擎和玩家只是默认搭配，你可以换成任何你有的模型。下面的选项对这一次要跑的局（也就是还没跑完的局）全部生效：
+
+```bash
+uv run python -m selfplay models                                   # 列出现成可选的配置和模型
+uv run python -m selfplay run --shard ... --engine codex           # 引擎全用 Codex 那一套
+uv run python -m selfplay run --shard ... --engine-model deepseek-flash   # 七个引擎角色都用同一个模型
+uv run python -m selfplay run --shard ... --player claude-haiku    # 换玩家模型
+```
+
+三个选项可以组合，也可以配合 `--session`、`--max-sessions` 只换一部分局。想用列表里没有的模型（别的 API、别的 Claude 型号等）：把 `backend/selfplay/profiles.local.example.yaml` 复制成同目录的 `profiles.local.yaml`，照里面的例子加一个 profile，key 写在 `.env` 里。这个文件不进 git，所以不会让工作区变脏，也**不需要 `--allow-dirty`**。
+
+每局实际用的模型都会记进这一局的记录，`check` 只统计、不拒收。唯一的请求：清单里分给 DeepSeek 的那 7 局如果你有余额，尽量按原样跑，它们是和旧数据对照用的基线。
 
 常用选项：
 
@@ -119,10 +134,12 @@ uv run python -m selfplay run --shard selfplay/manifests/r1/shard-03.json --budg
 | `--max-sessions 5` | 这次只开始 5 局，用来先试一试速度 |
 | `--retry-errors` | 重跑上次状态是 error 的局（见第 5 节） |
 | `--session r1-0042` | 只跑某一局，可重复写多个 |
-| `--engine codex` | 只跑某一套引擎的局（`claude`、`codex`、`deepseek`），可重复写多个 |
+| `--engine codex` | 这一次要跑的局全部用这套引擎（`claude`、`codex`、`deepseek`，或你自己加的） |
+| `--engine-model 模型` | 这一次要跑的局，七个引擎角色都用这一个模型 |
+| `--player 模型` | 这一次要跑的局全部用这个玩家模型 |
 | `--budget-usd N` | 费用上限，到了就停，不会多花 |
 
-**不要加 `--allow-dirty`**（它是给本地调试用的，加了之后跑出来的局会被 `check` 拒收）。如果 `run` 说"工作区有未提交的改动"，说明你改过文件，先 `git status` 看看改了什么，用 `git stash` 暂存。
+`--allow-dirty` 已经不需要了（加不加都能跑）。
 
 **让电脑别休眠**：Mac 上在命令前面加 `caffeinate -i`：
 
@@ -165,13 +182,13 @@ git push
 | `Failed to authenticate: OAuth session expired and could not be refreshed` | claude 或 codex 的登录过期了 | 重新登录（第 2 节），用 `doctor --probe` 确认后，用 `--retry-errors` 重跑 |
 | `429 ... account ... is suspended due to insufficient balance` | DeepSeek 账户没钱了 | 充值；这条不会被 doctor 发现（key 是有效的，只是没余额）。充值后 `--retry-errors` |
 | 某一局几秒钟就 `error`，`error` 字段写着 "the player model failed 3 turns in a row" | 玩家那个模型一直调不通（登录、余额、网络） | 看 `selfplay.json` 里的 `error`，修好原因后 `--retry-errors`。系统故意让它早停，不让它白跑一整局 |
-| 汇总里有 `unavailable` | 清单里分给你的某些局，要用你电脑上没有的模型（比如没装 Codex，或 DeepSeek 没填 key） | 能修就修好再重跑同一条命令；修不了就把这些局号发给负责人，换一台能跑的电脑用 `--session` 补跑 |
-| `paused` 行，汇总里有 `paused_usage_limit` | 订阅的用量上限到了 | 不是出错。等额度恢复后重跑同一条命令，或者先用 `--engine` 跑另一套引擎的局 |
-| 说 "This checkout is at ..., but the round is played at its tag" | 你在 `main` 或别的分支上，不在本轮的 tag 上 | 照它打印的那条命令切过去：`git fetch origin --tags --force && git checkout selfplay-r1` |
+| 汇总里有 `unavailable` | 清单里分给你的某些局，要用你电脑上没有的模型（比如没装 Codex，或 DeepSeek 没填 key） | 修好再重跑同一条命令，或者直接换成你有的模型跑（4.2 的"换模型"） |
+| `paused` 行，汇总里有 `paused_usage_limit` | 订阅的用量上限到了 | 不是出错。等额度恢复后重跑同一条命令，或者用 `--engine` 等选项把剩下的局换到别的模型上 |
+| 开头有一行 `note: this checkout is at ...` | 你不在本轮的 tag 上 | 不影响运行。想用标准版本就照提示切过去 |
 | 汇总里有 `not_started_budget` | 预算到了，还有局没开始 | 想继续就调高 `--budget-usd`，用同一条命令重跑 |
-| 说工作区有改动，拒绝运行 | 你改过仓库里的文件 | `git status` 看，`git stash` 暂存 |
+| 开头有一行 `note: ... tracked files differ` | 你改过仓库里的文件 | 不影响运行。改的若是 prompt、剧本或引擎代码，推送时说明 |
 | 一直刷 429 / 超时 | 并发太高被限流 | `--concurrency 3`，再不行 `--concurrency 2` |
-| `check` 或负责人说你的局 commit 不对 | 没有在 tag 上跑 | 回到 tag 重跑这些局（`--session`） |
+| 负责人说你的局不在 tag 上 | 没有在 tag 上跑 | 数据照收；是否重跑由负责人看差了哪些改动再定 |
 | 其他，或者你觉得是代码的 bug | | **不要自己改代码**。改了代码这一轮的数据就不可比了。把报错截图发给负责人，由负责人决定修了之后是否重新打 tag |
 
 ## 6. 想看看跑出来的内容
@@ -200,9 +217,9 @@ uv run python -m selfplay report r1 --raw
 ## 7. 红线
 
 - **不要提交 `.env`，也不要把 key 发给任何人。**
-- **不要改仓库里的任何文件**：`backend/data/`、`backend/prompts/`、`backend/selfplay/` 下的任何东西都不要动。一轮之内所有人必须用同一份。
-- **不要运行 `manifest`**，不要用 `--allow-dirty`。
-- **不要为了换模型去改 `profiles.yaml`**。哪一局用哪套引擎、哪个玩家模型都由清单定好了；想用别的模型，跟负责人说，由负责人加进配置后重新打 tag。
+- **不要改 `backend/prompts/`、`backend/data/` 和引擎代码**。这是唯一真正要紧的一条：改了它们，你的局和别人的就不是同一种数据。真要改，先在群里说。
+- **不要运行 `manifest`**。
+- 换模型不用改任何文件：用 `--engine`、`--engine-model`、`--player`，自己的模型写进 `profiles.local.yaml`，见 4.2。你另存一份清单副本、改里面的引擎和玩家再用 `--shard` 指过去，也可以，效果一样。
 - 不要在推送成功之前删 `selfplay_raw/`。
 - 数据里没有真实个人信息（玩家的名字是随机的英文名，玩家是 LLM），可以放心提交；日志里也不会记录 key。
 

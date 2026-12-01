@@ -3,12 +3,13 @@
     doctor [--probe]                                        can this machine run self-play, which sessions
     manifest --round r1 --n 420 [--shards 6]               write selfplay/manifests/<round>/ (once per round):
                                                             engines and players as planned in profiles.yaml
-    run --shard selfplay/manifests/r1/shard-03.json [--engine claude ...] [--budget-usd 5] [--concurrency N]
-        [--max-sessions N] [--max-turns 60] [--max-tokens N] [--retry-errors] [--session ID ...] [--no-cache]
-        [--allow-dirty]                                     play the shard, one engine at a time; run again to
-                                                            resume (also after a subscription's usage limit)
+    run --shard selfplay/manifests/r1/shard-03.json [--engine NAME | --engine-model PROFILE] [--player PROFILE]
+        [--budget-usd 5] [--concurrency N] [--max-sessions N] [--max-turns 60] [--max-tokens N] [--retry-errors]
+        [--session ID ...] [--no-cache] [--allow-dirty]     play the shard as planned, or on the models you
+                                                            choose; run again to resume (also after a usage limit)
+    models                                                  the engine setups and profiles you can choose from
     pack --shard selfplay/manifests/r1/shard-03.json        finished sessions -> data/selfplay/<round>/<shard>/
-    check r1 [--complete]                                   validate a round's packs against its manifest
+    check r1 [--complete] [--strict]                        validate a round's packs against its manifest
     report r1 [--raw] [--json]                              the round's report (tools/selfplay_report.py)
     persona [--n 10] [--seed 1] [--render rules|numeric] [--json]   preview persona cards
     persona --stats [--n 2000] [--seed 1]                            distribution check (selfplay.md §3)
@@ -54,10 +55,12 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--concurrency", type=int, default=None)
     rp.add_argument("--retry-errors", action="store_true")
     rp.add_argument("--session", action="append", default=None, help="play only this session id (repeatable)")
-    rp.add_argument("--engine", action="append", default=None, help="play only the sessions of this engine setup (repeatable)")
+    rp.add_argument("--engine", default=None, help="play the sessions of this run on this engine setup instead of the planned ones")
+    rp.add_argument("--engine-model", default=None, help="... or on a setup with every engine role on this one profile")
+    rp.add_argument("--player", default=None, help="play the sessions of this run with this player model instead of the planned ones")
+    sub.add_parser("models", help="list the engine setups and model profiles (profiles.yaml and profiles.local.yaml)")
     rp.add_argument("--no-cache", action="store_true", help="do not read or write the LLM response cache")
-    rp.add_argument("--allow-dirty", action="store_true",
-                    help="run on uncommitted changes or off the round's tag, for a local test (check rejects those sessions)")
+    rp.add_argument("--allow-dirty", action="store_true", help="no longer needed: a run never refuses to start (kept so old commands work)")
 
     kp = sub.add_parser("pack", help="pack a shard's finished sessions into data/selfplay/")
     kp.add_argument("--shard", required=True, type=Path)
@@ -65,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     cp = sub.add_parser("check", help="validate a round's packs")
     cp.add_argument("round")
     cp.add_argument("--complete", action="store_true", help="missing sessions are an error")
+    cp.add_argument("--strict", action="store_true", help="a session played off the round's tag or on a changed tree is an error, not a warning")
 
     rep = sub.add_parser("report", help="the round's report: personas vs behaviour, collapse, coverage, cost")
     rep.add_argument("round")
@@ -125,33 +129,44 @@ def _command(args: argparse.Namespace) -> int:
 
         shard = load(args.shard)
         git = git_info()
-        if not args.allow_dirty:
-            if git["dirty"]:
-                print("The working tree has uncommitted changes; `check` would reject these sessions. "
-                      "Commit or stash them, or pass --allow-dirty for a local test.", file=sys.stderr)
-                return 2
-            want = tag_commit(shard["tag"])
-            if want is None:
-                print(f"There is no tag {shard['tag']} here. Get it first:\n"
-                      f"    git fetch origin --tags --force && git checkout {shard['tag']}", file=sys.stderr)
-                return 2
-            if git["commit"] != want:
-                print(f"This checkout is at {str(git['commit'])[:10]}, but the round is played at its tag {shard['tag']} "
-                      f"({want[:10]}); `check` would reject these sessions. Switch to it first:\n"
-                      f"    git fetch origin --tags --force && git checkout {shard['tag']}\n"
-                      "(or pass --allow-dirty for a local test)", file=sys.stderr)
-                return 2
+        # nothing here stops a run: the sessions record the commit and the changed files, and `check` lists
+        # them as warnings. The notes only say how to get the standard setup.
+        want = tag_commit(shard["tag"])
+        if git["dirty"]:
+            print(f"note: {len(git.get('changed', []))} tracked files differ from the commit ({', '.join(git.get('changed', [])[:4])}); "
+                  "the sessions are played and marked so. If you changed prompts, story data or the engine, say so when you push.",
+                  file=sys.stderr)
+        if want is None:
+            print(f"note: there is no tag {shard['tag']} here (git fetch origin --tags --force); playing at {str(git['commit'])[:10]}.", file=sys.stderr)
+        elif git["commit"] != want and git["commit"] not in (shard.get("accepted_commits") or []):
+            print(f"note: this checkout is at {str(git['commit'])[:10]}, the round's tag {shard['tag']} is {want[:10]}; the sessions are "
+                  f"played and marked so. For the standard setup: git fetch origin --tags --force && git checkout {shard['tag']}", file=sys.stderr)
         result = asyncio.run(run_shard(
             shard, concurrency=args.concurrency, budget_usd=args.budget_usd, max_tokens=args.max_tokens,
             max_sessions=args.max_sessions, max_turns=args.max_turns, retry_errors=args.retry_errors,
-            only=set(args.session) if args.session else None, engines=set(args.engine) if args.engine else None,
-            cache=not args.no_cache,
+            only=set(args.session) if args.session else None, use_engine=args.engine, use_engine_model=args.engine_model,
+            use_player=args.player, cache=not args.no_cache,
         ))
         print(json.dumps(result, indent=1))
         if result["usage_limit_reached"]:
             print(f"Usage limit reached for {', '.join(result['usage_limit_reached'])}: {len(result['paused_usage_limit'])} sessions "
                   "are left. Run the same command again once the limit has reset; finished sessions are kept.", file=sys.stderr)
             return 3
+        return 0
+    if args.command == "models":
+        from .profiles import LOCAL_FILE, Profiles
+
+        prof = Profiles()
+        print("engine setups (run --engine NAME):")
+        for name in prof.engines:
+            roles = prof.models_of(name)
+            rest = sorted({m for r, m in roles.items() if r != "proposer"})
+            print(f"  {name:<14} {', '.join(rest)}; proposer {roles['proposer']}")
+        print("profiles (run --engine-model PROFILE, --player PROFILE):")
+        for name, p in prof.profiles.items():
+            if name != "mock":
+                print(f"  {name:<16} {p.provider}:{p.model or 'default'}" + (f"  {p.base_url}" if p.base_url else ""))
+        print(f"your own go into {LOCAL_FILE} (gitignored)" + (f"; it adds {', '.join(prof.local)}" if prof.local else ""))
         return 0
     if args.command == "pack":
         from .manifest import load
@@ -162,7 +177,7 @@ def _command(args: argparse.Namespace) -> int:
     if args.command == "check":
         from .pack import check_round
 
-        result = check_round(args.round, complete=args.complete)
+        result = check_round(args.round, complete=args.complete, strict=args.strict)
         print(json.dumps(result, indent=1))
         return 0 if result["ok"] else 1
     if args.command == "report":

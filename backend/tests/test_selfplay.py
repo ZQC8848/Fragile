@@ -178,7 +178,10 @@ async def test_three_offline_sessions_play_resume_pack_and_check(tmp_path, clean
 
     ok = check_round("roff", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"], complete=True)
     assert ok["ok"], ok["problems"]
-    bad = check_round("roff", manifests_dir=mdir, packs_dir=packs, commit="f" * 40)
+    # played at another commit than the tag: accepted with a warning, an error only when asked to be strict
+    off = check_round("roff", manifests_dir=mdir, packs_dir=packs, commit="f" * 40)
+    assert off["ok"] and any("not at the round's tag" in w for w in off["warnings"])
+    bad = check_round("roff", manifests_dir=mdir, packs_dir=packs, commit="f" * 40, strict=True)
     assert not bad["ok"] and all("tag is" in p for p in bad["problems"])
 
     report = build_report([read_pack(p) for p in sorted((packs / "roff").glob("*/*.tar.gz"))])
@@ -211,7 +214,7 @@ def test_check_finds_missing_misplaced_and_unexpected_sessions(tmp_path):
     assert r["missing"] == [s2[1]["id"]] and "1 sessions missing" in text
 
 
-def test_check_holds_a_session_to_the_engine_and_player_of_its_manifest_entry(tmp_path):
+def test_check_accepts_whatever_models_a_session_was_played_on_and_reports_the_mix(tmp_path):
     from selfplay.pack import pack_session
 
     prof = mock_profiles(("one", "two"))
@@ -229,15 +232,33 @@ def test_check_holds_a_session_to_the_engine_and_player_of_its_manifest_entry(tm
         pack_session(src, packs / "reng" / "shard-01" / f"{entry['id']}.tar.gz")
 
     fake(a)
-    assert check_round("reng", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])["ok"]
-    fake(b, engine="one")  # played on the other setup
-    fake(c, engine_roles={**m["engines"][c["engine"]], "narrator": "openai:some-other-model"})  # an edited profiles.yaml
+    fake(b, engine="one")  # the runner chose the other setup
+    fake(c, engine="all-qwen", engine_roles=dict.fromkeys(ENGINE_ROLES, "openai:qwen-max"))  # a model nobody planned
     fake(d, player_profile="gpt")
+    r = check_round("reng", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"], complete=True)
+    # the runner's models are never a reason to reject a session; the mix that was played is reported
+    assert r["ok"], r["problems"]
+    assert r["off_plan"] == 3 and sum(r["played"].values()) == 4 and r["played"]["all-qwen / mock"] == 1
+    # one setup name that stood for two models on two machines is pointed out
+    fake(d, engine_roles={**m["engines"][d["engine"]], "narrator": "openai:another"})
     r = check_round("reng", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])
-    text = "\n".join(r["problems"])
-    assert not r["ok"] and len(r["problems"]) == 3
-    assert f"{b['id']}: played on engine one, the manifest says two" in text
-    assert f"{c['id']}: the models of engine {c['engine']} differ" in text and f"{d['id']}: played by gpt" in text
+    assert r["ok"] and any("is not one model across the round" in w for w in r["warnings"])
+
+
+def test_check_accepts_the_commits_a_round_lists_besides_its_tag(tmp_path):
+    from selfplay.pack import pack_session
+
+    mdir, packs = tmp_path / "manifests", tmp_path / "packs"
+    m = manifest.build("racc", 1, profiles=mock_profiles())
+    manifest.write(m, 1, mdir)
+    src = tmp_path / "src" / m["sessions"][0]["id"]
+    src.mkdir(parents=True)
+    (src / "selfplay.json").write_text(json.dumps({"status": "ended", "git": {"commit": "a" * 40, "dirty": False}, **record_of(m, m["sessions"][0])}))
+    pack_session(src, packs / "racc" / "shard-01" / f"{src.name}.tar.gz")
+    assert not check_round("racc", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"], strict=True)["ok"]
+    (mdir / "racc" / "manifest.json").write_text(json.dumps({**m, "accepted_commits": ["a" * 40]}))
+    r = check_round("racc", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"], strict=True)
+    assert r["ok"] and not r["warnings"]
 
 
 def test_check_warns_when_the_command_line_answered_with_another_model():
@@ -261,7 +282,16 @@ def test_check_only_warns_about_a_dirty_tree_in_a_round_declared_nonstandard(tmp
     src.mkdir(parents=True)
     (src / "selfplay.json").write_text(json.dumps({"status": "ended", "git": {**GIT, "dirty": True}, **record_of(m, m["sessions"][0])}))
     pack_session(src, packs / "rns" / "shard-01" / f"{sid}.tar.gz")
+    # a changed tree is accepted and pointed out; the warning singles out changes that alter the data
     r = check_round("rns", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])
+    assert r["ok"] and "1 of them with changes to prompts" in r["warnings"][0]
+    info = json.loads((src / "selfplay.json").read_text())
+    info["git"]["changed"] = [".claude/launch.json"]
+    (src / "selfplay.json").write_text(json.dumps(info))
+    pack_session(src, packs / "rns" / "shard-01" / f"{sid}.tar.gz")
+    r = check_round("rns", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])
+    assert r["ok"] and r["warnings"] == ["1 sessions played on a working tree with uncommitted changes"]
+    r = check_round("rns", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"], strict=True)
     assert not r["ok"] and "uncommitted" in r["problems"][0]
     (mdir / "rns" / "manifest.json").write_text(json.dumps({**m, "nonstandard": "all roles on another model"}))
     r = check_round("rns", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"])
@@ -280,9 +310,64 @@ async def test_a_shard_is_played_one_engine_at_a_time_on_that_engines_models(tmp
     for entry in part["sessions"]:
         info = json.loads((tmp_path / "raw" / "rgrp" / "shard-01" / entry["id"] / "selfplay.json").read_text())
         assert info["engine"] == entry["engine"]
-    # --engine plays only the named setup
-    only = await run_shard(part, raw_dir=tmp_path / "raw2", profiles=prof, max_turns=3, engines={"two"}, progress=lambda _: None)
-    assert only["played"] == sum(x["engine"] == "two" for x in part["sessions"])
+
+
+async def test_the_runner_may_play_a_shard_on_models_of_their_own_choice(tmp_path, clean_git):
+    prof = mock_profiles(("one", "two"))
+    prof.profiles["mine"] = prof["mock"].__class__("mine", "mock", "my-model")  # as profiles.local.yaml would add it
+    part = manifest.shard(manifest.build("rown", 4, profiles=prof), 1)[0]
+    packs = tmp_path / "packs"
+
+    def info_of(raw, entry):
+        return json.loads((raw / "rown" / "shard-01" / entry["id"] / "selfplay.json").read_text())
+
+    # --engine: every session of this run on one setup, whatever the manifest planned
+    res = await run_shard(part, raw_dir=tmp_path / "a", profiles=prof, max_turns=3, use_engine="two", progress=lambda _: None)
+    assert res["played"] == 4
+    for entry in part["sessions"]:
+        info = info_of(tmp_path / "a", entry)
+        assert info["engine"] == "two" and info["planned"] == {"engine": entry["engine"], "player_profile": "mock"}
+
+    # --engine-model and --player: any profile, a local one included; the record names the real models
+    res = await run_shard(part, raw_dir=tmp_path / "b", profiles=prof, max_turns=3, use_engine_model="mine", use_player="mine",
+                          progress=lambda _: None)
+    assert res["played"] == 4
+    info = info_of(tmp_path / "b", part["sessions"][0])
+    assert info["engine"] == "all-mine" and set(info["engine_roles"].values()) == {"mock:my-model"}
+    assert info["player_profile"] == "mine" and info["player_provider_model"] == "mock:my-model"
+    persona = json.loads((tmp_path / "b" / "rown" / "shard-01" / part["sessions"][0]["id"] / "persona.json").read_text())
+    assert persona["engine"] == "all-mine" and persona["planned"]["engine"] == part["sessions"][0]["engine"]
+
+    # and the round accepts them
+    pack_shard(part, raw_dir=tmp_path / "b", packs_dir=packs)
+    mdir = tmp_path / "manifests"
+    manifest.write({**{k: v for k, v in part.items() if k not in ("shard", "shards")}}, 1, mdir)
+    r = check_round("rown", manifests_dir=mdir, packs_dir=packs, commit=GIT["commit"], complete=True)
+    assert r["ok"], r["problems"]
+    assert r["played"] == {"all-mine / mine": 4} and r["off_plan"] == 4
+
+    with pytest.raises(KeyError, match="no engine"):
+        await run_shard(part, raw_dir=tmp_path / "c", profiles=prof, use_engine="nope", progress=lambda _: None)
+    with pytest.raises(KeyError, match="no profile"):
+        await run_shard(part, raw_dir=tmp_path / "c", profiles=prof, use_player="nope", progress=lambda _: None)
+
+
+def test_local_profiles_are_added_without_touching_the_committed_file(tmp_path, monkeypatch):
+    import selfplay.profiles as profiles_mod
+
+    local = tmp_path / "profiles.local.yaml"
+    local.write_text(yaml.safe_dump({"profiles": {"mine": {"provider": "openai", "base_url": "https://x/v1", "model": "m1", "key_env": ["MY_KEY"]}}}))
+    monkeypatch.setattr(profiles_mod, "LOCAL_FILE", local)
+    prof = Profiles()
+    assert prof["mine"].model == "m1" and prof.local == ["profiles.mine"]
+    assert prof.hash == Profiles(path=PROFILES_FILE).hash  # the committed file's hash does not move
+    name = prof.add_uniform_engine("mine")
+    assert prof.models_of(name)["narrator"] == "openai:m1" and prof.env_of(name) == {} and prof.concurrency_of(name) == 6
+    # a setup with a command-line role gets the longer narration budget and fewer sessions at once
+    assert prof.env_of("claude")["NARRATOR_TURN_BUDGET_S"] > 150 and prof.concurrency_of("claude") == 3
+    # the example file is itself a valid local file
+    monkeypatch.setattr(profiles_mod, "LOCAL_FILE", PROFILES_FILE.parent / "profiles.local.example.yaml")
+    assert "my-model" in Profiles().profiles
 
 
 async def test_a_usage_limit_pauses_the_shard_and_the_next_run_resumes_it(tmp_path, clean_git):

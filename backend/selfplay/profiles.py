@@ -23,6 +23,14 @@ from engine.llm import ROLES, LLMClient, LLMConfig, load_env, reset_clients
 from engine.llm.client import CLI_PROVIDERS, ROLE_MAX_TOKENS
 
 PROFILES_FILE = Path(__file__).resolve().parent / "profiles.yaml"
+#: a teammate's own profiles and engine setups (gitignored, so the tree stays clean): the same `profiles:` and
+#: `engines:` sections as profiles.yaml, added to it. This is how a model nobody planned for gets played.
+LOCAL_FILE = Path(__file__).resolve().parent / "profiles.local.yaml"
+#: what a setup with a command-line role gets when it sets no timeouts of its own: such a call starts an
+#: agent process and takes several times as long as an HTTP request
+CLI_ENGINE_ENV = {"NARRATOR_TURN_BUDGET_S": 420, "LLM_TIMEOUT_NARRATOR_FALLBACK": 120, "LLM_CLI_CONCURRENCY": 4}
+CLI_ENGINE_CONCURRENCY = 3
+ENGINE_ROLE_NAMES = ("review", "narrator", "guard", "tension", "scorer", "options", "proposer")
 
 
 @dataclass
@@ -69,6 +77,14 @@ class Profiles:
         raw = path.read_text(encoding="utf-8") if data is None else None
         self.data: dict[str, Any] = data if data is not None else yaml.safe_load(raw)
         self.hash = hashlib.sha256((raw or json.dumps(self.data, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
+        #: names that come from profiles.local.yaml, for the record
+        self.local: list[str] = []
+        if data is None and path == PROFILES_FILE and LOCAL_FILE.exists():
+            extra = yaml.safe_load(LOCAL_FILE.read_text(encoding="utf-8")) or {}
+            for section in ("profiles", "engines"):
+                for name, spec in (extra.get(section) or {}).items():
+                    self.data.setdefault(section, {})[name] = spec
+                    self.local.append(f"{section}.{name}")
         self.profiles = {name: Profile(name, **spec) for name, spec in (self.data.get("profiles") or {}).items()}
         self.profiles.setdefault("mock", Profile("mock", "mock", "mock"))
         self.engines: dict[str, dict[str, Any]] = self.data.get("engines") or {}
@@ -116,6 +132,24 @@ class Profiles:
             raise KeyError(f"profiles.yaml has no engine {name!r} (it has {', '.join(self.engines)})")
         return self.engines[name]
 
+    def add_uniform_engine(self, profile: str) -> str:
+        """An engine setup with every role on one profile, made on the spot (`run --engine-model`); returns
+        its name."""
+        self[profile]
+        name = f"all-{profile}"
+        self.engines.setdefault(name, {"roles": dict.fromkeys(ENGINE_ROLE_NAMES, profile), "narrator_fallback": [profile, profile]})
+        return name
+
+    def uses_cli(self, engine: str | None = None) -> bool:
+        return any(self[n].is_cli for n in self.roles_of(engine).values())
+
+    def env_of(self, engine: str | None = None) -> dict[str, Any]:
+        spec = self.engine(engine)
+        return dict(spec["env"]) if "env" in spec else dict(CLI_ENGINE_ENV) if self.uses_cli(engine) else {}
+
+    def concurrency_of(self, engine: str | None = None) -> int:
+        return int(self.engine(engine).get("concurrency") or (CLI_ENGINE_CONCURRENCY if self.uses_cli(engine) else self.run.get("concurrency", 6)))
+
     def roles_of(self, engine: str | None = None) -> dict[str, str]:
         """{engine role: profile name} of one engine setup."""
         return dict(self.engine(engine).get("roles") or {})
@@ -155,7 +189,6 @@ class Profiles:
         """Point every engine role at its profile in the named engine setup, through the environment the role
         clients read, and switch them live. Roles mapped to `mock` stay on their mock. Clears the role
         clients built so far, so the next session's roles are built from this setup."""
-        spec = self.engine(engine)
         roles = {**self.roles_of(engine), **({"judge": self.judge} if self.judge else {})}
         env: dict[str, str] = {}
         live = []
@@ -171,7 +204,7 @@ class Profiles:
         env["LLM_LIVE_ROLES"] = ",".join(live)
         env["LLM_CACHE"] = "1" if cache else "0"
         env["LLM_FALLBACK_NARRATOR"] = ",".join(self._fallback_items(engine))
-        env.update({k: str(v) for k, v in (spec.get("env") or {}).items()})
+        env.update({k: str(v) for k, v in self.env_of(engine).items()})
         stale = ("LLM_PROVIDER_", "LLM_MODEL_", "LLM_BASE_URL_", "LLM_API_KEY_", "LLM_FALLBACK_", *ENGINE_ENV_PREFIXES)
         for k in [k for k in os.environ if k.startswith(stale) or k in ENGINE_ENV]:
             del os.environ[k]

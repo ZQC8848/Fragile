@@ -8,13 +8,22 @@ turn loop, no frontend and no WebSocket.
         selfplay.json     status, ending, turns, tokens and cost per model, timings, git commit, prompt versions
     data/selfplay_raw/<round>/<shard>/_ledger.jsonl one line per session attempt with its cost: the budget
 
+Nothing about the checkout stops a run. A session records its commit and the tracked files that differ from
+it, and `check` lists sessions played off the round's tag or on a changed tree as warnings.
+
 A session is done when its selfplay.json says ended, max_turns or error; running the same shard again skips
 those and plays the rest from the start (an interrupted session is replayed whole; with the response cache
 on, its earlier calls cost nothing). Errors are final unless --retry-errors.
 
-Every session names its engine setup (profiles.yaml `engines`). The engine roles are configured per process,
-so a shard is played one engine at a time: all of its `claude` sessions, then all of its `codex` sessions, and
-so on; --engine plays only the named ones.
+Every manifest entry names an engine setup (profiles.yaml `engines`) and a player model: the planned mix. The
+engine roles are configured per process, so a shard is played one engine at a time: all of its `claude`
+sessions, then all of its `codex` sessions, and so on.
+
+Whoever runs a shard may play it on other models: --engine NAME puts every session of this invocation on that
+setup, --engine-model PROFILE on a setup with all roles on one profile, --player PROFILE gives them that
+player model. Models that profiles.yaml does not list go into the gitignored profiles.local.yaml. What a
+session was really played on is in its selfplay.json (engine, engine_roles, player_provider_model) next to
+what the manifest planned (planned); `check` accepts either and reports the mix that was played.
 
 A subscription's usage limit is not an error: the session that met it is marked `paused` (not final, so it is
 replayed on the next run), no further session that needs that provider is started, and the sessions of the
@@ -65,7 +74,10 @@ def git_info() -> dict[str, Any]:
     def git(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=False).stdout.strip()
 
-    return {"commit": git("rev-parse", "HEAD") or None, "dirty": bool(git("status", "--porcelain", "--untracked-files=no"))}
+    changed = [line for line in git("diff", "--name-only", "HEAD").splitlines() if line.strip()]
+    # `changed` says which tracked files differ from the commit, so a reader can tell an edited launch file
+    # from an edited prompt
+    return {"commit": git("rev-parse", "HEAD") or None, "dirty": bool(changed), **({"changed": changed[:50]} if changed else {})}
 
 
 def cli_versions(providers: set[str]) -> dict[str, str]:
@@ -309,6 +321,8 @@ async def play_session(entry: dict[str, Any], header: dict[str, Any], root: Path
         "split": entry.get("split"), "engine": engine, "engine_roles": profiles.models_of(engine),
         "player_profile": profile.name, "player_model": profile.model or profile.provider,
         "player_provider_model": f"{profile.provider}:{profile.model or 'default'}", "cli": cli or {},
+        "planned": entry.get("planned") or {"engine": engine, "player_profile": profile.name},
+        "local_profiles": profiles.local,
         "dm": entry["dm"], "started": now(), "git": git or git_info(), "prompt_versions": current_prompt_versions(),
         "generator_version": entry["persona"]["generator_version"], "profiles_hash": profiles.hash,
     }
@@ -386,9 +400,22 @@ def available(profile: Profile) -> tuple[bool, str]:
 async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profiles: Profiles | None = None,
                     concurrency: int | None = None, budget_usd: float | None = None, max_tokens: int | None = None,
                     max_sessions: int | None = None, max_turns: int | None = None, retry_errors: bool = False,
-                    only: set[str] | None = None, engines: set[str] | None = None, cache: bool = True, mock_handler=None,
-                    progress=print) -> dict[str, Any]:
+                    only: set[str] | None = None, use_engine: str | None = None, use_engine_model: str | None = None,
+                    use_player: str | None = None, cache: bool = True, mock_handler=None, progress=print) -> dict[str, Any]:
     prof = profiles or Profiles()
+    if use_engine and use_engine_model:
+        raise ValueError("name either an engine setup or one model for every role, not both")
+    if use_engine_model:
+        use_engine = prof.add_uniform_engine(use_engine_model)
+    if use_engine:
+        prof.engine(use_engine)
+    if use_player:
+        prof[use_player]
+    # the runner's choice replaces the manifest's for every session of this invocation; the plan is kept
+    manifest = {**manifest, "sessions": [
+        {**e, "engine": use_engine or engine_of(e, prof), "player_profile": use_player or e["player_profile"],
+         "planned": {"engine": engine_of(e, prof), "player_profile": e["player_profile"]}}
+        for e in manifest["sessions"]]}
     gen = PersonaGenerator()
     shard = manifest.get("shard") or "all"
     root = Path(raw_dir) / manifest["round"] / shard
@@ -409,8 +436,6 @@ async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profil
         if only and entry["id"] not in only:
             continue
         engine = engine_of(entry, prof)
-        if engines and engine not in engines:
-            continue
         status = session_status(root / entry["id"])
         if status in FINAL and not (retry_errors and status == "error"):
             skipped.append(entry["id"])
@@ -471,7 +496,7 @@ async def run_shard(manifest: dict[str, Any], *, raw_dir: Path = RAW_DIR, profil
     for engine in dict.fromkeys(engine_of(e, prof) for e in todo):
         group = [e for e in todo if engine_of(e, prof) == engine]
         prof.apply_engine_roles(engine, cache=cache)
-        sem = asyncio.Semaphore(int(concurrency or prof.engine(engine).get("concurrency") or prof.run.get("concurrency", 6)))
+        sem = asyncio.Semaphore(int(concurrency or prof.concurrency_of(engine)))
         progress(f"engine {engine}: {len(group)} sessions")
         await asyncio.gather(*(one(e, sem) for e in group))
     usd, tokens = spend.total()

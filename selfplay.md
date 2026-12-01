@@ -35,10 +35,12 @@
 
 规则：
 
-1. **一局只用一套配置，由清单指定。**每局在清单里写明 `engine` 和 `player_profile`，队友不做选择，也不改 `profiles.yaml`。`check` 会核对每局记录的配置和模型是否等于清单，不一致就拒收。
+1. **清单给的是计划，用什么模型由跑的人定。**每局在清单里写明 `engine` 和 `player_profile`，这是默认的搭配，照着跑全组的比例最均衡。但跑的人可以换：`run --engine 名字` 把这一次要跑的局全放到某套配置上，`--engine-model 模型` 让七个引擎角色都用同一个模型，`--player 模型` 换玩家模型。`profiles.yaml` 里没有的模型写进同目录的 `profiles.local.yaml`（不进 git，工作区保持干净）。**`check` 不因为模型和清单不同而拒收**，只报告实际跑出来的搭配（`played`、`off_plan`）。
+   - 每局都记录实际用的配置、每个角色的供应商和模型、玩家模型，以及清单原本的计划（`planned`）。训练时按记录的模型分层，不按清单。
+   - **硬性要求只剩 prompt 版本和人格生成器版本一致**，这两样变了数据就不是同一种东西。不在本轮 tag 上跑、工作区有改动，都照常运行、照常收，只在 `check` 里列为提示；每局记下了提交号和有改动的文件，提示里会单独指出改到了 prompt、剧本数据或引擎代码的局。负责人想严格核对时用 `check --strict`。
 2. **一局之内不混用家族。**七个角色和叙述者的兜底都来自同一套配置；叙述者出错时的兜底是同一个模型再调一次，不会退到别家。
-3. **模型写具体型号，不写别名。**Claude 写完整的模型 id（`sonnet`、`haiku` 这类别名在不同机器上可能解析成不同模型）。Codex 的命令行不指定模型时用它自带的默认值，所以每局记下 `claude --version` 和 `codex --version`；Claude 命令行实际返回的模型名也记进每局的用量里，和要求的不一致时 `check` 给出警告。
-4. **`deepseek` 这 10% 是基线。**它和之前各轮是同一套设置，新数据要和旧数据、和 M1 到 M3 现有的结果对照，只能靠这一份。它是唯一需要 DeepSeek 余额的部分，每人 7 局。
+3. **`profiles.yaml` 里的模型写具体型号，不写别名。**Claude 写完整的模型 id（`sonnet`、`haiku` 这类别名在不同机器上可能解析成不同模型）。Codex 的命令行不指定模型时用它自带的默认值，所以每局记下 `claude --version` 和 `codex --version`；Claude 命令行实际返回的模型名也记进每局的用量里，和要求的不一致时 `check` 给出警告。
+4. **`deepseek` 这 10% 是基线。**它和之前各轮是同一套设置，新数据要和旧数据、和 M1 到 M3 现有的结果对照，只能靠这一份。它是计划里唯一需要 DeepSeek 余额的部分，每人 7 局。如果这 42 局大多被换成了别的模型，对照就做不了，这一点请尽量保留。
 5. **judge 不属于任何引擎配置。**它只在离线打标签时用（deepseek-v4-pro，`profiles.yaml` 的 `judge`），对局时从不调用，换引擎不影响它。
 
 **玩家模型**按局轮换，同一局内不换（同一局内换模型会让人格断裂）：
@@ -161,7 +163,7 @@ M1 不能只学当前 DM 会走到的局面，所以 DM 也要混合：
 | 入口 | `backend/selfplay/run.py`：直接在进程里驱动 `Session`，不经过前端和 WebSocket |
 | 局的配置 | 开跑前先生成一份清单：每局的 id、引擎配置、玩家模型、六维向量、行为轴、目标、DM 策略、随机种子。**按清单做分层分配**，让引擎 × 玩家模型 × DM 策略 × 尾部 / 正常 × 性别大致均衡 |
 | split | **一轮不划分 train / dev / test**，清单里每局的 `split` 都是 `unassigned`。训练的人事后按局划分；每局的引擎配置、玩家模型、DM 策略、人格分层都在记录里，可以按任意一项分层或整体留出。M1 的管线用 `rounds.yaml` 的 `split_override` 指定 |
-| 分组运行 | 引擎角色是按进程配置的，所以一片按引擎分组依次跑：先跑完这一片里 `claude` 的局，再跑 `codex` 的，再跑 `deepseek` 的。`--engine` 只跑指定的配置 |
+| 分组运行 | 引擎角色是按进程配置的，所以一片按引擎分组依次跑：先跑完这一片里 `claude` 的局，再跑 `codex` 的，再跑 `deepseek` 的。跑的人用 `--engine` 等选项自选模型时，这一次要跑的局全部用选定的那一套 |
 | 并发 | API 引擎默认 6 局同时跑，订阅引擎 3 局，可调 |
 | 上限 | 每局最多 60 回合；每批设局数上限、token 上限、费用上限，任何一个到了就停 |
 | 断点续跑 | 已完成的局跳过；中断的局整局重跑，不从中间接 |
@@ -196,7 +198,7 @@ uv run python -m selfplay doctor   # 检查依赖、key、端点连通，claude 
    uv run python -m selfplay run --shard selfplay/manifests/r1/shard-03.json --budget-usd 5
    ```
 
-   `run` 会先确认当前检出的就是本轮 tag 的提交、工作区没有改动，否则直接拒绝（在 `main` 上跑出来的局 `check` 会全部拒收）。`--budget-usd` 是这台电脑跑这一片的 API 费用上限，到了就停；订阅模型不计费，用 `--max-sessions` 或 `--max-tokens` 控制。中断或撞到订阅用量上限后，重跑同一条命令会接着跑。
+   `run` 不会因为检出位置或工作区改动而拒绝，只打印一行提示。`--budget-usd` 是这台电脑跑这一片的 API 费用上限，到了就停；订阅模型不计费，用 `--max-sessions` 或 `--max-tokens` 控制。中断或撞到订阅用量上限后，重跑同一条命令会接着跑。
 3. 跑完后打包并提交：
 
    ```bash
@@ -208,11 +210,11 @@ uv run python -m selfplay doctor   # 检查依赖、key、端点连通，claude 
 
 **数据放在哪**：`backend/data/selfplay/<轮次>/<分片>/<局 id>.tar.gz`，每局一个压缩包，里面是这一局的回合记录、决策记录、事件记录、会话摘要和 `persona.json`。一局原始约 550 KB，压缩后约 50 KB，600 局约 30 到 40 MB，用普通 git 存，**不用 LFS**（免费 LFS 每月流量只有 1 GB，6 个人反复克隆很快会用完）。原来的 `backend/data/logs/` 仍然不进仓库，只放本机调试用的日志。
 
-**校验**：`uv run python -m selfplay check r1` 检查每局是否都属于清单、有没有重复、每局记录的 git commit 和 prompt 版本是否等于本轮的 tag、每局的引擎配置和玩家模型是否等于清单指定的、还缺哪几局。这一项也写成测试，进 CI。
+**校验**：`uv run python -m selfplay check r1` 检查每局是否都属于清单、有没有重复、每局记录的 git commit 和 prompt 版本是否等于本轮的 tag、还缺哪几局，并报告实际跑出来的引擎和玩家搭配。这一项也写成测试，进 CI。
 
 **一致性**：
 
-- 本轮所有人用同一个 tag 跑；commit 不一致的局，`check` 拒收。
+- 本轮建议所有人用同一个 tag 跑；commit 不一致的局照收，`check` 会列出来。
 - LLM 的结果不可复现，同一局换人跑结果也不同，这是正常的。所以按"局"分配：一局只由一个人从头跑到尾。
 - 一局里没有真实个人信息：玩家名字是随机的英文名，玩家是 LLM。key 只在 `.env` 里，日志不记录 key。
 
@@ -252,8 +254,8 @@ uv run python -m selfplay doctor   # 检查依赖、key、端点连通，claude 
 | 运行器 | ✅ `selfplay/run.py`：在进程里驱动 `Session`；单框输入先走 review 再提交，被拒后带着原因重写，最多 3 次，之后本回合沉默；有改写建议时一半概率直接采用。每局写 `persona.json`、`player.jsonl`（玩家每次尝试）、`selfplay.json`（状态、结局、各模型 token 和费用、耗时、git commit、prompt 版本）。费用账本 `_ledger.jsonl` 跨续跑累计：到 `--budget-usd` 不再开新局，超出 25% 时中止在跑的局（下次重跑） |
 | 报告 | ✅ `tools/selfplay_report.py`（`python -m selfplay report r1`）：运行统计、行为轴和 HEXACO 与实际行为的相关、各玩家模型的 distinct-n 和行为熵、结局和 beat 覆盖、被拒率、guard 重写率、叙述兜底率、延迟 |
 | profiles 和 doctor | ✅ `selfplay/profiles.yaml`、`backend/.env.selfplay.example`、`python -m selfplay doctor [--probe]`。key 按 `key_env` 依次找，已经为在线游玩配过 `.env` 的电脑不用再填 |
-| 分片、打包、校验 | ✅ `selfplay/manifest.py`（`manifest --round r1 --n 420 --shards 6`，按层分配引擎配置、玩家模型和 DM 策略，不划分 split；同一轮名永远生成同一份清单，已存在就拒绝覆盖）、`selfplay/pack.py`（压缩包可逐字节复现，重打包不产生 git 改动；`check` 拒收不属于清单、放错分片、重复、commit 不等于本轮 tag、工作区有改动、prompt 或生成器版本不一致、引擎配置或玩家模型和清单不一致的局） |
-| 引擎配置和订阅额度（2026-11-30） | ✅ 运行器按引擎分组依次跑（`--engine` 只跑指定的）；`run` 开跑前核对当前提交等于本轮 tag；命令行报告用量上限时抛 `LLMQuotaError`，不重试也不走兜底，这一局记为 `paused` 并停止开始需要这一家的局；每家命令行全进程最多 4 个并发进程（`LLM_CLI_CONCURRENCY`）；每局记录引擎配置、各角色的供应商和模型、命令行版本、Claude 实际返回的模型名 |
+| 分片、打包、校验 | ✅ `selfplay/manifest.py`（`manifest --round r1 --n 420 --shards 6`，按层分配引擎配置、玩家模型和 DM 策略，不划分 split；同一轮名永远生成同一份清单，已存在就拒绝覆盖）、`selfplay/pack.py`（压缩包可逐字节复现，重打包不产生 git 改动；`check` 拒收不属于清单、放错分片、重复、没跑完、prompt 或生成器版本不一致的局；不在本轮 tag 上或工作区有改动只列为提示（`--strict` 时才拒收）；引擎配置和玩家模型由跑的人定，只报告不拒收） |
+| 引擎配置和订阅额度（2026-11-30） | ✅ 运行器按引擎分组依次跑；`--engine`、`--engine-model`、`--player` 让跑的人自选模型，`profiles.local.yaml` 加自己的模型，`python -m selfplay models` 列出可选项；`run` 不拒绝任何检出状态，只提示；命令行报告用量上限时抛 `LLMQuotaError`，不重试也不走兜底，这一局记为 `paused` 并停止开始需要这一家的局；每家命令行全进程最多 4 个并发进程（`LLM_CLI_CONCURRENCY`）；每局记录引擎配置、各角色的供应商和模型、命令行版本、Claude 实际返回的模型名 |
 | 测试 | ✅ `tests/test_selfplay.py`：清单均衡和确定性、分片、profile 解析、离线 mock 下跑通 3 局并续跑、打包、`check` 查出各类问题、预算上限、被拒后重写、命令行调用的隔离 |
 
 ### 9.1 实测（2026-10-26，实现后的在线检查）
