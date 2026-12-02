@@ -1,0 +1,4297 @@
+{
+ "sessions": {
+  "base20-0000": {
+   "dm_policy": "explore_hot",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0001": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0002": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "kimi-k2.6",
+   "round": "base20",
+   "split": "test"
+  },
+  "base20-0003": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0004": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "kimi-k2.6",
+   "round": "base20",
+   "split": "test"
+  },
+  "base20-0005": {
+   "dm_policy": "explore_hot",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0006": {
+   "dm_policy": "explore_random",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0007": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0008": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "test"
+  },
+  "base20-0009": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "kimi-k2.6",
+   "round": "base20",
+   "split": "test"
+  },
+  "base20-0010": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0011": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "base20",
+   "split": "dev"
+  },
+  "base20-0012": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0013": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0014": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "dev"
+  },
+  "base20-0015": {
+   "dm_policy": "explore_random",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0016": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0017": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "base20",
+   "split": "dev"
+  },
+  "base20-0018": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "base20",
+   "split": "train"
+  },
+  "base20-0019": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "base20",
+   "split": "train"
+  },
+  "carc-test20-0000": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0001": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0002": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0003": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0004": {
+   "dm_policy": "explore_random",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0005": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0006": {
+   "dm_policy": "explore_hot",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0007": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0008": {
+   "dm_policy": "explore_hot",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0009": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "test"
+  },
+  "carc-test20-0010": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "dev"
+  },
+  "carc-test20-0011": {
+   "dm_policy": "explore_random",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0012": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "kimi-k2.6",
+   "round": "carc-test20",
+   "split": "test"
+  },
+  "carc-test20-0013": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0014": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "carc-test20",
+   "split": "dev"
+  },
+  "carc-test20-0015": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0016": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "carc-test20",
+   "split": "train"
+  },
+  "carc-test20-0017": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "carc-test20",
+   "split": "dev"
+  },
+  "carc-test20-0018": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "kimi-k2.6",
+   "round": "carc-test20",
+   "split": "test"
+  },
+  "carc-test20-0019": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "kimi-k2.6",
+   "round": "carc-test20",
+   "split": "test"
+  },
+  "opus-0000": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude-opus",
+   "round": "opus",
+   "split": "test"
+  },
+  "opus-0001": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude-opus",
+   "round": "opus",
+   "split": "test"
+  },
+  "opus-0002": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude-opus",
+   "round": "opus",
+   "split": "test"
+  },
+  "pilot-0000": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "pilot",
+   "split": "train"
+  },
+  "pilot-0001": {
+   "dm_policy": "explore_random",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "pilot",
+   "split": "train"
+  },
+  "pilot-0002": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "kimi-k2.6",
+   "round": "pilot",
+   "split": "test"
+  },
+  "pilot-0003": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "gpt",
+   "round": "pilot",
+   "split": "test"
+  },
+  "pilot-0004": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "pilot",
+   "split": "test"
+  },
+  "pilot-0005": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "pilot",
+   "split": "train"
+  },
+  "pilot-0006": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "pilot",
+   "split": "train"
+  },
+  "pilot-0007": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-flash",
+   "round": "pilot",
+   "split": "train"
+  },
+  "pilot-0008": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "pilot",
+   "split": "train"
+  },
+  "pilot-0009": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "deepseek-v4-pro",
+   "round": "pilot",
+   "split": "train"
+  },
+  "r1-0000": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0001": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0002": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0003": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0004": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0005": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0006": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0007": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0008": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0009": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0010": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0011": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0012": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0013": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0014": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0015": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0016": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0017": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0018": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0019": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0020": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0021": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0022": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0023": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0024": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0025": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0026": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0027": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0028": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0029": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0030": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0031": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0032": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0033": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0034": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0035": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0036": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0037": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0038": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0039": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0040": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0041": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0042": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0043": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0044": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0045": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0046": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0047": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0048": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0049": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0050": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0051": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0052": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0053": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0054": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0055": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0056": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0057": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0058": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0059": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0060": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0061": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0062": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0063": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0064": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0065": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0066": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0067": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0068": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0069": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0070": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0071": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0072": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0073": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0074": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0075": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0076": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0077": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0078": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0079": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0080": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0081": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0082": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0083": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0084": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0085": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0086": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0087": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0088": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0089": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0090": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0091": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0092": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0093": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0094": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0095": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0096": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0097": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0098": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0099": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0100": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0101": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0102": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0103": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0104": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0105": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0106": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0107": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0108": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0109": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0110": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0111": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0112": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0113": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0114": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0115": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0116": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0117": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0118": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0119": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0120": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0121": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0122": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0123": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0124": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0125": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0126": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0127": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0128": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0129": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0130": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0131": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0132": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0133": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0134": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0135": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0136": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0137": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0138": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0139": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0140": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0141": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0142": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0143": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0144": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0145": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0146": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0147": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0148": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0149": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0150": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0151": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0152": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0153": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0154": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0155": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0156": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0157": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0158": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0159": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0160": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0161": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0162": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0163": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0164": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0165": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0166": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0167": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0168": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0169": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0170": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0171": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0172": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0173": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0174": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0175": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0176": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0177": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0178": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0179": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0180": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0181": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0182": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0183": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0184": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0185": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0186": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0187": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0188": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0189": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0190": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0191": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0192": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0193": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0194": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0195": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0196": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0197": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0198": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0199": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0200": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0201": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0202": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0203": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0204": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0205": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0206": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0207": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0208": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0209": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0210": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0211": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0212": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0213": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0214": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0215": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0216": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0217": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0218": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0219": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0220": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0221": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0222": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0223": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0224": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0225": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0226": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0227": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0228": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0229": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0230": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0231": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0232": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0233": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0234": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0235": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0236": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0237": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0238": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0239": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0240": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0241": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0242": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0243": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0244": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0245": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0246": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0247": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0248": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0249": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0250": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0251": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0252": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0253": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0254": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0255": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0256": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0257": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0258": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0259": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0260": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0261": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0262": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0263": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0264": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0265": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0266": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0267": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0268": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0269": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0270": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0271": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0272": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0273": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0274": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0275": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0276": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0277": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0278": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0279": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0280": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0281": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0282": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0283": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0284": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0285": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0286": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0287": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0288": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0289": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0290": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0291": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0292": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0293": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0294": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0295": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0296": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0297": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0298": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0299": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0300": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0301": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0302": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0303": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0304": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0305": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0306": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0307": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0308": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0309": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0310": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0311": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0312": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0313": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0314": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0315": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0316": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0317": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0318": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0319": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0320": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0321": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0322": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0323": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0324": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0325": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0326": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0327": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0328": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0329": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0330": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0331": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0332": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0333": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0334": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0335": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0336": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0337": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0338": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0339": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0340": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0341": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0342": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0343": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0344": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0345": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0346": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0347": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0348": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0349": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0350": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0351": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0352": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0353": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0354": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0355": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0356": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0357": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0358": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0359": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0360": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0361": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0362": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0363": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0364": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0365": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0366": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0367": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0368": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0369": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0370": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0371": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0372": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0373": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0374": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0375": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0376": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0377": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0378": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0379": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0380": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0381": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0382": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0383": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0384": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0385": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0386": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0387": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0388": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0389": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0390": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0391": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0392": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0393": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0394": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0395": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0396": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0397": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0398": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0399": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0400": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0401": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0402": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0403": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0404": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0405": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0406": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0407": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_random",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0408": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0409": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0410": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0411": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-sonnet",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0412": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0413": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "gpt",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0414": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0415": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "B",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0416": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-v4-pro",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0417": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "test"
+  },
+  "r1-0418": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "explore_hot",
+   "frozen": "2026-12-01",
+   "player_profile": "claude-haiku",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-0419": {
+   "assign_rule": "seeded shuffle 566, dev 50% / test 50%",
+   "assigned_from": "unassigned",
+   "dm_policy": "A",
+   "frozen": "2026-12-01",
+   "player_profile": "deepseek-flash",
+   "round": "r1",
+   "split": "dev"
+  },
+  "r1-haosen-0000": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0001": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0002": {
+   "dm_policy": "explore_hot",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0003": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "dev"
+  },
+  "r1-haosen-0004": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "test"
+  },
+  "r1-haosen-0005": {
+   "dm_policy": "explore_hot",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0006": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0007": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0008": {
+   "dm_policy": "explore_random",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0009": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "test"
+  },
+  "r1-haosen-0010": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0011": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "test"
+  },
+  "r1-haosen-0012": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "test"
+  },
+  "r1-haosen-0013": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0014": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0015": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0016": {
+   "dm_policy": "explore_random",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0017": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "train"
+  },
+  "r1-haosen-0018": {
+   "dm_policy": "A",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "dev"
+  },
+  "r1-haosen-0019": {
+   "dm_policy": "B",
+   "frozen": "2026-11-21",
+   "player_profile": "claude",
+   "round": "r1-haosen",
+   "split": "dev"
+  }
+ },
+ "source": "selfplay manifests",
+ "version": 1
+}

@@ -1,0 +1,192 @@
+{
+ "name": "pilot-audit-v1",
+ "created": "2026-12-01T00:56:55+00:00",
+ "runs": [
+  "audit-pilot"
+ ],
+ "set": "pilot",
+ "rewrites": null,
+ "position_runs": null,
+ "provenance": {
+  "judge": {
+   "provider": "openai",
+   "model": "deepseek-v4-pro",
+   "prompt_version": 2,
+   "prompt_hash": "b63b1f3f936c4082",
+   "mock": false,
+   "windows": 30
+  },
+  "tension": {
+   "provider": "openai",
+   "model": "deepseek-flash",
+   "prompt_version": 2,
+   "prompt_hash": "b63b1f3f936c4082",
+   "mock": false,
+   "windows": 30
+  }
+ },
+ "stability": {
+  "judge": {
+   "windows": 10,
+   "repeats_median": 3.0,
+   "mean_sd": 0.282842712474619,
+   "any_change": 0.6,
+   "range_ge_2": 0.0
+  },
+  "tension": null
+ },
+ "judge_pairs": {
+  "judge~tension": {
+   "n": 30,
+   "alpha_ordinal": 0.7458606885508408,
+   "alpha_interval": 0.8061336254107339,
+   "spearman": 0.7923583662714097,
+   "mae": 0.3,
+   "weighted_kappa": 0.804630969609262,
+   "mean_diff": 0.16666666666666666
+  }
+ },
+ "humans": {
+  "ratings": 30,
+  "raters": [
+   "r1"
+  ],
+  "items_rated": 30,
+  "items_with_3plus": 0,
+  "alpha_ordinal": {
+   "point": NaN,
+   "lo": NaN,
+   "hi": NaN,
+   "n_clusters": 6,
+   "dropped": 2000
+  },
+  "alpha_interval": NaN,
+  "alpha_by_phase": {
+   "early": {
+    "n": 10,
+    "value": NaN
+   },
+   "late": {
+    "n": 10,
+    "value": NaN
+   },
+   "mid": {
+    "n": 10,
+    "value": NaN
+   }
+  },
+  "pairwise_kappa": {},
+  "human_reference": {
+   "n": 0,
+   "mae": NaN,
+   "spearman": NaN
+  },
+  "insufficient_context_rate": 0.0,
+  "most_disputed": [],
+  "judges": {
+   "judge": {
+    "vs_loo": {
+     "n": 0,
+     "mae": NaN,
+     "spearman": NaN
+    },
+    "vs_consensus": {
+     "n": 30,
+     "mae": 2.3,
+     "spearman": 0.4193430831139704
+    },
+    "mae_ci": {
+     "point": NaN,
+     "lo": NaN,
+     "hi": NaN,
+     "n_clusters": 6,
+     "dropped": 2000
+    }
+   },
+   "tension": {
+    "vs_loo": {
+     "n": 0,
+     "mae": NaN,
+     "spearman": NaN
+    },
+    "vs_consensus": {
+     "n": 30,
+     "mae": 2.066666666666667,
+     "spearman": 0.46690000689299127
+    },
+    "mae_ci": {
+     "point": NaN,
+     "lo": NaN,
+     "hi": NaN,
+     "n_clusters": 6,
+     "dropped": 2000
+    }
+   }
+  }
+ },
+ "shortcuts": {
+  "judge": {
+   "n": 30,
+   "score_vs_feature": {
+    "words_window": 0.2704471660683303,
+    "words_last_turn": -0.027849906466548908,
+    "narration_words_last_turn": 0.07726181730674173,
+    "exclamations": NaN,
+    "questions": 0.23423515767937003,
+    "confront_terms": -0.009748960987494473
+   },
+   "within_phase_words": {
+    "early": {
+     "n": 10,
+     "spearman": 0.2814105882725794
+    },
+    "late": {
+     "n": 7,
+     "spearman": 0.6123724356957945
+    },
+    "mid": {
+     "n": 10,
+     "spearman": 0.41785544701867255
+    }
+   },
+   "score_vs_declared": 0.6753769879363379
+  },
+  "tension": {
+   "n": 30,
+   "score_vs_feature": {
+    "words_window": 0.36681061467638354,
+    "words_last_turn": 0.018647328677602312,
+    "narration_words_last_turn": -0.0326970073241697,
+    "exclamations": NaN,
+    "questions": 0.3776243946654833,
+    "confront_terms": 0.05800631787559211
+   },
+   "within_phase_words": {
+    "early": {
+     "n": 10,
+     "spearman": 0.4020151261036849
+    },
+    "late": {
+     "n": 7,
+     "spearman": 0.5773502691896257
+    },
+    "mid": {
+     "n": 10,
+     "spearman": 0.4264014327112209
+    }
+   },
+   "score_vs_declared": 0.7223257141071477
+  }
+ },
+ "position": null,
+ "mock": false,
+ "checks": {
+  "two judges compared": true,
+  "stability (repeats)": true,
+  "length/style correlations": true,
+  "rewrite pairs (human-approved)": false,
+  "human ratings (\u03b1 and judge vs humans)": true,
+  "position bias (A/B, B/A)": false,
+  "all results from real judges (no mock)": true
+ }
+}

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tension Rating</title>
+<style>
+  :root {
+    --bg: #f6f3ee; --panel: #fffdf9; --ink: #222; --dim: #666; --line: #ddd5ca;
+    --accent: #7a2e2e; --accent-soft: #f1e4e1; --player: #2f5d7c; --npc: #5a3e1b; --ok: #2e6b3a;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --serif: Georgia, "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b222c; --panel: #232c38; --ink: #e4dfd3; --dim: #9aa3ae; --line: #364252;
+            --accent: #d99a92; --accent-soft: #3a2a2c; --player: #8fb7d4; --npc: #e0b98a; --ok: #8cc79a; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }  /* `main { display: grid }` would otherwise override the attribute */
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px;
+           border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; color: var(--accent); }
+  header label { color: var(--dim); font-size: 13px; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input[type=text], select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .progress { margin-left: auto; color: var(--dim); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 16px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } aside { position: static !important; } }
+  section.packet, aside { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  aside { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 88px); overflow: auto; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 14px 0 6px; }
+  h2:first-child { margin-top: 0; }
+  details summary { cursor: pointer; color: var(--dim); font-size: 13px; }
+  ul.plain { margin: 4px 0 0; padding-left: 18px; }
+  .turn { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; margin: 10px 0; }
+  .turn.last { border-left-color: var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+  .turn .label { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+  .line { font-family: var(--serif); font-size: 16px; margin: 4px 0; }
+  .who { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: .03em; margin-right: 6px; }
+  .who.player { color: var(--player); } .who.npc { color: var(--npc); } .who.narration { color: var(--dim); }
+  .endpoint { font-size: 13px; color: var(--accent); margin-top: 8px; }
+  .question { font-weight: 600; margin: 0 0 8px; }
+  ol.anchors { list-style: none; padding: 0; margin: 0 0 8px; }
+  ol.anchors li { display: flex; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+  ol.anchors li:hover { border-color: var(--line); }
+  ol.anchors li.picked { border-color: var(--accent); background: var(--accent-soft); }
+  ol.anchors b { min-width: 18px; color: var(--accent); }
+  .rules { font-size: 13px; color: var(--dim); padding-left: 18px; margin: 4px 0 10px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .row .opt { padding: 4px 10px; }
+  .row .opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+  textarea { width: 100%; min-height: 48px; resize: vertical; }
+  .status { min-height: 20px; font-size: 13px; margin-top: 8px; }
+  .status.err { color: var(--accent); } .status.ok { color: var(--ok); }
+  .done-badge { color: var(--ok); font-weight: 600; }
+  .empty { color: var(--dim); padding: 24px; text-align: center; }
+  .keys { font-size: 12px; color: var(--dim); margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tension rating</h1>
+  <label>Rater code <input id="rater" type="text" size="8" placeholder="e.g. r1" autocomplete="off"></label>
+  <label>Set <select id="set"></select></label>
+  <button id="load">Start</button>
+  <span class="progress" id="progress"></span>
+</header>
+<main id="main" hidden>
+  <section class="packet" id="packet"></section>
+  <aside>
+    <p class="question" id="question"></p>
+    <ol class="anchors" id="anchors"></ol>
+    <details><summary>Rating rules</summary><ul class="rules" id="rules"></ul></details>
+    <h2>Confidence</h2>
+    <div class="row" id="confidence"></div>
+    <div class="row"><label><input type="checkbox" id="insufficient"> Insufficient context (can't tell what is at stake)</label></div>
+    <div class="row"><label><input type="checkbox" id="seen"> I have read this game before</label></div>
+    <h2>Comment (optional)</h2>
+    <textarea id="comment" maxlength="1000"></textarea>
+    <div class="row">
+      <button id="prev">◀ Previous</button>
+      <button id="next">Skip ▶</button>
+      <button id="submit" class="primary" disabled>Submit</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="keys">Keys: 0–5 score · Enter submit · ←/→ move</div>
+  </aside>
+</main>
+<p class="empty" id="empty">Enter your rater code, choose a set, and press Start.</p>
+<script>
+"use strict";
+const API = "/api/annotate/tension";
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window: fine */ } },
+};
+let view = null, idx = 0, score = null, confidence = null, shownAt = 0;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+async function api(path, opts) {
+  const r = await fetch(API + path, { headers: { "content-type": "application/json" }, ...opts });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((body.detail && body.detail.message) || r.statusText);
+  return body;
+}
+
+async function init() {
+  $("rater").value = store.get("rater") || "";
+  try {
+    const s = await api("/sets");
+    for (const x of s.sets) $("set").append(new Option(`${x.set} (${x.items})`, x.set));
+    if (!s.sets.length) $("empty").textContent = "No task sets yet. Create one with ml.data.sample_tension.";
+    const last = store.get("set");
+    if (last) $("set").value = last;
+    // a shared link can carry the rater code and the set: /annotate?rater=r1&set=pilot
+    const q = new URLSearchParams(location.search);
+    if (q.get("rater")) $("rater").value = q.get("rater");
+    if (q.get("set")) $("set").value = q.get("set");
+    if (q.get("rater") && q.get("set")) await start();
+    else $("rater").focus();
+  } catch (e) { $("empty").textContent = "Cannot reach the backend: " + e.message; }
+}
+
+async function start() {
+  const rater = $("rater").value.trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9_-]{0,15}$/.test(rater)) { alert("Rater code: 1–16 lowercase letters, digits, - or _"); return; }
+  store.set("rater", rater); store.set("set", $("set").value);
+  view = await api(`/sets/${encodeURIComponent($("set").value)}?rater=${encodeURIComponent(rater)}`);
+  renderRubric();
+  $("empty").hidden = true; $("main").hidden = false;
+  const first = view.items.findIndex((i) => !i.rated);
+  show(first === -1 ? 0 : first);
+}
+
+function renderRubric() {
+  $("question").textContent = view.rubric.question;
+  $("anchors").replaceChildren(...view.rubric.anchors.map((a) => {
+    const li = el("li"); li.dataset.score = a.score;
+    li.append(el("b", null, String(a.score)), el("span", null, a.text));
+    li.onclick = () => pick(a.score);
+    return li;
+  }));
+  $("rules").replaceChildren(...view.rubric.rules.map((r) => el("li", null, r)));
+  $("confidence").replaceChildren(...Object.entries(view.rubric.confidence).map(([k, v]) => {
+    const b = el("button", "opt", `${k} · ${v}`); b.dataset.c = k;
+    b.onclick = () => { confidence = Number(k); refresh(); };
+    return b;
+  }));
+}
+
+function speaker(line) {
+  const m = line.match(/^(PLAYER(?: \([^)]*\))?|NARRATION|PASSAGE|[A-Z]+): ?(.*)$/s);
+  if (!m) return [null, "narration", line];
+  const who = m[1];
+  const kind = who.startsWith("PLAYER") ? "player" : (who === "NARRATION" || who === "PASSAGE") ? "narration" : "npc";
+  return [who === "NARRATION" || who === "PASSAGE" ? null : who.replace("PLAYER", "You"), kind, m[2]];
+}
+
+function show(i) {
+  idx = Math.max(0, Math.min(view.items.length - 1, i));
+  const it = view.items[idx];
+  score = null; confidence = null;
+  $("insufficient").checked = false; $("seen").checked = false; $("comment").value = "";
+  $("status").textContent = ""; $("status").className = "status";
+  const p = $("packet");
+  p.replaceChildren();
+  const prem = el("details"); prem.append(el("summary", null, "What the player knew before the evening"));
+  const ul = el("ul", "plain"); it.premise.forEach((x) => ul.append(el("li", null, x))); prem.append(ul);
+  p.append(prem, el("h2", null, "What the player has learned or done so far"));
+  const rec = el("ul", "plain");
+  (it.recap.length ? it.recap : ["Nothing yet: the evening has just started."]).forEach((x) => rec.append(el("li", null, x)));
+  p.append(rec, el("h2", null, `The window: ${it.turns.length} turns, oldest first`));
+  it.turns.forEach((lines, t) => {
+    const box = el("div", "turn" + (t === it.turns.length - 1 ? " last" : ""));
+    box.append(el("div", "label", t === it.turns.length - 1 ? `Turn ${t + 1} (last: rate the end of this turn)` : `Turn ${t + 1}`));
+    lines.forEach((ln) => {
+      const [who, kind, text] = speaker(ln);
+      const d = el("div", "line");
+      if (who) d.append(el("span", "who " + kind, who));
+      d.append(document.createTextNode(text));
+      box.append(d);
+    });
+    p.append(box);
+  });
+  p.append(el("div", "endpoint", "↑ Rate the tension a first-time player would feel at the end of the last turn."));
+  window.scrollTo(0, 0);
+  shownAt = performance.now();
+  refresh();
+}
+
+function pick(s) { if (!view.items[idx].rated) { score = s; refresh(); } }
+
+function refresh() {
+  const it = view.items[idx];
+  const done = view.items.filter((i) => i.rated).length;
+  $("progress").textContent = `Item ${idx + 1} of ${view.items.length} · ${done} rated`;
+  document.querySelectorAll("#anchors li").forEach((li) => li.classList.toggle("picked", Number(li.dataset.score) === score));
+  document.querySelectorAll("#confidence .opt").forEach((b) => b.classList.toggle("picked", Number(b.dataset.c) === confidence));
+  $("prev").disabled = idx === 0; $("next").disabled = idx === view.items.length - 1;
+  $("submit").disabled = it.rated || score === null || confidence === null;
+  if (it.rated) { $("status").className = "status ok"; $("status").textContent = "Already rated. Ratings cannot be changed."; }
+}
+
+async function submit() {
+  const it = view.items[idx];
+  if (it.rated || score === null || confidence === null) return;
+  $("submit").disabled = true;
+  try {
+    await api(`/sets/${encodeURIComponent(view.set)}/ratings`, { method: "POST", body: JSON.stringify({
+      rater: store.get("rater"), item_id: it.item_id, score, confidence,
+      insufficient_context: $("insufficient").checked, seen_before: $("seen").checked,
+      seconds: Math.round((performance.now() - shownAt) / 100) / 10, comment: $("comment").value.trim(),
+    }) });
+    it.rated = true;
+    const next = view.items.findIndex((x, j) => j > idx && !x.rated);
+    const any = view.items.findIndex((x) => !x.rated);
+    if (next !== -1) show(next);
+    else if (any !== -1) show(any);
+    else { refresh(); $("status").className = "status ok"; $("status").textContent = "All items rated. Thank you!"; }
+  } catch (e) {
+    $("status").className = "status err"; $("status").textContent = "Not saved: " + e.message; refresh();
+  }
+}
+
+$("load").onclick = start;
+$("rater").addEventListener("keydown", (e) => { if (e.key === "Enter") start(); });
+$("prev").onclick = () => show(idx - 1);
+$("next").onclick = () => show(idx + 1);
+$("submit").onclick = submit;
+document.addEventListener("keydown", (e) => {
+  if (!view || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if (/^[0-5]$/.test(e.key)) pick(Number(e.key));
+  else if (e.key === "Enter") submit();
+  else if (e.key === "ArrowLeft") show(idx - 1);
+  else if (e.key === "ArrowRight") show(idx + 1);
+});
+init();
+</script>
+</body>
+</html>

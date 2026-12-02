@@ -38,7 +38,15 @@ from engine.input import InputReviewer, OptionGenerator, Review, build_turn, is_
 from engine.journal import SessionLogger
 from engine.llm import CALL_LOG, set_llm_live
 from engine.llm.client import _clients
-from engine.models import Encoder, Guard, GuardContext, TensionEstimator, path_from_env, shadow_from_env
+from engine.models import (
+    Encoder,
+    Guard,
+    GuardContext,
+    TensionEstimator,
+    path_from_env,
+    shadow_from_env,
+    tension_window,
+)
 from engine.models.encoder import empty_output
 from engine.narrator import Knowledge, NarrationRequest, Narrator, fill, repair
 from engine.narrator import ledger as story_ledger
@@ -692,7 +700,8 @@ class Session:
                 self.last_speaker = s["speaker"]
                 break
         text = " ".join(s["text"] for s in segments)
-        self.passages.append({"turn": turn_no, "player": player, "segments": segments, "text": text})
+        self.passages.append({"turn": turn_no, "player": player, "segments": segments, "text": text,
+                              "recap_state": tension_window.recap_state(self.state)})
         msg: dict[str, Any] = {"type": "passage", "turn": turn_no, "player": player, "segments": segments, "tableau": tableau, "final": final,
                                "illustration": self._illustration(tableau)}
         await self.push(msg)
@@ -736,7 +745,11 @@ class Session:
         await self.push({"type": "session_state", "phase": "ended", "turn": self.state["turn_count"]})
 
     def _measure_tension(self) -> None:
-        window = [p["text"] for p in self.passages[-TENSION_WINDOW:]]
+        # the player-visible packet (tension_window.py): the window's turns plus a recap of the state just
+        # before the window; never the state's numbers
+        recent = self.passages[-TENSION_WINDOW:]
+        before = self.passages[-TENSION_WINDOW - 1]["recap_state"] if len(self.passages) > TENSION_WINDOW else None
+        window = tension_window.build(recent, before, TENSION_WINDOW)
         state = deepcopy(self.state)
 
         async def run() -> None:

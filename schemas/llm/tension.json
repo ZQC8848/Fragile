@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fragile.dev/schemas/llm/tension.json",
   "title": "LLM output: tension (M4 llm path)",
-  "description": "Dramatic tension of the last N turns, 0 to 5 (backend-design.md §4.4).",
+  "description": "Dramatic tension perceived at the end of the last N turns, 0 to 5 (backend-design.md §4.4). Prompt v2 adds insufficient_context; v1 outputs omit it.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,6 +17,10 @@
     },
     "reason": {
       "type": "string"
+    },
+    "insufficient_context": {
+      "type": "boolean",
+      "description": "The window depends on earlier events the packet does not explain."
     }
   }
 }

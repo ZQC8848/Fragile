@@ -20,6 +20,8 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app.annotate import page_router as annotate_page
+from app.annotate import router as annotate_router
 from app.session import Session, SessionError
 from engine.llm import llm_roles, load_env
 from engine.paths import DATA_DIR, REPO_ROOT, SCHEMAS_DIR
@@ -47,6 +49,9 @@ CONSOLE_ONLY = {"drama_state", "turn_trace"}
 
 # portraits, illustrations and the floor plan (art/, Git LFS)
 app.mount("/art", StaticFiles(directory=REPO_ROOT / "art"), name="art")
+# human annotation of M4 tension windows (app/annotate.py)
+app.include_router(annotate_router)
+app.include_router(annotate_page)
 
 SESSIONS: dict[str, Session] = {}
 #: per session, the push function of every connected client
