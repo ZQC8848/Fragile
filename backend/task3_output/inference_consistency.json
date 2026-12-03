@@ -1,0 +1,30 @@
+{
+  "compliance": {
+    "samples": 1612,
+    "AUROC": 0.6609299357218162,
+    "AUPRC": 0.22113973323748126,
+    "threshold_FPR": 0.019844082211197732,
+    "recall": 0.04975124378109453,
+    "true_negative": 1383,
+    "false_positive": 28,
+    "false_negative": 191,
+    "true_positive": 10
+  },
+  "ood": {
+    "samples": 168,
+    "AUROC": 0.8406923348640057,
+    "AUPRC": 0.4069572701925083,
+    "threshold_FPR": 0.06040268456375839,
+    "recall": 0.3157894736842105,
+    "true_negative": 140,
+    "false_positive": 9,
+    "false_negative": 13,
+    "true_positive": 6
+  },
+  "consistency": {
+    "compliance_max_score_error": 0.0,
+    "ood_max_score_error": 8.881784197001252e-16,
+    "compliance_passed": true,
+    "ood_passed": true
+  }
+}

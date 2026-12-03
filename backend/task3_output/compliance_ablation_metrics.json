@@ -1,0 +1,54 @@
+[
+  {
+    "experiment": "Full Input",
+    "AUROC": 0.6664163237674138,
+    "AUPRC": 0.20199927753825547,
+    "threshold": 0.05955768387610305,
+    "val_FRR": 0.01979414093428345,
+    "test_FRR": 0.020552799433026223,
+    "violation_recall": 0.05472636815920398,
+    "fixed_threshold_FRR": 0.020552799433026223,
+    "fixed_threshold_recall": 0.05472636815920398,
+    "mean_legal_score": 0.051042246570131865,
+    "mean_violation_score": 0.05422267161724266
+  },
+  {
+    "experiment": "Text Only",
+    "AUROC": 0.4307131951863644,
+    "AUPRC": 0.10010497740445005,
+    "threshold": 0.17864671186270942,
+    "val_FRR": 0.01979414093428345,
+    "test_FRR": 0.10914245216158752,
+    "violation_recall": 0.024875621890547265,
+    "fixed_threshold_FRR": 0.44790928419560594,
+    "fixed_threshold_recall": 0.29850746268656714,
+    "mean_legal_score": 0.09657360134625984,
+    "mean_violation_score": 0.06709248858107157
+  },
+  {
+    "experiment": "Context Only",
+    "AUROC": 0.5969303024212742,
+    "AUPRC": 0.17403697499234289,
+    "threshold": 0.045188465356064356,
+    "val_FRR": 0.01979414093428345,
+    "test_FRR": 0.024805102763997167,
+    "violation_recall": 0.04477611940298507,
+    "fixed_threshold_FRR": 0.0,
+    "fixed_threshold_recall": 0.0,
+    "mean_legal_score": 0.0438991822021786,
+    "mean_violation_score": 0.04412528740498125
+  },
+  {
+    "experiment": "Shuffled Context",
+    "AUROC": 0.6618748920175875,
+    "AUPRC": 0.20680283463956814,
+    "threshold": 0.05949030073981976,
+    "val_FRR": 0.01979414093428345,
+    "test_FRR": 0.011339475549255847,
+    "violation_recall": 0.01990049751243781,
+    "fixed_threshold_FRR": 0.010630758327427357,
+    "fixed_threshold_recall": 0.01990049751243781,
+    "mean_legal_score": 0.05115193050295286,
+    "mean_violation_score": 0.054155773029035355
+  }
+]

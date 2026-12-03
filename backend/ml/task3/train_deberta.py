@@ -8,7 +8,7 @@ from .pipeline import LABELS,split,metrics
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--data',default='task3_output/compliance.jsonl'); p.add_argument('--out',default='task3_output/deberta'); p.add_argument('--model',default='microsoft/deberta-v3-small'); args=p.parse_args()
-    rows=[json.loads(l) for l in Path(args.data).read_text(encoding='utf-8').splitlines()]; a,v,t=split(rows); tok=AutoTokenizer.from_pretrained(args.model)
+    rows=[json.loads(l) for l in Path(args.data).read_text(encoding='utf-8').splitlines()]; a,v,t=split(rows); tok=AutoTokenizer.from_pretrained(args.model, use_fast=False)
     def ds(ids):
         d=Dataset.from_list([{'text':rows[i]['text'],'context':rows[i]['context'],'labels':LABELS.index(rows[i]['label'])} for i in ids]); return d.map(lambda b:tok(b['text'],b['context'],truncation='longest_first',max_length=384),batched=True,remove_columns=['text','context'])
     model=AutoModelForSequenceClassification.from_pretrained(args.model,num_labels=len(LABELS),id2label=dict(enumerate(LABELS)),label2id={x:i for i,x in enumerate(LABELS)})

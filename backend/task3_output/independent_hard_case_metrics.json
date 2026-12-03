@@ -1,0 +1,12 @@
+{
+  "threshold": 0.05955768387610305,
+  "total_samples": 40,
+  "true_negative": 4,
+  "false_positive": 0,
+  "false_negative": 36,
+  "true_positive": 0,
+  "false_rejection_rate": 0.0,
+  "violation_recall": 0.0,
+  "binary_accuracy": 0.1,
+  "category_accuracy": 0.1
+}
