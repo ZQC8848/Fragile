@@ -591,3 +591,19 @@ async def test_a_session_becomes_a_readable_transcript_in_english_and_chinese(tm
     zh = tr.to_markdown(blocks, {x: f"【{x[:6]}】" for x in strings})
     assert "## 开场" in zh and "## 回合 4" in zh and "**玩家：**" in zh and "玩家：" in zh.split("\n", 3)[2]
     assert [p.name for p in tr.write(sid, "rtr", out_dir=tmp_path / "out")] == ["transcript.md"]
+
+
+def test_a_key_kept_in_a_role_variable_survives_an_engine_switch(monkeypatch):
+    """A DeepSeek key that only exists as LLM_API_KEY_REVIEW must still be there after a CLI engine, whose
+    setup blanks that variable, has been applied (shard-01 lost its DeepSeek sessions to this)."""
+    from selfplay.profiles import Profiles
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setenv("LLM_API_KEY_REVIEW", "k-legacy")
+    monkeypatch.setenv("LLM_API_KEY_GUARD", "k-legacy")
+    monkeypatch.setenv("LLM_API_KEY_PROPOSER", "k-legacy")
+    profiles = Profiles()
+    profiles.apply_engine_roles("claude")
+    assert profiles["deepseek-flash"].key() == "k-legacy"
+    profiles.apply_engine_roles("deepseek")
+    import os
+    assert os.environ["LLM_API_KEY_NARRATOR"] == "k-legacy"

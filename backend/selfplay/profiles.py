@@ -44,14 +44,18 @@ class Profile:
     price: dict[str, float] = field(default_factory=dict)
     #: sessions of this player model at once (None = no limit of its own)
     concurrency: int | None = None
+    #: the key once found: applying an engine setup rewrites the per-role variables a key may be read from
+    _key: str | None = field(default=None, repr=False, compare=False)
 
     @property
     def is_cli(self) -> bool:
         return self.provider in CLI_PROVIDERS
 
     def key(self) -> str | None:
-        load_env()
-        return next((os.environ[k] for k in self.key_env if os.environ.get(k)), None)
+        if self._key is None:
+            load_env()
+            self._key = next((os.environ[k] for k in self.key_env if os.environ.get(k)), None)
+        return self._key
 
     def cost(self, input_tokens: int, output_tokens: int) -> float:
         return (input_tokens * float(self.price.get("input", 0)) + output_tokens * float(self.price.get("output", 0))) / 1e6
@@ -190,6 +194,8 @@ class Profiles:
         clients read, and switch them live. Roles mapped to `mock` stay on their mock. Clears the role
         clients built so far, so the next session's roles are built from this setup."""
         roles = {**self.roles_of(engine), **({"judge": self.judge} if self.judge else {})}
+        for p in self.profiles.values():
+            p.key()  # read every key before the role variables below are replaced
         env: dict[str, str] = {}
         live = []
         for role, name in roles.items():
