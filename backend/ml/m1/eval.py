@@ -12,6 +12,11 @@ Methods:
   B (logged)  the LLM scorer's logged score; only rows from sessions whose DM ran B (n is shown)
   DM prob     the probability the DM gave each candidate, whatever scorer it ran
   spine       prefer the spine beat
+  pair majority
+              no situation at all: the beat the judge preferred most often in the same two-beat pairing on other
+              rows (the train split, or the other CV groups); a pairing it never saw, or a tie, counts 0.5. Only
+              ~20 distinct pairings exist in r1, so this is the bar C-linear must clear to show it reads the
+              situation and not just which of two beats usually wins
   C-linear    trained on the standard train split (or the --model given)
   C-linear CV cross-validation over every standard row (train + dev + test): each row is scored by a model that
               never saw its session (--cv-by fold: the 5 folds of rounds.yaml, default; session: leave one out)
@@ -19,6 +24,14 @@ Methods:
 Also reported, on the cross-validated standard rows:
   groups      every method per engine family, player, DM policy and logged scorer model (B's model differs by
               engine). Small groups are descriptive only: read their n and CI
+  by_beat_pair
+              the cross-validated methods per two-beat pairing, with the judge's majority share in it
+  unseen_pair C-linear tested on a pairing it never saw: one model per pairing, trained on the pair rows of all
+              other pairings (pairs only; each beat is still seen in other pairings). Pair majority is 0.5 by
+              definition
+  unseen_beat C-linear tested on pairs with a beat it never saw: one model per beat, trained on the rows (pairs
+              and fits) without it. A pair holds two beats, so it is tested twice; acc is over (pair, held-out
+              beat) instances, the CI still by session
   leave_one_engine_out
               C-linear trained on the other engine families' standard rows, tested on this family's: does what
               it learned carry over to an engine it never saw (the baselines on the same rows beside it)
@@ -38,7 +51,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -92,7 +105,38 @@ def score_method(rows: Sequence[dict[str, Any]], f: Pref) -> dict[str, Any]:
             "sessions": len({r["session"] for r in used})}
 
 
-def methods(packets: dict[str, dict[str, Any]], model: LinearReward | None) -> dict[str, Pref]:
+def beat_pair(r: dict[str, Any]) -> tuple[str, str]:
+    a, b = sorted((r["meta"]["chosen_beat"], r["meta"]["rejected_beat"]))
+    return a, b
+
+
+def pair_majority(train: Sequence[dict[str, Any]]) -> Pref:
+    """Prefer the beat that won this two-beat pairing most often in `train` (0.5 if unseen or tied)."""
+    wins: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    for r in train:
+        wins[beat_pair(r)][r["meta"]["chosen_beat"]] += 1
+
+    def f(r: dict[str, Any]) -> float:
+        w = wins.get(beat_pair(r))
+        if not w:
+            return 0.5
+        mine, other = w[r["meta"]["chosen_beat"]], w[r["meta"]["rejected_beat"]]
+        return 1.0 if mine > other else 0.5 if mine == other else 0.0
+    return f
+
+
+def majority_cv_hits(rows: Sequence[dict[str, Any]], by: str) -> list[float]:
+    hits = [0.5] * len(rows)
+    for ix in cv_groups(rows, by).values():
+        held = set(ix)
+        f = pair_majority([x for i, x in enumerate(rows) if i not in held])
+        for i in ix:
+            hits[i] = f(rows[i])
+    return hits
+
+
+def methods(packets: dict[str, dict[str, Any]], model: LinearReward | None,
+            train: Sequence[dict[str, Any]] = ()) -> dict[str, Pref]:
     def dm(r: dict[str, Any], key: str) -> tuple[Any, Any]:
         d = packets[r["meta"]["dp_id"]]["dm"]
         return d[r["meta"]["chosen_beat"]], d[r["meta"]["rejected_beat"]]
@@ -104,30 +148,77 @@ def methods(packets: dict[str, dict[str, Any]], model: LinearReward | None) -> d
         "DM prob": lambda r: _cmp(*(c["probability"] for c in dm(r, "p"))),
         "spine": lambda r: _cmp(r["chosen_feat"]["is_spine"], r["rejected_feat"]["is_spine"]),
     }
+    if train:
+        out["pair majority"] = pair_majority(train)
     if model is not None:
         out["C-linear"] = lambda r: _cmp(*(model.raw(v) for v in pair_vectors(r)))
     return out
+
+
+def holdout_hits(rows: Sequence[dict[str, Any]], gen: Sequence[dict[str, Any]], groups_p: dict[str, list[int]],
+                 groups_g: dict[str, list[int]], **fit_kw: Any) -> tuple[dict[str, list[float]], list[float | None]]:
+    """One C-linear per group, trained on the rows outside it (pairs and fits), scoring the rows inside it.
+    Returns (group -> hits of its pair rows, fits margins by gen index)."""
+    hits: dict[str, list[float]] = {}
+    margins: list[float | None] = [None] * len(gen)
+    for name in sorted(set(groups_p) | set(groups_g)):
+        held_p, held_g = set(groups_p.get(name, ())), set(groups_g.get(name, ()))
+        train = [x for i, x in enumerate(rows) if i not in held_p]
+        train_g = [x for i, x in enumerate(gen) if i not in held_g]
+        if not train and not train_g:
+            continue
+        m = fit(train, gen_rows=train_g, **fit_kw)
+        hits[name] = [_cmp(*(m.raw(v) for v in pair_vectors(rows[i]))) for i in groups_p.get(name, ())]
+        for i in held_g:
+            margins[i] = fits_margin(m, gen[i])
+    return hits, margins
 
 
 def cv_hits(rows: Sequence[dict[str, Any]], by: str = "fold", gen: Sequence[dict[str, Any]] = (),
             **fit_kw: Any) -> tuple[list[float], list[float | None]]:
     """Cross-validated C-linear: every pair row and every generate row is scored by a model trained without its
     group (splits.cv_groups; a session's pairs and fits rows share the group). Returns (pair hits, fits margins)."""
+    pg = cv_groups(rows, by)
+    by_group_hits, margins = holdout_hits(rows, gen, pg, cv_groups(gen, by), **fit_kw)
     hits: list[float] = [0.5] * len(rows)
-    margins: list[float | None] = [None] * len(gen)
-    pg, gg = cv_groups(rows, by), cv_groups(gen, by)
-    for name in sorted(set(pg) | set(gg)):
-        held_p, held_g = set(pg.get(name, ())), set(gg.get(name, ()))
-        train = [x for i, x in enumerate(rows) if i not in held_p]
-        train_g = [x for i, x in enumerate(gen) if i not in held_g]
-        if not train and not train_g:
-            continue
-        m = fit(train, gen_rows=train_g, **fit_kw)  # one model per held-out group
-        for i in held_p:
-            hits[i] = _cmp(*(m.raw(v) for v in pair_vectors(rows[i])))
-        for i in held_g:
-            margins[i] = fits_margin(m, gen[i])
+    for name, ix in pg.items():
+        for i, h in zip(ix, by_group_hits.get(name, [0.5] * len(ix)), strict=True):
+            hits[i] = h
     return hits, margins
+
+
+def unseen_pair_hits(rows: Sequence[dict[str, Any]], **fit_kw: Any) -> list[float]:
+    """Each row scored by a C-linear trained on the pair rows of the other two-beat pairings."""
+    groups: dict[str, list[int]] = defaultdict(list)
+    for i, r in enumerate(rows):
+        groups["|".join(beat_pair(r))].append(i)
+    by, _ = holdout_hits(rows, (), dict(groups), {}, **fit_kw)
+    hits = [0.5] * len(rows)
+    for name, ix in groups.items():
+        for i, h in zip(ix, by[name], strict=True):
+            hits[i] = h
+    return hits
+
+
+def unseen_beat(rows: Sequence[dict[str, Any]], gen: Sequence[dict[str, Any]], **fit_kw: Any
+                ) -> tuple[list[dict[str, Any]], list[float], dict[str, list[int]]]:
+    """(pair, held-out beat) instances: the pair rows, C-linear hits from a model that never saw that beat (neither
+    in pairs nor in fits rows), and beat -> instance indices."""
+    gp: dict[str, list[int]] = defaultdict(list)
+    gg: dict[str, list[int]] = defaultdict(list)
+    for i, r in enumerate(rows):
+        for b in beat_pair(r):
+            gp[b].append(i)
+    for i, g in enumerate(gen):
+        gg[g["beat"]].append(i)
+    gg = {b: ix for b, ix in gg.items() if b in gp}
+    by, _ = holdout_hits(rows, gen, dict(gp), gg, **fit_kw)
+    inst, hits, per = [], [], {}
+    for b, ix in sorted(gp.items()):
+        per[b] = list(range(len(inst), len(inst) + len(ix)))
+        inst += [rows[i] for i in ix]
+        hits += by.get(b, [0.5] * len(ix))
+    return inst, hits, per
 
 
 Fits = Callable[[dict[str, Any]], bool | None]  # predicted "play it" for a generate row, None = n/a
@@ -198,7 +289,7 @@ def score_hits(rows: Sequence[dict[str, Any]], hits: Sequence[float]) -> dict[st
             "ci95": boot_ci(rows, hits) if hits else None, "sessions": len({r["session"] for r in rows})}
 
 
-def by_group(rows: Sequence[dict[str, Any]], meths: dict[str, Pref], cv: Sequence[float]) -> dict[str, Any]:
+def by_group(rows: Sequence[dict[str, Any]], meths: dict[str, Pref], cv: dict[str, Sequence[float]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for field in GROUP_FIELDS:
         idx: dict[str, list[int]] = defaultdict(list)
@@ -207,9 +298,27 @@ def by_group(rows: Sequence[dict[str, Any]], meths: dict[str, Pref], cv: Sequenc
         out[field] = {}
         for value, ix in sorted(idx.items()):
             sub = [rows[i] for i in ix]
-            out[field][value] = {**{name: score_method(sub, f) for name, f in meths.items() if name != "C-linear"},
-                                 "C-linear CV": score_hits(sub, [cv[i] for i in ix])}
+            out[field][value] = {**{name: score_method(sub, f) for name, f in meths.items() if name not in CV_REPLACED},
+                                 **{name: score_hits(sub, [h[i] for i in ix]) for name, h in cv.items()}}
     return out
+
+
+def by_pair(rows: Sequence[dict[str, Any]], meths: dict[str, Pref], cv: dict[str, Sequence[float]]) -> dict[str, Any]:
+    idx: dict[str, list[int]] = defaultdict(list)
+    for i, r in enumerate(rows):
+        idx[" vs ".join(beat_pair(r))].append(i)
+    out: dict[str, Any] = {}
+    for key, ix in sorted(idx.items(), key=lambda kv: -len(kv[1])):
+        sub = [rows[i] for i in ix]
+        top = Counter(r["meta"]["chosen_beat"] for r in sub).most_common(1)[0]
+        out[key] = {"n": len(ix), "judge_majority": top[0], "judge_majority_share": round(top[1] / len(ix), 3),
+                    "acc": {**{name: score_method(sub, meths[name])["acc"] for name in ("A",) if name in meths},
+                            **{name: score_hits(sub, [h[i] for i in ix])["acc"] for name, h in cv.items()}}}
+    return out
+
+
+#: fixed-split methods that the cross-validated sections replace by their CV version
+CV_REPLACED = ("C-linear", "pair majority")
 
 
 def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: float = 1.0, epochs: int = 2000,
@@ -225,7 +334,7 @@ def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: floa
         model = fit(rows["train"], l2=l2, epochs=epochs, gen_rows=gen["train"])
     else:
         model = None
-    meths = methods(packets, model)
+    meths = methods(packets, model, rows["train"])
     report: dict[str, Any] = {"label_source": sources, "rows": {s: len(r) for s, r in rows.items()}, "splits": {}}
     for s, rs in rows.items():
         report["splits"][s] = {name: score_method(rs, f) for name, f in meths.items()}
@@ -236,20 +345,34 @@ def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: floa
     if len(cv_groups(standard, cv_by)) >= 2:
         hits, margins = cv_hits(standard, cv_by, standard_gen, l2=l2, epochs=epochs)
         cv_gen = (standard_gen, margins)
+        cv = {"pair majority CV": majority_cv_hits(standard, cv_by), "C-linear CV": hits}
         report["cv_by"] = cv_by
         report["splits"]["standard_cv"] = {
-            **{name: score_method(standard, f) for name, f in meths.items() if name != "C-linear"},
-            "C-linear CV": score_hits(standard, hits),
+            **{name: score_method(standard, f) for name, f in meths.items() if name not in CV_REPLACED},
+            **{name: score_hits(standard, h) for name, h in cv.items()},
         }
-        report["groups"] = by_group(standard, meths, hits)
+        report["groups"] = by_group(standard, meths, cv)
+        report["by_beat_pair"] = by_pair(standard, meths, cv)
+        base = {name: score_method(standard, f) for name, f in meths.items() if name not in CV_REPLACED}
+        report["unseen_pair"] = {**base, "pair majority (unseen = 0.5)": score_hits(standard, [0.5] * len(standard)),
+                                 "C-linear (unseen pairing)": score_hits(standard, unseen_pair_hits(standard, l2=l2, epochs=epochs))}
+        inst, ub_hits, per_beat = unseen_beat(standard, standard_gen, l2=l2, epochs=epochs)
+        report["unseen_beat"] = {
+            "overall": {**{name: score_method(inst, f) for name, f in meths.items() if name not in CV_REPLACED},
+                        "C-linear (unseen beat)": score_hits(inst, ub_hits)},
+            "per_beat": {b: {"A": score_method([inst[i] for i in ix], meths["A"]),
+                             "C-linear (unseen beat)": score_hits([inst[i] for i in ix], [ub_hits[i] for i in ix])}
+                         for b, ix in per_beat.items()}}
     engines = cv_groups(standard, "engine")
     if len(engines) >= 2:
         loeo, _ = cv_hits(standard, "engine", standard_gen, l2=l2, epochs=epochs)
+        maj = majority_cv_hits(standard, "engine")
         report["leave_one_engine_out"] = {}
         for fam, ix in engines.items():
             sub = [standard[i] for i in ix]
             report["leave_one_engine_out"][fam] = {
-                **{name: score_method(sub, f) for name, f in meths.items() if name != "C-linear"},
+                **{name: score_method(sub, f) for name, f in meths.items() if name not in CV_REPLACED},
+                "pair majority (other engines)": score_hits(sub, [maj[i] for i in ix]),
                 "C-linear (other engines)": score_hits(sub, [loeo[i] for i in ix])}
     if any(gen.values()):
         report["generate"] = generate_report(gen, packets, model, cv_gen)
@@ -273,6 +396,23 @@ def to_markdown(report: dict[str, Any]) -> str:
                   "|---|---|---|---|---|---|"]
         for value, res in values.items():
             lines += [f"| {value} | {name} | {m['n']} | {m['sessions']} | {_acc(m)} | {_ci(m)} |" for name, m in res.items() if m["n"]]
+        lines.append("")
+    if report.get("by_beat_pair"):
+        names = list(next(iter(report["by_beat_pair"].values()))["acc"])
+        lines += ["## standard_cv by beat pairing", "",
+                  "| pairing | n | judge's majority (share) | " + " | ".join(names) + " |",
+                  "|---|---|---|" + "---|" * len(names)]
+        for key, v in report["by_beat_pair"].items():
+            lines.append(f"| {key} | {v['n']} | {v['judge_majority']} ({v['judge_majority_share']}) | "
+                         + " | ".join(str(v["acc"][n]) for n in names) + " |")
+        lines.append("")
+    if report.get("unseen_pair"):
+        lines += _table("unseen pairing: each pairing held out in turn (standard rows)", report["unseen_pair"])
+    if report.get("unseen_beat"):
+        ub = report["unseen_beat"]
+        lines += _table("unseen beat: each beat held out in turn, (pair, beat) instances", ub["overall"])
+        lines += ["### unseen beat, per held-out beat", "", "| beat | n | A | C-linear (unseen beat) |", "|---|---|---|---|"]
+        lines += [f"| {b} | {v['A']['n']} | {_acc(v['A'])} | {_acc(v['C-linear (unseen beat)'])} |" for b, v in ub["per_beat"].items()]
         lines.append("")
     for fam, res in (report.get("leave_one_engine_out") or {}).items():
         lines += _table(f"leave one engine out: tested on {fam}", res)
