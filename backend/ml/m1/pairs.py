@@ -10,8 +10,9 @@ beat since afa4b9c): turn 0 decisions, and later decisions that still offer the 
 YAML was logged). Not paired: GENERATE_NEW (no content) and generated beats without logged YAML; both are
 counted in the report.
 
-A decision with one recoverable candidate makes no pair; it goes to `singles.jsonl`, where the judge answers
-only whether that candidate fits now or the moment should be improvised (judge.py, task `singles`).
+`fit_items.jsonl` holds one row per written (recoverable) candidate of every kept decision, paired or not:
+the judge answers for each, on its own, whether it fits now or the moment should be improvised (judge.py, task
+`fits`). Most decisions have a single written candidate besides GENERATE_NEW: they make no pair, only fit items.
 
 Every decision's pairs are all kept for the judge (annotation.md §7 uses the same protocol for synthetic
 labels). The human sample (annotation.md §3: the DM's top candidate plus one other, 2-3 decisions per session)
@@ -62,21 +63,22 @@ def pairs_of(packet: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def single_of(packet: dict[str, Any]) -> dict[str, Any]:
-    """A decision with one written candidate: the only choice was to play it or to improvise (GENERATE_NEW).
-    The judge answers whether it fits now (prompts/judge_fit_v3.md); there is no pair to compare."""
-    (beat,) = packet["cands"]
-    return {"single_id": stable_id("single", packet["session"], packet["decision_idx"], beat), "dp_id": packet["dp_id"],
-            "round": packet["round"], "session": packet["session"], "split": packet["split"], "pool": packet["pool"],
-            "engine_era": packet["engine_era"], "data_version": packet["data_version"], "turn": packet["turn"],
-            "decision_idx": packet["decision_idx"], "phase": packet["phase"], **{k: packet.get(k) for k in SESSION_FIELDS},
-            "beat": beat, "has_generate_new": GENERATE_NEW_ID in packet["dm"], "dm_chosen": packet["chosen"]}
+def fit_items_of(packet: dict[str, Any]) -> list[dict[str, Any]]:
+    """One item per written candidate: does it fit now, or should the moment be improvised (prompts/judge_fit_v1.md).
+    Asked on its own, not inside a pair: asked beside another candidate, the judge's answer followed its preference
+    (and so the position), not the candidate (the r1 trial)."""
+    return [{"fit_id": stable_id("fit", packet["session"], packet["decision_idx"], beat), "dp_id": packet["dp_id"],
+             "round": packet["round"], "session": packet["session"], "split": packet["split"], "pool": packet["pool"],
+             "engine_era": packet["engine_era"], "data_version": packet["data_version"], "turn": packet["turn"],
+             "decision_idx": packet["decision_idx"], "phase": packet["phase"], **{k: packet.get(k) for k in SESSION_FIELDS},
+             "beat": beat, "n_written": len(packet["cands"]), "has_generate_new": GENERATE_NEW_ID in packet["dm"],
+             "dm_chosen": packet["chosen"]} for beat in sorted(packet["cands"])]
 
 
 def run(out_dir=None) -> dict[str, Any]:
     out_dir = out_dir or data_dir()
     rows: list[dict[str, Any]] = []
-    singles: list[dict[str, Any]] = []
+    fit_items: list[dict[str, Any]] = []
     skipped = {"turn0_decisions": 0, "opening_beat_offered": 0, "decisions_lt2_recoverable": 0, "generate_new_pairs": 0, "unrecoverable_candidates": 0}
     for p in iter_jsonl(out_dir / STAGE_FILES["packets"]):
         n = len(p["cands"])
@@ -88,16 +90,15 @@ def run(out_dir=None) -> dict[str, Any]:
             continue
         skipped["generate_new_pairs"] += n if GENERATE_NEW_ID in p["dm"] else 0
         skipped["unrecoverable_candidates"] += sum(1 for k in p["dm"] if k != GENERATE_NEW_ID and k not in p["cands"])
+        fit_items += fit_items_of(p)
         if n < 2:
             skipped["decisions_lt2_recoverable"] += 1
-            if n == 1:
-                singles.append(single_of(p))
             continue
         rows += pairs_of(p)
     rows.sort(key=lambda r: (r["round"], r["session"], r["decision_idx"], r["a"], r["b"]))
     n = write_jsonl(out_dir / STAGE_FILES["pairs"], rows)
-    singles.sort(key=lambda r: (r["round"], r["session"], r["decision_idx"]))
-    n_single = write_jsonl(out_dir / STAGE_FILES["singles"], singles)
+    fit_items.sort(key=lambda r: (r["round"], r["session"], r["decision_idx"], r["beat"]))
+    n_fit = write_jsonl(out_dir / STAGE_FILES["fit_items"], fit_items)
     by: dict[str, int] = {}
     for r in rows:
         key = f"{r['pool']}/{r['split']}"
@@ -108,7 +109,7 @@ def run(out_dir=None) -> dict[str, Any]:
         fam[key] = fam.get(key, 0) + 1
     return {"pairs": n, "decision_points": len({r["dp_id"] for r in rows}), "by_pool_split": dict(sorted(by.items())),
             "by_engine_family_split": dict(sorted(fam.items())), "not_paired": skipped,
-            "singles": n_single, "singles_with_generate_new": sum(1 for s in singles if s["has_generate_new"])}
+            "fit_items": n_fit, "fit_items_single_written": sum(1 for s in fit_items if s["n_written"] == 1)}
 
 
 def main() -> int:

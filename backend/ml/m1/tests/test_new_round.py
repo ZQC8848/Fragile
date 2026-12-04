@@ -79,10 +79,10 @@ def test_a_new_round_is_appended_and_the_old_data_stays_the_same(tmp_path):
     for k, p in old_pairs.items():  # every old pair is still there, the same
         assert {f: v for f, v in pairs[k].items() if f != "data_version"} == {f: v for f, v in p.items() if f != "data_version"}
 
-    # the judge asked only for the new pairs and the new single-candidate decisions; the old labels are untouched
-    new_singles = [x for x in read_jsonl(out / STAGE_FILES["singles"]) if x["session"] in new_ids]
+    # the judge asked only for the new pairs and the new fit items; the old labels are untouched
+    new_items = [x for x in read_jsonl(out / STAGE_FILES["fit_items"]) if x["session"] in new_ids]
     assert after["judge"]["pairs"]["asked"] == 2 * len(new)
-    assert after["judge"]["singles"]["asked"] == len(new_singles)
+    assert after["judge"]["fits"]["asked"] == len(new_items)
     labels = {lab["annotation_id"]: lab for lab in read_jsonl(out / STAGE_FILES["judge"])}
     assert all(labels[k] == v for k, v in old_labels.items())
     fits = {lab["annotation_id"]: lab for lab in read_jsonl(out / STAGE_FILES["judge_fit"])}

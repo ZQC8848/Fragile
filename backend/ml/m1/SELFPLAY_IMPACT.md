@@ -4,14 +4,14 @@ M1 只读 `backend/data/selfplay/` 下打包好的数据，不改动自博弈的
 
 ## 提示词版本：不会再导致 `check` 拒收
 
-`selfplay check` 会比较每局记录的 prompt 版本。M1 的两版 judge 提示词放在不同位置：
+`selfplay check` 会比较每局记录的 prompt 版本。M1 的 judge 提示词放在两个位置：
 
 | 版本 | 位置 | 对自博弈的影响 |
 |---|---|---|
 | judge v2 | `backend/prompts/judge_v2.md` | r1 的清单已记录为 `judge: 2`，和仓库一致 |
-| judge v3（加了"适不适合现在演"） | `backend/ml/m1/prompts/` | 没有影响：不在 `backend/prompts/`，不会进入自博弈记录的版本 |
+| judge fit v1（单独问"适不适合现在演"） | `backend/ml/m1/prompts/` | 没有影响：不在 `backend/prompts/`，不会进入自博弈记录的版本 |
 
-以后修改 judge，也只在 `ml/m1/prompts/` 里加新版本，不动 `backend/prompts/`。
+以后新增或修改 judge 提示词，都只在 `ml/m1/prompts/` 里加新版本，不动 `backend/prompts/`。
 
 ## 本地改了文件会怎样
 

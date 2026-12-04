@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://fragile.dev/schemas/m1/judge_fit_v3.json",
-  "title": "LLM output: judge v3, one candidate (fits now or improvise)",
-  "description": "For decisions with a single written candidate (prompts/judge_fit_v3.md).",
+  "$id": "https://fragile.dev/schemas/m1/judge_fit_v1.json",
+  "title": "LLM output: judge fit v1 (one candidate: play it now, or improvise)",
+  "description": "Asked once per written candidate of a decision, on its own (prompts/judge_fit_v1.md).",
   "type": "object",
   "additionalProperties": false,
   "required": [

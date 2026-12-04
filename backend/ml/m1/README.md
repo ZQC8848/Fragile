@@ -10,8 +10,8 @@
 |---|---|---|
 | 1 | `extract.py` | `decision_points.jsonl`：DM 每次打分决策时的状态和候选 |
 | 2 | `packet.py` | `packets.jsonl`：标注包（状态卡、剧情进展、最近几回合）和候选文本 |
-| 3 | `pairs.py` | `pairs.jsonl`：同一决策的两个候选组成一对；`singles.jsonl`：只有一个现成候选的决策 |
-| 4 | `judge.py` | `judge_labels.jsonl`：每对正反两种顺序各判一次；`judge_fit_labels.jsonl`：单候选决策判一次 |
+| 3 | `pairs.py` | `pairs.jsonl`：同一决策的两个候选组成一对；`fit_items.jsonl`：每个决策里的每个现成候选 |
+| 4 | `judge.py` | `judge_labels.jsonl`：每对正反两种顺序各判一次；`judge_fit_labels.jsonl`：每个现成候选单独判一次"适不适合现在演" |
 | 5 | `dataset.py` | `bt_<split>.jsonl`：两次判断一致的对；`bt_gen_<split>.jsonl`：每个候选"适不适合现在演"的一致判断 |
 
 候选文本不含 beat id、标题、斜率等标签；候选按每局对应的 commit 还原；mock 标签不进入训练集。
@@ -40,15 +40,15 @@ uv run pytest ml/m1/tests
 
 **新的自博弈数据**：照常 `pack`、push 之后，执行 `ml.m1.run --live`。新轮次会被自动发现；已有数据的 id 和标签都不变，judge 只给新的对打标签。由 `assign_splits` 分配切分的轮次加入新局时，少数相邻的局可能换到别的切分；标签按对保存，不会丢失。
 
-### 演现成场景，还是现场生成（judge v3）
+### 演现成场景，还是现场生成（judge fit v1）
 
-导演每次除了现成场景，还可以选 `GENERATE_NEW`，也就是现场写一个新场景。只学"哪个更好"的模型回答不了"都不该演"，所以 judge v3 对每个候选多问一句："现在演它合适吗？还是这一刻更适合现场生成？"
-- 成对的题：在原来的比较之外，两个候选各回答一次（`prompts/judge_v3.md`）。
-- 只有一个现成候选的决策（r1 里约 1,800 个，大多数决策属于这类）：单独问一次（`prompts/judge_fit_v3.md`）。
+导演每次除了现成场景，还可以选 `GENERATE_NEW`，也就是现场写一个新场景。只学"哪个更好"的模型回答不了"都不该演"，所以 judge 还要对每个现成候选**单独**回答一次："现在演它合适吗？还是这一刻更适合现场生成？"（`prompts/judge_fit_v1.md`）。范围包括成对决策里的每个候选，以及只有一个现成候选的决策（r1 里约 1,800 个，大多数决策属于这类）。
+
+为什么不放在成对题里一起问：r1 试标时试过（v3 成对提示词），"适不适合"跟着"哪个更好"走，而"哪个更好"又受位置影响。同一个候选放在前面、赢了就"适合"，放在后面、输了就"不适合"，20 个答案里有 10 个随正反顺序翻转。所以成对题仍用 v2，只比较哪个更好。
 
 C-linear 因此多学一个只看局面的"生成分" r₀(局面)，和成对损失一起训练：只有 r(局面, 候选) > r₀(局面) 时才值得演这个候选（`train/bt_linear.py`）。`ml.m1.eval` 的 generate 部分，把它和 A、B 日志里"候选分是否高于 GENERATE_NEW 的分"做比较，按候选和按决策分别报告。这一轮只做离线评估，引擎里的 C 仍然给 GENERATE_NEW 一个固定比例。
 
-v3 的提示词放在 `ml/m1/prompts/`，不放 `backend/prompts/`：放在那里会改变每局自博弈记录的 prompt 版本，`selfplay check` 会拒收版本不一致的轮次。旧轮次已有的 v2 标签保留，只用于成对比较（`--relabel` 可以按 v3 重标）。
+fit 提示词放在 `ml/m1/prompts/`，不放 `backend/prompts/`：放在那里会改变每局自博弈记录的 prompt 版本，`selfplay check` 会拒收版本不一致的轮次。旧轮次已有的 v2 成对标签照常复用。
 
 ## 训练
 

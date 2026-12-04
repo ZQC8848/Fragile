@@ -11,13 +11,13 @@ naming the same beat make a hard preference; both `tie` -> tie; both `both_bad` 
 `inconsistent` (counted, treated like a tie); a pair with one order only is `pending`. Only hard preferences
 become training rows; ties and the rest are reported (the tie rate is reported separately, annotation.md §6).
 
-Since judge v3 every label also says, per candidate, whether it fits now or the moment would rather be
-improvised (GENERATE_NEW): `fits` on pair labels (both candidates, both orders) and the single-candidate labels
-(judge_fit_labels.jsonl). A candidate's answers are pooled per decision: unanimous -> a row of
-bt_gen_<split>.jsonl (fits true / false), split answers -> `inconsistent`, dropped. Those rows train the
-generate score r0(situation) of C-linear (train/bt_linear.py): play a candidate only when r(s, c) > r0(s).
-When a pair has labels from two prompt versions (pre-r1 pairs keep their v2 labels), the newest version with
-both orders is used.
+Pair labels count only from the current pair prompt (backend/prompts/judge_v<N>.md, the one judge.py asks);
+labels of another version (the r1 trial of a v3 pair prompt) are ignored.
+
+Fit labels (judge_fit_labels.jsonl, judge.py task `fits`): per written candidate, does it fit now or should the
+moment be improvised (GENERATE_NEW). A candidate's answers (one per prompt run) are pooled: unanimous -> a row of
+bt_gen_<split>.jsonl (fits true / false), split -> `inconsistent`, dropped. Those rows train the generate score
+r0(situation) of C-linear (train/bt_linear.py): play a candidate only when r(s, c) > r0(s).
 
 A row holds the model input (`prompt` = packet layers 1-3, `chosen_text`, `rejected_text`), the C-MLP
 features, and metadata for evaluation (`meta`: beat ids, round, session, ...). Beat ids are metadata for the
@@ -30,9 +30,10 @@ import argparse
 from collections import Counter, defaultdict
 from typing import Any
 
-from engine.beats import GENERATE_NEW_ID
+from engine.llm import load_prompt
 
 from .common import SESSION_FIELDS, STAGE_FILES, data_dir, dumps, iter_jsonl, write_jsonl
+from .judge import FIT_PROMPT_VERSION
 
 
 def winner(label: dict[str, Any]) -> str:
@@ -43,15 +44,6 @@ def winner(label: dict[str, Any]) -> str:
     if lab == "b":
         return label["shown_order"][1]
     return lab
-
-
-def newest(labels: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The labels of the newest prompt version that has both orders (else of the newest version present)."""
-    by_v: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    for lab in labels:
-        by_v[int(lab.get("prompt_version") or 0)].append(lab)
-    complete = [v for v, labs in by_v.items() if {lab["order"] for lab in labs} == {"ab", "ba"}]
-    return by_v[max(complete or by_v)] if by_v else []
 
 
 def pool_fits(votes: list[bool]) -> str:
@@ -87,11 +79,12 @@ def run(*, annotator: str | None = None, out_dir=None) -> dict[str, Any]:
     if annotator is None:
         return {"annotator": None, "rows": 0, "note": "no live judge labels yet; run `ml.m1.judge --live`, "
                 "or pass --annotator judge:mock to test the pipeline", "annotators_found": annotators}
+    pair_version = load_prompt("judge").version
     by_pair: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for lab in labels:
-        if lab["annotator"] == annotator and lab["packet_version"] == packets.get(lab["dp_id"], {}).get("packet_version"):
+        if (lab["annotator"] == annotator and lab["prompt_version"] == pair_version
+                and lab["packet_version"] == packets.get(lab["dp_id"], {}).get("packet_version")):
             by_pair[lab["pair_id"]].append(lab)
-    by_pair = {k: newest(v) for k, v in by_pair.items()}
 
     merged_rows, out = [], defaultdict(list)
     verdicts: Counter[str] = Counter()
@@ -127,7 +120,7 @@ def run(*, annotator: str | None = None, out_dir=None) -> dict[str, Any]:
     for split, rows in sorted(out.items()):
         rows.sort(key=lambda r: r["pair_id"])
         written[split] = write_jsonl(out_dir / f"bt_{split}.jsonl", rows)
-    gen = gen_rows(out_dir, packets, pairs, by_pair, annotator)
+    gen = gen_rows(out_dir, packets, annotator)
     gen_written = {}
     for split, rows in sorted(gen["rows"].items()):
         rows.sort(key=lambda r: r["id"])
@@ -141,42 +134,33 @@ def run(*, annotator: str | None = None, out_dir=None) -> dict[str, Any]:
     return report
 
 
-def gen_rows(out_dir, packets: dict[str, dict[str, Any]], pairs: list[dict[str, Any]],
-             by_pair: dict[str, list[dict[str, Any]]], annotator: str) -> dict[str, Any]:
-    """One row per (decision, candidate) whose `fits` answers agree: the generate score's training data."""
-    votes: dict[tuple[str, str], list[bool]] = defaultdict(list)
-    conf: dict[tuple[str, str], list[int]] = defaultdict(list)
-    source: dict[tuple[str, str], str] = {}
-    item: dict[str, dict[str, Any]] = {}
-    for pair in pairs:
-        item[pair["dp_id"]] = pair
-        for lab in by_pair.get(pair["pair_id"], []):
-            for beat, ok in (lab.get("fits") or {}).items():
-                votes[(pair["dp_id"], beat)].append(bool(ok))
-                conf[(pair["dp_id"], beat)].append(lab["confidence"])
-                source[(pair["dp_id"], beat)] = "pair"
-    for single in iter_jsonl(out_dir / STAGE_FILES["singles"]):
-        item[single["dp_id"]] = single
+def gen_rows(out_dir, packets: dict[str, dict[str, Any]], annotator: str) -> dict[str, Any]:
+    """One row per (decision, candidate) whose fit answers agree: the generate score's training data."""
+    votes: dict[str, list[bool]] = defaultdict(list)
+    conf: dict[str, list[int]] = defaultdict(list)
+    items = {it["fit_id"]: it for it in iter_jsonl(out_dir / STAGE_FILES["fit_items"])}
     for lab in iter_jsonl(out_dir / STAGE_FILES["judge_fit"]):
-        if lab["annotator"] == annotator and lab["packet_version"] == packets.get(lab["dp_id"], {}).get("packet_version"):
-            votes[(lab["dp_id"], lab["beat"])].append(bool(lab["fits"]))
-            conf[(lab["dp_id"], lab["beat"])].append(lab["confidence"])
-            source[(lab["dp_id"], lab["beat"])] = "single"
+        if (lab["annotator"] == annotator and lab["prompt_version"] == FIT_PROMPT_VERSION and lab["fit_id"] in items
+                and lab["packet_version"] == packets.get(lab["dp_id"], {}).get("packet_version")):
+            votes[lab["fit_id"]].append(bool(lab["fits"]))
+            conf[lab["fit_id"]].append(lab["confidence"])
     out: dict[str, list[dict[str, Any]]] = defaultdict(list)
     verdicts: Counter[str] = Counter()
-    for (dp_id, beat), vs in sorted(votes.items()):
-        it, pk = item[dp_id], packets[dp_id]
+    for fit_id, vs in sorted(votes.items()):
+        it = items[fit_id]
+        dp_id, beat, pk = it["dp_id"], it["beat"], packets[it["dp_id"]]
+        source = "single" if it["n_written"] == 1 else "paired"
         v = pool_fits(vs)
-        verdicts[f"{it['split']}:{source[(dp_id, beat)]}:{v}"] += 1
+        verdicts[f"{it['split']}:{source}:{v}"] += 1
         if v not in ("fits", "not_fits"):
             continue
         out[it["split"]].append({
             "id": f"{dp_id}:{beat}", "session": it["session"], "split": it["split"], "dp_id": dp_id, "beat": beat,
             "fits": v == "fits", "cand_feat": pk["cand_features"][beat], "context_features": pk["context_features"],
-            "source": source[(dp_id, beat)], "votes": len(vs), "confidence": conf[(dp_id, beat)], "label_source": annotator,
+            "source": source, "votes": len(vs), "confidence": conf[fit_id], "label_source": annotator,
             "packet_version": pk["packet_version"], "data_version": pk["data_version"],
             "meta": {"dp_id": dp_id, "beat": beat, "round": it["round"], "pool": it["pool"], "phase": it["phase"],
-                     "turn": it["turn"], "n_written": len(pk["cands"]), "has_generate_new": GENERATE_NEW_ID in pk["dm"],
+                     "turn": it["turn"], "n_written": it["n_written"], "has_generate_new": it["has_generate_new"],
                      **{k: it.get(k) for k in SESSION_FIELDS}},
         })
     return {"rows": out, "verdicts": dict(sorted(verdicts.items()))}

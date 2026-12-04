@@ -22,8 +22,8 @@ from ml.m1.common import STAGE_FILES, read_jsonl
 from ml.m1.packet import render_passage
 from selfplay.pack import PACKS_DIR, read_pack
 
-SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "prompts" / "judge_v3.schema.json").read_text(encoding="utf-8"))
-FIT_SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "prompts" / "judge_fit_v3.schema.json").read_text(encoding="utf-8"))
+SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "judge_v2.schema.json").read_text(encoding="utf-8"))
+FIT_SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "prompts" / "judge_fit_v1.schema.json").read_text(encoding="utf-8"))
 
 
 # -- A: counts ------------------------------------------------------------------------------------------
@@ -181,49 +181,47 @@ def test_judge_labels_both_orders_validates_and_resumes(built):
     by_pair = defaultdict(set)
     for lab in labels:
         by_pair[lab["pair_id"]].add(lab["order"])
-        a, b = lab["shown_order"]
-        yes = {True: "yes", False: "no"}
         jsonschema.validate({"label": {"a": "A", "b": "B"}.get(lab["label"], lab["label"]), "confidence": lab["confidence"],
-                             "reasons": lab["reasons"], "fits": {"A": yes[lab["fits"][a]], "B": yes[lab["fits"][b]]},
-                             "comment": lab["comment"]}, SCHEMA)
-        assert lab["annotator"] == "judge:mock" and lab["prompt_version"] == 3
+                             "reasons": lab["reasons"], "comment": lab["comment"]}, SCHEMA)
+        assert lab["annotator"] == "judge:mock" and lab["prompt_version"] == 2 and "fits" not in lab
     assert all(v == {"ab", "ba"} for v in by_pair.values())
     fit_labels = read_jsonl(built["dir"] / STAGE_FILES["judge_fit"])
-    singles = read_jsonl(built["dir"] / STAGE_FILES["singles"])
-    assert singles and len(fit_labels) == len(singles) and {r["single_id"] for r in fit_labels} == {s["single_id"] for s in singles}
+    items = read_jsonl(built["dir"] / STAGE_FILES["fit_items"])
+    assert items and len(fit_labels) == len(items) and {r["fit_id"] for r in fit_labels} == {s["fit_id"] for s in items}
     for lab in fit_labels:
         jsonschema.validate({"fits": "yes" if lab["fits"] else "no", "confidence": lab["confidence"], "reasons": lab["reasons"],
                              "comment": lab["comment"]}, FIT_SCHEMA)
+        assert lab["prompt_version"] == 1
     from ml.m1 import judge
     again = judge.run(out_dir=built["dir"])
-    assert again["asked"] == 0 and again["total_labels"] == 2 * len(built["pairs"]) and again["total_fit_labels"] == len(singles)
+    assert again["asked"] == 0 and again["total_labels"] == 2 * len(built["pairs"]) and again["total_fit_labels"] == len(items)
 
 
-def test_a_single_is_a_decision_with_one_written_candidate(built):
+def test_every_written_candidate_of_a_kept_decision_is_a_fit_item(built):
+    """Paired decisions and single-candidate ones alike: one fit item per written candidate, asked on its own."""
     pk = {p["dp_id"]: p for p in built["packets"]}
+    items = read_jsonl(built["dir"] / STAGE_FILES["fit_items"])
+    by_dp = defaultdict(set)
+    for it in items:
+        by_dp[it["dp_id"]].add(it["beat"])
+        assert it["n_written"] == len(pk[it["dp_id"]]["cands"])
+    for dp_id, beats in by_dp.items():
+        assert beats == set(pk[dp_id]["cands"])
     paired = {p["dp_id"] for p in built["pairs"]}
-    for s in read_jsonl(built["dir"] / STAGE_FILES["singles"]):
-        assert list(pk[s["dp_id"]]["cands"]) == [s["beat"]] and s["dp_id"] not in paired
+    assert paired <= set(by_dp)  # every paired decision's candidates are asked too
+    assert any(it["n_written"] == 1 for it in items) and len(items) == len({it["fit_id"] for it in items})
 
 
-def test_older_prompt_labels_are_kept_and_the_newest_complete_version_wins(built, tmp_path):
-    """A pair labelled with v2 (the pre-r1 pairs) is not asked again; dataset.py uses the newest version that has
-    both orders."""
+def test_pair_labels_of_another_prompt_version_are_ignored(built, tmp_path):
+    """dataset.py reads pair labels of the current pair prompt only (the r1 trial of a v3 pair prompt is ignored)."""
     import shutil
-
-    from ml.m1 import judge
-    for f in (STAGE_FILES["packets"], STAGE_FILES["pairs"]):
+    for f in (STAGE_FILES["packets"], STAGE_FILES["pairs"], STAGE_FILES["fit_items"], STAGE_FILES["judge_fit"]):
         shutil.copy(built["dir"] / f, tmp_path / f)
-    old = [{**lab, "prompt_version": 2, "annotation_id": lab["annotation_id"] + "-v2"} for lab in built["labels"][:4]]
-    (tmp_path / STAGE_FILES["judge"]).write_text("".join(json.dumps(r) + chr(10) for r in old), encoding="utf-8")
-    res = judge.run(out_dir=tmp_path, tasks=("pairs",))
-    kept = {(r["pair_id"], r["order"]) for r in old}
-    assert res["pairs"]["kept_older_prompt"] == len(kept)
-    assert res["asked"] == 2 * len(built["pairs"]) - len(kept)
-    v3 = {"order": "ab", "prompt_version": 3}
-    assert dataset.newest([{"order": "ab", "prompt_version": 2}, {"order": "ba", "prompt_version": 2}, v3]) == [
-        {"order": "ab", "prompt_version": 2}, {"order": "ba", "prompt_version": 2}]
-    assert dataset.newest([{"order": "ab", "prompt_version": 2}, v3, {"order": "ba", "prompt_version": 3}])[0]["prompt_version"] == 3
+    other = [{**lab, "prompt_version": 3, "annotation_id": lab["annotation_id"] + "-v3"} for lab in built["labels"]]
+    (tmp_path / STAGE_FILES["judge"]).write_text("".join(json.dumps(r) + chr(10) for r in other), encoding="utf-8")
+    rep = dataset.run(annotator="judge:mock", out_dir=tmp_path)
+    assert rep["rows"] == 0 and set(rep["verdicts"]) == {f"{s}:pending" for s in {p["split"] for p in built["pairs"]}}
+    assert sum(rep["gen_rows"].values()) > 0  # the fit labels are separate and still count
     assert [dataset.pool_fits(v) for v in ([True, True], [False], [True, False], [])] == ["fits", "not_fits", "inconsistent", "pending"]
 
 
@@ -272,7 +270,7 @@ def test_fits_rows_and_the_generate_score_learn_the_mock_rule(built):
     from ml.m1.train.bt_linear import fit, fits_margin
     gen = read_jsonl(built["dir"] / "bt_gen_train.jsonl") + read_jsonl(built["dir"] / "bt_gen_dev.jsonl")
     pairs_rows = read_jsonl(built["dir"] / "bt_train.jsonl")
-    assert gen and {r["source"] for r in gen} == {"pair", "single"}
+    assert gen and {r["source"] for r in gen} == {"paired", "single"}
     assert any(r["fits"] for r in gen) and not all(r["fits"] for r in gen)
     for r in gen:
         assert r["fits"] == (r["cand_feat"]["fit"] >= 0.5) and r["meta"]["engine_family"]

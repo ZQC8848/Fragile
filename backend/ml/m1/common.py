@@ -33,7 +33,7 @@ STAGE_FILES = {
     "packets": "packets.jsonl",
     "pairs": "pairs.jsonl",
     "judge": "judge_labels.jsonl",
-    "singles": "singles.jsonl",
+    "fit_items": "fit_items.jsonl",
     "judge_fit": "judge_fit_labels.jsonl",
 }
 
