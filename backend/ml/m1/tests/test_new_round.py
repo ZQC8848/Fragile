@@ -64,6 +64,7 @@ def test_a_new_round_is_appended_and_the_old_data_stays_the_same(tmp_path):
     before = run_pipeline(out, packs_dir=packs, manifests_dir=manifests)
     old_pairs = {p["pair_id"]: p for p in read_jsonl(out / STAGE_FILES["pairs"])}
     old_labels = {lab["annotation_id"]: lab for lab in read_jsonl(out / STAGE_FILES["judge"])}
+    old_fits = {lab["annotation_id"]: lab for lab in read_jsonl(out / STAGE_FILES["judge_fit"])}
     assert before["pairs"]["pairs"] == 82
 
     new_ids = _make_round(packs, manifests)
@@ -78,10 +79,14 @@ def test_a_new_round_is_appended_and_the_old_data_stays_the_same(tmp_path):
     for k, p in old_pairs.items():  # every old pair is still there, the same
         assert {f: v for f, v in pairs[k].items() if f != "data_version"} == {f: v for f, v in p.items() if f != "data_version"}
 
-    # the judge asked only for the new pairs; the old labels are untouched
-    assert after["judge"]["asked"] == 2 * len(new)
+    # the judge asked only for the new pairs and the new single-candidate decisions; the old labels are untouched
+    new_singles = [x for x in read_jsonl(out / STAGE_FILES["singles"]) if x["session"] in new_ids]
+    assert after["judge"]["pairs"]["asked"] == 2 * len(new)
+    assert after["judge"]["singles"]["asked"] == len(new_singles)
     labels = {lab["annotation_id"]: lab for lab in read_jsonl(out / STAGE_FILES["judge"])}
     assert all(labels[k] == v for k, v in old_labels.items())
+    fits = {lab["annotation_id"]: lab for lab in read_jsonl(out / STAGE_FILES["judge_fit"])}
+    assert all(fits[k] == v for k, v in old_fits.items())
 
     # new and old rows of the training file have the same shape
     rows = read_jsonl(out / "bt_train.jsonl")

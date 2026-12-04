@@ -10,11 +10,24 @@
 |---|---|---|
 | 1 | `extract.py` | `decision_points.jsonl`：DM 每次打分决策时的状态和候选 |
 | 2 | `packet.py` | `packets.jsonl`：标注包（状态卡、剧情进展、最近几回合）和候选文本 |
-| 3 | `pairs.py` | `pairs.jsonl`：同一决策的两个候选组成一对 |
-| 4 | `judge.py` | `judge_labels.jsonl`：LLM judge 的判断，每对正反两种顺序各判一次 |
-| 5 | `dataset.py` | `bt_{train,dev,test,nonstandard_test}.jsonl`：两次判断一致的对 |
+| 3 | `pairs.py` | `pairs.jsonl`：同一决策的两个候选组成一对；`singles.jsonl`：只有一个现成候选的决策 |
+| 4 | `judge.py` | `judge_labels.jsonl`：每对正反两种顺序各判一次；`judge_fit_labels.jsonl`：单候选决策判一次 |
+| 5 | `dataset.py` | `bt_<split>.jsonl`：两次判断一致的对；`bt_gen_<split>.jsonl`：每个候选"适不适合现在演"的一致判断 |
 
 候选文本不含 beat id、标题、斜率等标签；候选按每局对应的 commit 还原；mock 标签不进入训练集。
+
+### 切分（`rounds.yaml`）
+
+| 切分 | 来源 | 用途 |
+|---|---|---|
+| train / dev / test | r1（标准轮次） | 训练、调参、最终测试 |
+| legacy | base20、carc-test20（r1 之前的引擎，narrator、proposer、review 的 prompt 是 v1） | 额外的分布外测试，不训练 |
+| nonstandard_test | r1-haosen（非标准设置） | 分布外测试，不训练 |
+| excluded | 本地改过会影响内容的文件的局（`content_paths`，`allowed_edits` 里的除外） | 不用，只在报告里列出 |
+
+r1 的清单不分切分（`unassigned`），由 `extract.py` 的 `assign_splits` 按局分配：先按引擎家族、玩家、DM 策略排序，组内按（seed, 局 id）的哈希排序，再依次发牌，每组都接近 70/15/15。每局同时分到一个交叉验证折（0–4），方法相同但用另一个哈希。
+
+每条数据的 `meta` 都带着这局的元数据：`engine_family`（claude、gpt、deepseek，按叙述者的模型判断）、`narrator_model`、`scorer_model`、`player_profile`、`dm_policy`、`fold`。旧轮次的记录没有各角色的模型，引擎家族由用过的模型推断（`engine_source: inferred`）。这些字段只用于评估和分组，不能作为模型输入。
 
 ```bash
 cd backend
@@ -25,7 +38,17 @@ uv run python -m ml.m1.eval           # A、B、C-linear 等方法的准确率
 uv run pytest ml/m1/tests
 ```
 
-**新的自博弈数据**：照常 `pack`、push 之后，执行 `ml.m1.run --live`。新轮次会被自动发现；已有数据的 id、标签和切分都不变，judge 只给新的对打标签。
+**新的自博弈数据**：照常 `pack`、push 之后，执行 `ml.m1.run --live`。新轮次会被自动发现；已有数据的 id 和标签都不变，judge 只给新的对打标签。由 `assign_splits` 分配切分的轮次加入新局时，少数相邻的局可能换到别的切分；标签按对保存，不会丢失。
+
+### 演现成场景，还是现场生成（judge v3）
+
+导演每次除了现成场景，还可以选 `GENERATE_NEW`，也就是现场写一个新场景。只学"哪个更好"的模型回答不了"都不该演"，所以 judge v3 对每个候选多问一句："现在演它合适吗？还是这一刻更适合现场生成？"
+- 成对的题：在原来的比较之外，两个候选各回答一次（`prompts/judge_v3.md`）。
+- 只有一个现成候选的决策（r1 里约 1,800 个，大多数决策属于这类）：单独问一次（`prompts/judge_fit_v3.md`）。
+
+C-linear 因此多学一个只看局面的"生成分" r₀(局面)，和成对损失一起训练：只有 r(局面, 候选) > r₀(局面) 时才值得演这个候选（`train/bt_linear.py`）。`ml.m1.eval` 的 generate 部分，把它和 A、B 日志里"候选分是否高于 GENERATE_NEW 的分"做比较，按候选和按决策分别报告。这一轮只做离线评估，引擎里的 C 仍然给 GENERATE_NEW 一个固定比例。
+
+v3 的提示词放在 `ml/m1/prompts/`，不放 `backend/prompts/`：放在那里会改变每局自博弈记录的 prompt 版本，`selfplay check` 会拒收版本不一致的轮次。旧轮次已有的 v2 标签保留，只用于成对比较（`--relabel` 可以按 v3 重标）。
 
 ## 训练
 
@@ -51,7 +74,7 @@ done
 .venv-m1/Scripts/python -m ml.m1.train.compare --runs $R --mlp-cv     # 对比表 → $R/compare.md
 ```
 
-`--cv` 表示按局留一交叉验证。一个 C-LoRA 模型在 8 GB 显卡上约 1 分钟。
+`--cv` 表示在 train + dev + test 上交叉验证，默认按 5 个折（`--cv-by fold`）；`--cv-by session` 是按局留一，`--cv-by engine` 是留一个引擎家族。`ml.m1.eval` 另外报告按引擎、玩家、DM 策略、打分模型分组的结果，以及留一引擎（用其他引擎的数据训练，在这个引擎上测试）。一个 C-LoRA 模型在 8 GB 显卡上约 1 分钟（旧数据量）。
 
 **在 CARC 上跑（可选）**：`train/slurm/` 下有现成的脚本。
 1. 上传 `ml/m1/__init__.py`、`ml/m1/train/` 和 `bt_*.jsonl`，分别放到 `/project2/yzhao010_1531/$USER/{code/m1,data/m1}`。

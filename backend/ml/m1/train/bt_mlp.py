@@ -21,8 +21,7 @@ from torch import nn
 
 from .bt_linear import pair_vectors, read_rows
 from .features import FEATURE_NAMES
-
-SPLITS = ("train", "dev", "test", "nonstandard_test")
+from .splits import SPLITS
 
 
 class MLPReward(nn.Module):

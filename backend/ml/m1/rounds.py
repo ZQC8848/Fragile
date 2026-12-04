@@ -30,16 +30,22 @@ class RoundInfo:
     check_ok: bool | None
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    #: rounds.yaml `assign_split` (seed, ratios, by, folds) for a round whose manifest leaves the split open
+    assign_split: dict[str, Any] | None = None
+    #: rounds.yaml `content_paths` / `allowed_edits`: which local edits send a session to split `excluded`
+    content_paths: tuple[str, ...] = ()
+    allowed_edits: tuple[str, ...] = ()
 
     def public(self) -> dict[str, Any]:
         return {"round": self.name, "packs": len(self.packs), "pool": self.pool, "use": self.use,
-                "split_override": self.split_override, "check_ok": self.check_ok,
+                "split_override": self.split_override, "assign_split": self.assign_split, "check_ok": self.check_ok,
                 "problems": self.problems[:10], "warnings": self.warnings[:10]}
 
 
 def load_config(path: Path = ROUNDS_FILE) -> dict[str, Any]:
     cfg = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
-    return {"defaults": cfg.get("defaults") or {}, "rounds": cfg.get("rounds") or {}}
+    return {"defaults": cfg.get("defaults") or {}, "rounds": cfg.get("rounds") or {},
+            "content_paths": tuple(cfg.get("content_paths") or ()), "allowed_edits": tuple(cfg.get("allowed_edits") or ())}
 
 
 def discover(packs_dir: Path = PACKS_DIR, manifests_dir: Path = MANIFESTS_DIR, *, config: dict[str, Any] | None = None,
@@ -54,7 +60,9 @@ def discover(packs_dir: Path = PACKS_DIR, manifests_dir: Path = MANIFESTS_DIR, *
         manifest = load(mpath) if mpath.exists() else None
         pool = "nonstandard" if manifest and manifest.get("nonstandard") else "standard"
         rule = {**(cfg["defaults"].get(pool) or {}), **(cfg["rounds"].get(rdir.name) or {})}
-        info = RoundInfo(rdir.name, packs, manifest, pool, bool(rule.get("use", True)), rule.get("split_override"), None)
+        info = RoundInfo(rdir.name, packs, manifest, pool, bool(rule.get("use", True)), rule.get("split_override"), None,
+                         assign_split=rule.get("assign_split"), content_paths=cfg.get("content_paths", ()),
+                         allowed_edits=cfg.get("allowed_edits", ()))
         if manifest is None:
             info.check_ok = False
             info.problems.append(f"no manifest at {mpath}")

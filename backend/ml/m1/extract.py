@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +36,18 @@ from selfplay.manifest import MANIFESTS_DIR
 from selfplay.pack import PACKS_DIR, read_pack
 
 from .beats_at import pool_at
-from .common import PACKET_VERSION, STAGE_FILES, data_dir, dumps, engine_era, phase_of, stable_id, write_jsonl
+from .common import (
+    PACKET_VERSION,
+    STAGE_FILES,
+    content_edits,
+    data_dir,
+    dumps,
+    engine_era,
+    engine_meta,
+    phase_of,
+    stable_id,
+    write_jsonl,
+)
 from .rounds import RoundInfo, discover
 
 #: decision kinds the scorer takes part in; must_follow / ending / forced have no choice to compare
@@ -74,9 +86,55 @@ def _generated_from_log(pack: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def session_points(pack: dict[str, Any], rnd: RoundInfo, schema: StateSchema) -> list[dict[str, Any]]:
+UNASSIGNED = ("", "unassigned")
+
+
+def session_meta(pack: dict[str, Any], rnd: RoundInfo) -> dict[str, Any]:
+    """Who played a session (engine, player, DM policy) and whether local edits rule it out."""
     info = pack.get("selfplay.json") or {}
     persona = pack.get("persona.json") or {}
+    edits = content_edits(info.get("git"), rnd.content_paths, rnd.allowed_edits)
+    return {"session": info.get("session") or persona.get("id"), "manifest_split": persona.get("split") or info.get("split"),
+            **engine_meta(info), "player_profile": info.get("player_profile"), "player_model": info.get("player_model"),
+            "dm_policy": (info.get("dm") or {}).get("policy"), "content_edits": edits}
+
+
+def _balanced(order: list[str], ratios: dict[str, float]) -> dict[str, str]:
+    """Walk `order` and give each item the bucket furthest below its share so far: every prefix of the order,
+    and so every run of neighbours in it, holds the buckets close to `ratios`."""
+    counts = dict.fromkeys(ratios, 0)
+    out = {}
+    for i, key in enumerate(order, 1):
+        pick = max(ratios, key=lambda s: ratios[s] * i - counts[s])  # ties: the first bucket in `ratios`
+        counts[pick] += 1
+        out[key] = pick
+    return out
+
+
+def assign_splits(metas: list[dict[str, Any]], rule: dict[str, Any]) -> dict[str, tuple[str, int]]:
+    """rounds.yaml `assign_split` for the sessions whose manifest leaves the split open.
+
+    Sessions are ordered by the `by` fields, then by a hash of (seed, session id), and dealt out in that order
+    (`_balanced`): each group of the `by` fields gets about the train / dev / test ratios, and the draw inside a
+    group depends only on the seed and the ids. A cross-validation fold 0..folds-1 is dealt the same way from
+    its own hash, so the folds are balanced over the groups too and do not follow the split pattern.
+    Adding sessions later can move a few neighbours; labels are keyed by pair, not by split, so nothing is lost."""
+    seed, by, ratios = str(rule.get("seed", "")), list(rule.get("by") or []), dict(rule["ratios"])
+    k = int(rule.get("folds", 5))
+
+    def key(m: dict[str, Any], salt: str) -> tuple:
+        return (*(str(m.get(f)) for f in by), stable_id(seed, salt, m["session"]))
+
+    split = _balanced([m["session"] for m in sorted(metas, key=lambda m: key(m, "split"))], ratios)
+    fold = _balanced([m["session"] for m in sorted(metas, key=lambda m: key(m, "fold"))], {str(i): 1 / k for i in range(k)})
+    return {s: (split[s], int(fold[s])) for s in split}
+
+
+def session_points(pack: dict[str, Any], rnd: RoundInfo, schema: StateSchema,
+                   meta: dict[str, Any] | None = None, assigned: tuple[str, int] | None = None) -> list[dict[str, Any]]:
+    info = pack.get("selfplay.json") or {}
+    persona = pack.get("persona.json") or {}
+    meta = meta or session_meta(pack, rnd)
     sid = info.get("session") or persona.get("id")
     commit = (info.get("git") or {}).get("commit")
     at = pool_at(commit)
@@ -86,7 +144,9 @@ def session_points(pack: dict[str, Any], rnd: RoundInfo, schema: StateSchema) ->
     by_turn = {t["turn"]: t for t in turns}
     decisions = sorted(pack.get("decisions.jsonl") or [], key=lambda d: d["decision_idx"])
     trace = sorted(((pack.get("session.json") or {}).get("tension_trace") or []), key=lambda p: p["turn"])
-    split = rnd.split_override or persona.get("split") or info.get("split")
+    split = rnd.split_override or (assigned[0] if assigned else None) or persona.get("split") or info.get("split")
+    if meta["content_edits"]:
+        split = "excluded"  # played with local edits that can change the content (rounds.yaml content_paths)
     name = ((persona.get("persona") or {}).get("identity") or {}).get("name") or ""
 
     # first story minute each fact was revealed, from the turn records
@@ -140,6 +200,9 @@ def session_points(pack: dict[str, Any], rnd: RoundInfo, schema: StateSchema) ->
             "round": rnd.name, "session": sid, "split": split, "manifest_split": persona.get("split"),
             "pool": rnd.pool, "engine_era": engine_era(commit), "commit": commit, "beats_source": at.source,
             "player_name": name, "player_model": info.get("player_model"), "dm_policy": (info.get("dm") or {}).get("policy"),
+            "fold": assigned[1] if assigned else None, "split_assigned": assigned is not None,
+            **{k: meta[k] for k in ("engine", "engine_family", "engine_source", "narrator_model", "scorer_model",
+                                    "proposer_model", "player_profile", "content_edits")},
             "turn": d["turn"], "decision_idx": d["decision_idx"], "story_min": d.get("story_min"),
             "phase": phase_of(float(d.get("story_min") or 0)), "kind": d["kind"], "scorer": d.get("scorer"),
             "tau": d.get("tau"), "tier": d.get("tier"), "chosen": d.get("chosen"),
@@ -181,17 +244,30 @@ def run(*, packs_dir: Path = PACKS_DIR, manifests_dir: Path = MANIFESTS_DIR, out
             n0 = len(rows)
             kinds: dict[str, int] = {}
             turns = 0
-            for p in rnd.packs:
-                pk = read_pack(p)
+            packs = [(p, read_pack(p)) for p in rnd.packs]
+            metas = {id(pk): session_meta(pk, rnd) for _, pk in packs}
+            open_split = [m for m in metas.values() if (m["manifest_split"] or "") in UNASSIGNED and not m["content_edits"]]
+            assigned = assign_splits(open_split, rnd.assign_split) if rnd.assign_split and open_split else {}
+            for p, pk in packs:
                 for d in pk.get("decisions.jsonl") or []:
                     kinds[d["kind"]] = kinds.get(d["kind"], 0) + 1
                 turns += int((pk.get("selfplay.json") or {}).get("turns") or 0)
-                rows += session_points(pk, rnd, schema)
+                m = metas[id(pk)]
+                rows += session_points(pk, rnd, schema, m, assigned.get(m["session"]))
                 used_packs.append(p)
             entry["decision_points"] = len(rows) - n0
             entry["decisions_by_kind"] = dict(sorted(kinds.items()))
             entry["player_turns"] = turns
             entry["unchecked"] = not rnd.check_ok
+            entry["sessions_by_split"] = dict(sorted(Counter(
+                "excluded" if m["content_edits"] else rnd.split_override or (assigned.get(m["session"]) or (m["manifest_split"],))[0]
+                or "unassigned" for m in metas.values()).items()))
+            entry["sessions_by_engine_family"] = dict(sorted(Counter(m["engine_family"] for m in metas.values()).items()))
+            entry["excluded_sessions"] = {m["session"]: m["content_edits"] for m in metas.values() if m["content_edits"]}
+            entry["edits_unknown"] = sum(1 for m in metas.values() if m["content_edits"] is None)
+            if any((m["manifest_split"] or "") in UNASSIGNED for m in metas.values()) and not rnd.assign_split and not rnd.split_override:
+                entry.setdefault("warnings", []).insert(0, "sessions with split 'unassigned' and no assign_split in rounds.yaml: "
+                                                           "they reach no training split")
         report_rounds.append(entry)
     rows.sort(key=lambda r: (r["round"], r["session"], r["decision_idx"]))
     data_version = stable_id(pack_digest(used_packs), PACKET_VERSION, n=12)
@@ -200,6 +276,8 @@ def run(*, packs_dir: Path = PACKS_DIR, manifests_dir: Path = MANIFESTS_DIR, out
     n = write_jsonl(out_dir / STAGE_FILES["extract"], rows)
     report = {"data_version": data_version, "packet_version": PACKET_VERSION, "sessions": len(used_packs),
               "decision_points": n, "state_check_failed": [r["dp_id"] for r in rows if not r["state_check"]],
+              # `worktree`: the session's commit is not in this clone, its beats were read from the working tree
+              "beats_source": dict(sorted(Counter(r["beats_source"] for r in rows).items())),
               "rounds": report_rounds}
     (out_dir / "extract_report.json").write_text(dumps(report), encoding="utf-8")
     return report

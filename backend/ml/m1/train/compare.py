@@ -8,8 +8,8 @@ The standard_cv column of a run family comes from predictions_cv.jsonl in its se
 
 For every run family (<runs>/c_mlp_s*, <runs>/c_lora_s*, ...) it reads predictions.jsonl of each seed and reports,
 per split: the mean accuracy over seeds, its range, and the 95 % CI of the seed-averaged reward. --mlp-cv adds
-C-MLP under leave-one-session-out on the standard rows, comparable with "C-linear CV" (one model per held-out
-session and seed). Writes <runs>/compare.json and compare.md.
+C-MLP cross-validated on the standard rows with the groups eval.py used (eval_report.json `cv_by`: the 5 folds
+by default), comparable with "C-linear CV" (one model per held-out group and seed). Writes <runs>/compare.json and compare.md.
 """
 
 from __future__ import annotations
@@ -22,9 +22,10 @@ from pathlib import Path
 from typing import Any
 
 from ml.m1.common import data_dir, read_jsonl
-from ml.m1.eval import SPLITS, _cmp, boot_ci
+from ml.m1.eval import _cmp, boot_ci
 
 from .bt_linear import read_rows
+from .splits import SPLITS, STANDARD, cv_groups
 
 
 def families(runs: Path) -> dict[str, list[Path]]:
@@ -47,18 +48,19 @@ def score(rows: list[dict], preds: list[dict[str, tuple[float, float]]]) -> dict
             "ensemble_acc": round(sum(mean_r) / len(mean_r), 3), "ci95": boot_ci(rows, mean_r)}
 
 
-def mlp_cv(rows: list[dict], seeds: list[int]) -> dict[str, Any]:
+def mlp_cv(rows: list[dict], seeds: list[int], cv_by: str = "fold") -> dict[str, Any]:
     import torch
 
     from .bt_mlp import fit_mlp, tensors
 
-    sessions = sorted({r["session"] for r in rows})
+    groups = cv_groups(rows, cv_by)
     per_seed = []
     for seed in seeds:
         hits = []
-        for s in sessions:
-            test = [r for r in rows if r["session"] == s]
-            model, _ = fit_mlp([r for r in rows if r["session"] != s], seed=seed)
+        for idx in groups.values():
+            held = set(idx)
+            test = [rows[i] for i in idx]
+            model, _ = fit_mlp([r for i, r in enumerate(rows) if i not in held], seed=seed)
             with torch.no_grad():
                 a, b = (model(t).tolist() for t in tensors(test))
             hits += [(r, _cmp(x, y)) for r, x, y in zip(test, a, b, strict=True)]
@@ -66,7 +68,8 @@ def mlp_cv(rows: list[dict], seeds: list[int]) -> dict[str, Any]:
     accs = [sum(h for _, h in hs) / len(hs) for hs in per_seed]
     first = per_seed[0]
     return {"n": len(first), "acc": round(sum(accs) / len(accs), 3), "seed_range": [round(min(accs), 3), round(max(accs), 3)],
-            "ci95_seed0": boot_ci([r for r, _ in first], [h for _, h in first]), "sessions": len(sessions)}
+            "ci95_seed0": boot_ci([r for r, _ in first], [h for _, h in first]),
+            "sessions": len({r["session"] for r in rows}), "cv_by": cv_by, "groups": len(groups)}
 
 
 def main() -> int:
@@ -84,12 +87,12 @@ def main() -> int:
         out["runs"][fam] = {"seeds": [d.name for d in dirs], **{s: score(rows[s], preds) for s in SPLITS}}
         if all((d / "predictions_cv.jsonl").exists() for d in dirs):  # lora_rm --cv into the same run dirs
             cv = [{p["pair_id"]: (p["r_chosen"], p["r_rejected"]) for p in read_jsonl(d / "predictions_cv.jsonl")} for d in dirs]
-            out["runs"][fam]["standard_cv"] = score(rows["train"] + rows["dev"] + rows["test"], cv)
+            out["runs"][fam]["standard_cv"] = score([r for s in STANDARD for r in rows[s]], cv)
         meta = json.loads((dirs[0] / "metrics.json").read_text(encoding="utf-8"))
         out["runs"][fam]["meta"] = {k: meta.get(k) for k in ("base", "device", "bf16", "max_len", "max_gpu_mem_gb", "trainable_params")
                                     if k in meta}
     if a.mlp_cv:
-        out["mlp_cv"] = mlp_cv(rows["train"] + rows["dev"] + rows["test"], seeds=[0, 1, 2])
+        out["mlp_cv"] = mlp_cv([r for s in STANDARD for r in rows[s]], seeds=[0, 1, 2], cv_by=base.get("cv_by") or "fold")
     (a.runs / "compare.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     (a.runs / "compare.md").write_text(to_markdown(out), encoding="utf-8")
     print(to_markdown(out))
@@ -104,7 +107,7 @@ def _fmt(x: dict[str, Any] | None) -> str:
 
 
 def to_markdown(out: dict[str, Any]) -> str:
-    cols = ("dev", "test", "nonstandard_test", "standard_cv")
+    cols = ("dev", "test", "legacy", "nonstandard_test", "standard_cv")
     lines = ["| method | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
     for name in ("random", "A", "B (logged)", "DM prob", "spine", "C-linear"):
         cells = []
@@ -114,7 +117,7 @@ def to_markdown(out: dict[str, Any]) -> str:
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     for fam, r in out["runs"].items():
         cv = _fmt(r.get("standard_cv") or (out.get("mlp_cv") if fam == "c_mlp" else None))
-        lines.append(f"| {fam} ({len(r['seeds'])} seeds) | " + " | ".join(_fmt(r.get(c)) for c in cols[:3]) + f" | {cv} |")
+        lines.append(f"| {fam} ({len(r['seeds'])} seeds) | " + " | ".join(_fmt(r.get(c)) for c in cols[:-1]) + f" | {cv} |")
     lines += ["", "Runs: mean accuracy over seeds; CI = session bootstrap of the seed-averaged reward. Train accuracy:"]
     lines += [f"- {fam}: train {_fmt(r.get('train'))}, seed range per split "
               + ", ".join(f"{s} {r[s]['seed_range']}" for s in SPLITS if r.get(s)) + f"; {r.get('meta')}"

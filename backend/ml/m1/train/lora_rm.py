@@ -27,9 +27,8 @@ import torch
 from torch import nn
 
 from .bt_linear import read_rows
+from .splits import CV_BY, SPLITS, STANDARD, cv_groups
 from .text import fit_prompt
-
-SPLITS = ("train", "dev", "test", "nonstandard_test")
 
 
 def build(base: str, tiny: bool, dtype: torch.dtype):
@@ -65,28 +64,34 @@ def main() -> int:
     ap.add_argument("--max-rows", type=int, help="use only this many rows per split (smoke tests)")
     ap.add_argument("--tiny", action="store_true", help="a 2-layer random model instead of --base (smoke tests)")
     ap.add_argument("--cv", action="store_true",
-                    help="leave-one-session-out over train+dev+test instead: one fresh model per held-out session, "
+                    help="cross-validation over train+dev+test instead: one fresh model per held-out group (--cv-by), "
                          "writes predictions_cv.jsonl (split standard_cv) and metrics_cv.json, no adapter")
+    ap.add_argument("--cv-by", choices=CV_BY, default="fold",
+                    help="fold: the 5 balanced folds (default); session: leave one session out; engine: leave one "
+                         "engine family out (writes predictions_cv_engine.jsonl)")
     a = ap.parse_args()
     rows = {s: read_rows(a.data, s)[: a.max_rows] for s in SPLITS}
     if not rows["train"]:
         raise SystemExit(f"no bt_train.jsonl rows in {a.data}")
     if not a.cv:
         return train_eval(a, rows, save=True)
-    standard = rows["train"] + rows["dev"] + rows["test"]
-    sessions = sorted({r["session"] for r in standard})
+    standard = [r for s in STANDARD for r in rows[s]]
+    groups = cv_groups(standard, a.cv_by)
     a.out.mkdir(parents=True, exist_ok=True)
     preds, t0 = [], time.time()
-    for k, s in enumerate(sessions, 1):
-        fold = {"train": [r for r in standard if r["session"] != s], "standard_cv": [r for r in standard if r["session"] == s]}
+    for k, (name, idx) in enumerate(groups.items(), 1):
+        held = set(idx)
+        fold = {"train": [r for i, r in enumerate(standard) if i not in held], "standard_cv": [standard[i] for i in idx]}
         preds += train_eval(a, fold, save=False)
-        print(json.dumps({"fold": k, "of": len(sessions), "s": round(time.time() - t0, 1)}), flush=True)
-    with (a.out / "predictions_cv.jsonl").open("w", encoding="utf-8") as f:
+        print(json.dumps({"fold": k, "of": len(groups), "group": name, "s": round(time.time() - t0, 1)}), flush=True)
+    suffix = "_engine" if a.cv_by == "engine" else ""
+    with (a.out / f"predictions_cv{suffix}.jsonl").open("w", encoding="utf-8") as f:
         for p in preds:
             f.write(json.dumps(p) + "\n")
     hits = [1.0 if p["r_chosen"] > p["r_rejected"] else 0.5 if p["r_chosen"] == p["r_rejected"] else 0.0 for p in preds]
-    m = {"seed": a.seed, "sessions": len(sessions), "n": len(hits), "acc": round(sum(hits) / len(hits), 3), "max_len": a.max_len}
-    (a.out / "metrics_cv.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
+    m = {"seed": a.seed, "cv_by": a.cv_by, "groups": len(groups), "sessions": len({r["session"] for r in standard}),
+         "n": len(hits), "acc": round(sum(hits) / len(hits), 3), "max_len": a.max_len}
+    (a.out / f"metrics_cv{suffix}.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
     print(json.dumps(m))
     return 0
 

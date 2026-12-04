@@ -34,7 +34,7 @@ from engine.narrator import fill, ledger
 from engine.world import WorldRules
 
 from .beats_at import PoolAt, pool_at
-from .common import PACKET_VERSION, STAGE_FILES, data_dir, iter_jsonl, write_jsonl
+from .common import PACKET_VERSION, SESSION_FIELDS, STAGE_FILES, data_dir, iter_jsonl, write_jsonl
 
 FACT_TEXT = {
     **ledger.CLAIM_TEXT,
@@ -230,7 +230,7 @@ def render(dp: dict[str, Any], at: PoolAt | None = None) -> dict[str, Any]:
         cands[c["beat_id"]] = candidate_text(beat, c.get("entry"), dp["state"], dp["turn_ns"], dp["player_name"])
         feats[c["beat_id"]] = candidate_features(c, beat)
     keep = ("dp_id", "round", "session", "split", "pool", "engine_era", "commit", "data_version", "turn", "decision_idx",
-            "story_min", "phase", "kind", "player_model", "dm_policy", "chosen", "flags")
+            "story_min", "phase", "kind", "chosen", "flags", *SESSION_FIELDS)
     return {
         **{k: dp.get(k) for k in keep},
         "packet_version": PACKET_VERSION,

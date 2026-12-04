@@ -6,14 +6,43 @@
 #   use             false: the round is ignored entirely
 #   split_override  null: keep each session's split from the manifest (train / dev / test)
 #                   any other value: every session of the round goes to that split
+#   assign_split    for a round whose manifest leaves the split open (r1: "unassigned"): the pipeline assigns
+#                   train / dev / test itself, by session, balanced over the `by` fields (see extract.py
+#                   `assign_splits`), and gives every session a cross-validation fold 0..folds-1 the same way
 #
-# Standard rounds (old and new) pool into one train / dev / test by the manifests' splits; rows carry `round`
-# and `engine_era` so training can leave a group out. Nonstandard rounds never reach train or dev
-# (selfplay.md principle 3: one fixed narrator; r1-haosen's README: keep it apart when pooling).
+# Standard rounds pool into one train / dev / test; rows carry `round`, `engine_family`, `player_profile` and
+# `dm_policy` so evaluation can report each group and leave one engine out. Nonstandard rounds never reach train
+# or dev (selfplay.md principle 3: one fixed narrator; r1-haosen's README: keep it apart when pooling).
+#
+# The two pre-r1 rounds go to `legacy`: an older engine (narrator, proposer and review prompts v1, r1 has v2;
+# commits 8cc8c63 / 799601d), 52 pairs against r1's ~800. They are kept as an extra out-of-distribution test,
+# not trained on.
 
 defaults:
   standard: { use: true, split_override: null }
   nonstandard: { use: true, split_override: nonstandard_test }
 
-rounds: {}
-  # example: pilot: { use: false }
+rounds:
+  base20: { split_override: legacy }
+  carc-test20: { split_override: legacy }
+  r1:
+    assign_split:
+      seed: r1
+      ratios: { train: 0.70, dev: 0.15, test: 0.15 }
+      by: [engine_family, player_profile, dm_policy]
+      folds: 5
+
+# A session played on a working tree with local edits (selfplay.json git.changed) goes to split `excluded`
+# when an edited file can change what the engine writes or decides: anything under `content_paths`, unless it
+# is listed in `allowed_edits`. Every allowed edit was read and found to change how a run starts, not what the
+# models see or which outputs are kept.
+content_paths:
+  - backend/prompts/
+  - backend/data/
+  - backend/engine/
+  - schemas/
+allowed_edits:
+  # r1 shard-03: adds the Windows environment variables (USERPROFILE, APPDATA, SYSTEMROOT, PATHEXT, ...) to the
+  # list passed to the command-line providers, so codex finds its login on Windows. Prompts, sampling,
+  # parsing and validation are untouched.
+  - backend/engine/llm/client.py

@@ -24,11 +24,22 @@ CROSS_CTX = ("phase_early", "phase_mid", "phase_late", "tension_measured", "leo_
 
 FEATURE_NAMES = [*CAND_KEYS, *(f"{c}*{x}" for c in CROSS_CAND for x in CROSS_CTX)]
 
+#: the situation alone, for the generate score r0(s) of C-linear (train/bt_linear.py): unlike r(s, c) it is not
+#: differenced away, it is compared with r(s, c) ("play the candidate, or improvise?"). ml/m1/packet.py
+#: `context_features` keys.
+GEN_FEATURES = ("story_min", "turn", "tension_measured", "phase_early", "phase_mid", "phase_late", "julian_composure",
+                "mia_composure", "side", "couple_unity", "player_suspicion", "nora_pressure", "n_revealed",
+                "leo_dead_revealed", "n_claims", "n_scenes", "crate_opened")
+
 
 def vector(cand: Mapping[str, float], ctx: Mapping[str, float]) -> list[float]:
     out = [float(cand.get(k, 0.0)) for k in CAND_KEYS]
     out += [float(cand.get(c, 0.0)) * float(ctx.get(x, 0.0)) for c in CROSS_CAND for x in CROSS_CTX]
     return out
+
+
+def gen_vector(ctx: Mapping[str, float]) -> list[float]:
+    return [float(ctx.get(k, 0.0)) for k in GEN_FEATURES]
 
 
 def a_score(cand: Mapping[str, float]) -> float:

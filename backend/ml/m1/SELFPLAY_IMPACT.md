@@ -1,21 +1,33 @@
-# 跑自博弈前请看：`judge_v2.md` 可能导致 `check` 拒收
+# M1 和自博弈：跑之前要知道的
 
-M1 新增了 `backend/prompts/judge_v2.md`，它是离线标注用的提示词，游戏里不会调用。自博弈的步骤、清单和引擎都没有改动。
+M1 只读 `backend/data/selfplay/` 下打包好的数据，不改动自博弈的步骤、清单和引擎。跑完照常 `pack`、push，新数据会被自动并入。
 
-**问题**：`selfplay check` 会比较两个 judge 版本号：一个是清单里记录的，另一个是跑这一局时本机 `backend/prompts/` 下的最高版本。
-已有轮次（r1、base20 等）的清单记录的是 `judge: 1`，所以如果跑这些轮次时磁盘上有 `judge_v2.md`，这些局会被拒收。
+## 提示词版本：不会再导致 `check` 拒收
 
-| 情况 | 结果 |
-|---|---|
-| 先 `git checkout selfplay-<轮次>`，再跑（quickstart 的做法） | 没问题 |
-| 工作区里有未提交的 `judge_v2.md`，再切到 tag 去跑 | 会被拒收：未跟踪的文件会被带过去，`run` 也不会提醒 |
-| 以后新建清单的轮次 | 没问题：清单会记录为 `judge: 2` |
+`selfplay check` 会比较每局记录的 prompt 版本。M1 的两版 judge 提示词放在不同位置：
 
-**开跑前检查**：
+| 版本 | 位置 | 对自博弈的影响 |
+|---|---|---|
+| judge v2 | `backend/prompts/judge_v2.md` | r1 的清单已记录为 `judge: 2`，和仓库一致 |
+| judge v3（加了"适不适合现在演"） | `backend/ml/m1/prompts/` | 没有影响：不在 `backend/prompts/`，不会进入自博弈记录的版本 |
 
-```bash
-git checkout selfplay-<轮次>
-git status --short --untracked-files=all backend/prompts/    # 应当没有输出；有的话先 git stash -u
-```
+以后修改 judge，也只在 `ml/m1/prompts/` 里加新版本，不动 `backend/prompts/`。
 
-跑完照常 `pack`、push，数据会被 M1 自动并入。
+## 本地改了文件会怎样
+
+每局都会记录跑的时候本地改了哪些文件（`selfplay.json` 的 `git.changed`）。M1 按 `rounds.yaml` 处理：
+- 改的是 prompt、故事数据、引擎代码或 schema：这一局进入 `excluded`，不用于训练和评估；
+- 改了这些文件，但改动已经看过、确认不影响内容：写进 `allowed_edits`，照常使用。目前只有 `backend/engine/llm/client.py`（Windows 上让 codex 找到登录信息的环境变量）；
+- 改的是其他文件（如 `.claude/`、`backend/selfplay/`）：照常使用。
+
+所以能在 tag 上不改文件跑，就不要改。不得不改时，记下改了什么、为什么改，并告诉负责 M1 的人。
+
+## 清单不分切分也没关系
+
+r1 的清单把切分记为 `unassigned`。M1 会按引擎、玩家、DM 策略分层，自动分成 train / dev / test 和 5 个交叉验证折（`rounds.yaml` 的 `assign_split`）。新轮次也是一样，在 `rounds.yaml` 里加一条就行。
+
+## 对下一轮的建议（需要改引擎，待组长决定）
+
+现在的日志只记录现场生成场景（`GENERATE_NEW`）的 id，不记录内容。生成的场景因此没法事后还原，不能参与比较。r1 的约 2,400 个决策点里只有约 620 个能组成比较对。如果引擎把生成场景的完整内容也记进日志：
+- 能用于训练的数据会明显增加；
+- judge 能直接比较"现场生成的场景"和"现成场景"，M1 也就能学会什么时候该生成。

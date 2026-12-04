@@ -33,6 +33,8 @@ STAGE_FILES = {
     "packets": "packets.jsonl",
     "pairs": "pairs.jsonl",
     "judge": "judge_labels.jsonl",
+    "singles": "singles.jsonl",
+    "judge_fit": "judge_fit_labels.jsonl",
 }
 
 
@@ -91,6 +93,56 @@ def engine_era(commit: str | None) -> str:
     if not commit_known(commit):
         return "unknown"
     return "post_r28" if git("merge-base", "--is-ancestor", POST_R28_COMMIT, commit).returncode == 0 else "legacy"
+
+
+#: who played a session, carried from the decision point through packets and pairs into every BT row's `meta`,
+#: so evaluation can report each group and hold one out. Metadata only: never a model input.
+SESSION_FIELDS = ("engine", "engine_family", "engine_source", "narrator_model", "scorer_model", "proposer_model",
+                  "player_profile", "player_model", "dm_policy", "fold")
+
+
+def model_family(model: str | None) -> str:
+    """claude / gpt / deepseek / unknown, from a logged model name such as `openai:deepseek-flash`,
+    `claude_cli:claude-haiku-5-5`, `codex_cli:default` or `sonnet`."""
+    s = (model or "").lower()
+    if s.startswith("claude_cli") or any(w in s for w in ("claude", "sonnet", "haiku", "opus")):
+        return "claude"
+    if s.startswith("codex_cli") or "gpt" in s or "codex" in s:
+        return "gpt"
+    if "deepseek" in s:
+        return "deepseek"
+    return "unknown"
+
+
+def engine_meta(info: dict[str, Any]) -> dict[str, Any]:
+    """Which models played a session's engine, from its selfplay.json.
+
+    Since r1 the record names the engine setup (`engine`, a name the runner chose, e.g. `all-gpt`) and the model
+    of every role (`engine_roles`). `engine_family` is taken from the narrator, the role that writes what the
+    player reads, so two names for the same setup (r1 `codex` and `all-gpt`) group together. Older records name
+    no roles: the family is inferred from the models the session used, when they all belong to one family
+    (`engine_source` says which)."""
+    roles = info.get("engine_roles") or None
+    if roles:
+        return {"engine": info.get("engine"), "engine_family": model_family(roles.get("narrator")),
+                "engine_source": "logged", "narrator_model": roles.get("narrator"), "scorer_model": roles.get("scorer"),
+                "proposer_model": roles.get("proposer")}
+    families = {model_family(m) for m in ((info.get("usage") or {}).get("by_model") or {})}
+    return {"engine": info.get("engine"), "engine_family": families.pop() if len(families) == 1 else "unknown",
+            "engine_source": "inferred", "narrator_model": None, "scorer_model": None, "proposer_model": None}
+
+
+def content_edits(git_info: dict[str, Any] | None, content_paths: Iterable[str], allowed: Iterable[str]) -> list[str] | None:
+    """The locally edited files (selfplay.json `git.changed`) that can change what the engine writes or decides:
+    under one of `content_paths` and not in `allowed`. None when the record does not say which files changed."""
+    g = git_info or {}
+    if not g.get("dirty"):
+        return []
+    if "changed" not in g:
+        return None
+    allowed = tuple(allowed)
+    return sorted(f for f in g["changed"] or []
+                  if any(f.startswith(p) for p in content_paths) and not any(f == a or f.startswith(a.rstrip("/") + "/") for a in allowed))
 
 
 def phase_of(story_min: float) -> str:
