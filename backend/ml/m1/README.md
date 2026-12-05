@@ -78,7 +78,7 @@ done
 
 **怎么读结果**：r1 只有约 20 种 beat 组合，"记住这对谁常赢"（`pair majority`）在按折交叉验证上就能到 0.78。所以任何模型都要和它并列报告，并看三项它过不了的指标：比它高多少（`situational`）、没见过的组合、没见过的 beat。完整的规则见 [EVAL_PROTOCOL.md](EVAL_PROTOCOL.md)。C-linear 的特征消融：`uv run python -m ml.m1.eval --ablation`（特征组见 `train/features.py` 的 `FEATURE_SETS`）。
 
-**在 CARC 上跑（可选）**：`train/slurm/` 下有现成的脚本。
+**在 CARC 上跑**：r1 的 C-LoRA 交叉验证（按折、留一种组合、留一个 beat，每个分组一个数组任务）一步步见 [train/CARC.md](train/CARC.md)。下面是单次训练的旧流程，`train/slurm/` 下有现成的脚本。
 1. 上传 `ml/m1/__init__.py`、`ml/m1/train/` 和 `bt_*.jsonl`，分别放到 `/project2/yzhao010_1531/$USER/{code/m1,data/m1}`。
 2. 执行 `sed -i 's/\r$//' *.sh *.sbatch`，然后 `bash env_setup.sh`（只需一次）。
 3. 先 `mkdir -p .../logs`，再 `sbatch mlp_cpu.sbatch` 或 `sbatch lora_gpu.sbatch`。

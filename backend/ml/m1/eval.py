@@ -424,6 +424,95 @@ def ablation(*, out_dir: Path | None = None, sets: Sequence[str] = tuple(FEATURE
     return out
 
 
+LORA_FILES = {"fold": "predictions_cv.jsonl", "pairing": "predictions_cv_pairing.jsonl", "beat": "predictions_cv_beat.jsonl"}
+
+
+def lora_report(runs: Path, *, out_dir: Path | None = None, cv_by: str = "fold") -> dict[str, Any]:
+    """C-LoRA cross-validation results (lora_rm --cv, downloaded from CARC) on the protocol's metrics, per run
+    family (<name>_s<seed> dirs): per seed, mean and sd over seeds, and the seed ensemble (mean reward margin).
+    fold: accuracy, gain over pair majority (paired bootstrap), largest pairing; pairing / beat: accuracy against
+    A on the same rows. Writes <runs>/lora_report.json / .md."""
+    import re
+    import statistics
+
+    out_dir = out_dir or data_dir()
+    standard = [r for s in STANDARD for r in read_rows(out_dir, s)]
+    a_pref = methods({}, None)["A"]
+    maj = majority_cv_hits(standard, cv_by)
+    fams: dict[str, list[Path]] = defaultdict(list)
+    for d in sorted(p for p in runs.iterdir() if p.is_dir()):
+        m = re.fullmatch(r"(.+)_s(\d+)", d.name)
+        if m and any((d / f).exists() for f in LORA_FILES.values()):
+            fams[m.group(1)].append(d)
+    report: dict[str, Any] = {"runs": str(runs), "rows": len(standard), "families": {}}
+
+    def hits_of(margins: list[float | None]) -> list[float]:
+        return [0.5 if m is None or m == 0 else 1.0 if m > 0 else 0.0 for m in margins]
+
+    for fam, dirs in fams.items():
+        res: dict[str, Any] = {"seeds": [d.name for d in dirs]}
+        for by, fname in LORA_FILES.items():
+            per_seed: list[list[float | None]] = []
+            inst: list[dict[str, Any]] = []
+            for d in dirs:
+                f = d / fname
+                if not f.exists():
+                    continue
+                preds = {(p.get("group") if by == "beat" else None, p["pair_id"]): p["r_chosen"] - p["r_rejected"]
+                         for p in iter_jsonl(f)}
+                if by == "beat":
+                    hold = beat_holdouts(standard)
+                    keys = [(b, standard[i]["pair_id"]) for b, ix in hold.items() for i in ix]
+                    inst = [standard[i] for _, ix in hold.items() for i in ix]
+                else:
+                    keys = [(None, r["pair_id"]) for r in standard]
+                    inst = standard
+                per_seed.append([preds.get(k) for k in keys])
+            if not per_seed:
+                continue
+            accs = [score_hits(inst, hits_of(m))["acc"] for m in per_seed]
+            ens = [None if any(m[i] is None for m in per_seed) else sum(m[i] for m in per_seed) for i in range(len(inst))]
+            blk: dict[str, Any] = {"seeds": len(per_seed), "acc_per_seed": accs,
+                                   "acc_mean": round(statistics.mean(accs), 3),
+                                   "acc_sd": round(statistics.stdev(accs), 3) if len(accs) > 1 else None,
+                                   "ensemble": score_hits(inst, hits_of(ens)),
+                                   "missing": sum(1 for x in ens if x is None),
+                                   "A same rows": score_method(inst, a_pref)}
+            if by == "fold":
+                eh = hits_of(ens)
+                blk["situational_ensemble"] = situational(standard, eh, maj)
+                blk["gain_per_seed"] = [paired_diff(standard, hits_of(m), maj)["diff"] for m in per_seed]
+            res[by] = blk
+        report["families"][fam] = res
+    report["pair majority CV"] = score_hits(standard, maj)
+    (runs / "lora_report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    (runs / "lora_report.md").write_text(lora_markdown(report), encoding="utf-8")
+    return report
+
+
+def lora_markdown(rep: dict[str, Any]) -> str:
+    pm = rep["pair majority CV"]
+    lines = [f"# C-LoRA cross-validation ({rep['runs']})", "",
+             f"pair majority CV (fold): {_acc(pm)} ({_ci(pm)}), n {pm['n']}", ""]
+    for fam, res in rep["families"].items():
+        lines += [f"## {fam} (seeds: {', '.join(res['seeds'])})", "",
+                  "| hold-out | seeds | acc mean (sd) | ensemble acc (95% CI) | A on the same rows | missing |",
+                  "|---|---|---|---|---|---|"]
+        for by in LORA_FILES:
+            b = res.get(by)
+            if b:
+                lines.append(f"| {by} | {b['seeds']} | {b['acc_mean']} ({b['acc_sd']}) | {_acc(b['ensemble'])} "
+                             f"({_ci(b['ensemble'])}) | {_acc(b['A same rows'])} | {b['missing']} |")
+        f = res.get("fold")
+        if f:
+            g, lp = f["situational_ensemble"]["gain_over_pair_majority"], f["situational_ensemble"]["largest_pairing"]
+            lines += ["", f"- gain over pair majority (ensemble): {g['diff']} ({_ci(g)}); per seed: {f['gain_per_seed']}",
+                      f"- largest pairing {lp['pairing']}: C-LoRA {_acc(lp['C'])}, pair majority {_acc(lp['pair majority'])}, "
+                      f"gain {lp['gain']['diff']} ({_ci(lp['gain'])})"]
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def ablation_markdown(out: dict[str, Any]) -> str:
     pm = out["pair majority CV"]
     lines = ["# C-linear feature-set ablation (standard rows, cross-validation by " + str(out["cv_by"]) + ")", "",
@@ -514,7 +603,12 @@ def main() -> int:
     ap.add_argument("--features", default="full", choices=sorted(FEATURE_SETS), help="C-linear feature set")
     ap.add_argument("--ablation", action="store_true",
                     help="instead: C-linear per feature set on the standard rows only (eval_ablation.md)")
+    ap.add_argument("--lora", type=Path, metavar="RUNS",
+                    help="instead: report C-LoRA cross-validation runs (<RUNS>/<name>_s<seed>/predictions_cv*.jsonl)")
     a = ap.parse_args()
+    if a.lora:
+        print(lora_markdown(lora_report(a.lora, cv_by=a.cv_by)))
+        return 0
     if a.ablation:
         print(ablation_markdown(ablation(l2=a.l2, cv_by=a.cv_by)))
         return 0

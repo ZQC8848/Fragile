@@ -13,6 +13,13 @@ the quality, and runs on a CPU in seconds.
 
 Writes <out>/adapter/ (LoRA weights and the score head), metrics.json (accuracy per split, the training loss)
 and predictions.jsonl.
+
+Cross-validation on CARC runs one held-out group per array task (train/slurm/submit_cv.sh):
+    python -m m1.train.lora_rm --data $DATA --out $RUNS/c_lora_s0 --cv --cv-by pairing --list-groups   # names, one per line
+    python -m m1.train.lora_rm ... --cv --cv-by pairing --group-index 3      # -> <out>/cv_parts/pairing/<group>.jsonl
+    python -m m1.train.lora_rm ... --cv --cv-by pairing --collect            # parts -> predictions_cv_pairing.jsonl
+Without --group-index / --collect, --cv trains every group in turn in one process (as before). torch is imported
+only where a model is built, so listing and collecting run without it.
 """
 
 from __future__ import annotations
@@ -22,13 +29,14 @@ import json
 import random
 import time
 from pathlib import Path
-
-import torch
-from torch import nn
+from typing import TYPE_CHECKING
 
 from .bt_linear import read_rows
 from .splits import CV_BY, SPLITS, STANDARD, beat_holdouts, cv_groups
 from .text import fit_prompt
+
+if TYPE_CHECKING:
+    import torch
 
 
 def build(base: str, tiny: bool, dtype: torch.dtype):
@@ -66,6 +74,13 @@ def main() -> int:
     ap.add_argument("--cv", action="store_true",
                     help="cross-validation over train+dev+test instead: one fresh model per held-out group (--cv-by), "
                          "writes predictions_cv.jsonl (split standard_cv) and metrics_cv.json, no adapter")
+    ap.add_argument("--group-index", type=int,
+                    help="with --cv: train only this held-out group (0-based, in --list-groups order) and write "
+                         "<out>/cv_parts/<by>/<group>.jsonl (one slurm array task per group)")
+    ap.add_argument("--list-groups", action="store_true", help="with --cv: print the held-out group names and exit")
+    ap.add_argument("--collect", action="store_true",
+                    help="with --cv: merge the cv_parts of --cv-by into predictions_cv*.jsonl / metrics_cv*.json; "
+                         "fails, naming them, when parts are missing")
     ap.add_argument("--cv-by", choices=CV_BY, default="fold",
                     help="fold: the 5 balanced folds (default); session: leave one session out; engine / pairing / "
                          "beat: leave one engine family / two-beat pairing / beat out (writes "
@@ -78,30 +93,79 @@ def main() -> int:
     if not a.cv:
         return train_eval(a, rows, save=True)
     standard = [r for s in STANDARD for r in rows[s]]
-    groups = beat_holdouts(standard) if a.cv_by == "beat" else cv_groups(standard, a.cv_by)
-    a.out.mkdir(parents=True, exist_ok=True)
+    plan = cv_plan(standard, a.cv_by)
+    if a.list_groups:
+        print("\n".join(name for name, _ in plan))
+        return 0
+    parts = a.out / "cv_parts" / a.cv_by
+    if a.collect:
+        return collect(a, standard, plan, parts)
+    todo = list(enumerate(plan))
+    if a.group_index is not None:
+        if not 0 <= a.group_index < len(plan):
+            raise SystemExit(f"--group-index {a.group_index}: {len(plan)} groups for --cv-by {a.cv_by}")
+        todo = [todo[a.group_index]]
     preds, t0 = [], time.time()
-    for k, (name, idx) in enumerate(groups.items(), 1):
+    for k, (name, idx) in todo:
         held = set(idx)
         fold = {"train": [r for i, r in enumerate(standard) if i not in held], "standard_cv": [standard[i] for i in idx]}
-        preds += [{**p, "group": name} for p in train_eval(a, fold, save=False)]
-        print(json.dumps({"fold": k, "of": len(groups), "group": name, "s": round(time.time() - t0, 1)}), flush=True)
-    suffix = "" if a.cv_by in ("fold", "session") else f"_{a.cv_by}"
-    with (a.out / f"predictions_cv{suffix}.jsonl").open("w", encoding="utf-8") as f:
-        for p in preds:
+        got = [{**p, "group": name} for p in train_eval(a, fold, save=False)]
+        preds += got
+        if a.group_index is not None:
+            parts.mkdir(parents=True, exist_ok=True)
+            write_jsonl(parts / f"{safe_name(name)}.jsonl", got)
+        print(json.dumps({"group_index": k, "of": len(plan), "group": name, "train_pairs": len(fold["train"]),
+                          "test_pairs": len(idx), "s": round(time.time() - t0, 1)}), flush=True)
+    if a.group_index is None:
+        finish(a, standard, plan, preds)
+    return 0
+
+
+def cv_plan(standard: list[dict], by: str) -> list[tuple[str, list[int]]]:
+    """The held-out groups of a cross-validation, in a fixed order (an array task's index points into it)."""
+    groups = beat_holdouts(standard) if by == "beat" else cv_groups(standard, by)
+    return sorted(groups.items())
+
+
+def safe_name(group: str) -> str:
+    return "".join(c if c.isalnum() or c in "-_." else "__" for c in group)
+
+
+def write_jsonl(path: Path, recs: list[dict]) -> None:
+    with path.open("w", encoding="utf-8") as f:
+        for p in recs:
             f.write(json.dumps(p) + "\n")
+
+
+def collect(a: argparse.Namespace, standard: list[dict], plan: list[tuple[str, list[int]]], parts: Path) -> int:
+    missing = [f"{k}:{name}" for k, (name, _) in enumerate(plan) if not (parts / f"{safe_name(name)}.jsonl").exists()]
+    if missing:
+        raise SystemExit(f"{len(missing)} of {len(plan)} groups have no part in {parts}: {', '.join(missing)} "
+                         f"(rerun those array indices)")
+    preds = [json.loads(line) for name, _ in plan
+             for line in (parts / f"{safe_name(name)}.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    finish(a, standard, plan, preds)
+    return 0
+
+
+def finish(a: argparse.Namespace, standard: list[dict], plan: list[tuple[str, list[int]]], preds: list[dict]) -> None:
+    a.out.mkdir(parents=True, exist_ok=True)
+    suffix = "" if a.cv_by in ("fold", "session") else f"_{a.cv_by}"
+    write_jsonl(a.out / f"predictions_cv{suffix}.jsonl", preds)
     hits = [1.0 if p["r_chosen"] > p["r_rejected"] else 0.5 if p["r_chosen"] == p["r_rejected"] else 0.0 for p in preds]
-    m = {"seed": a.seed, "cv_by": a.cv_by, "groups": len(groups), "sessions": len({r["session"] for r in standard}),
-         "n": len(hits), "acc": round(sum(hits) / len(hits), 3), "max_len": a.max_len}
+    m = {"seed": a.seed, "cv_by": a.cv_by, "groups": len(plan), "sessions": len({r["session"] for r in standard}),
+         "n": len(hits), "acc": round(sum(hits) / len(hits), 3) if hits else None, "max_len": a.max_len,
+         "base": a.base, "rank": a.rank, "epochs": a.epochs, "lr": a.lr}
     (a.out / f"metrics_cv{suffix}.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
     print(json.dumps(m))
-    return 0
 
 
 def train_eval(a: argparse.Namespace, rows: dict[str, list[dict]], *, save: bool):
     """Train one model on rows["train"], score every split. save=True writes the run (adapter, metrics,
     predictions) and returns 0; save=False returns the prediction records."""
+    import torch
     from peft import LoraConfig, TaskType, get_peft_model
+    from torch import nn
 
     random.seed(a.seed)
     torch.manual_seed(a.seed)
