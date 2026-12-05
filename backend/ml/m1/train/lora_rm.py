@@ -27,7 +27,7 @@ import torch
 from torch import nn
 
 from .bt_linear import read_rows
-from .splits import CV_BY, SPLITS, STANDARD, cv_groups
+from .splits import CV_BY, SPLITS, STANDARD, beat_holdouts, cv_groups
 from .text import fit_prompt
 
 
@@ -67,8 +67,10 @@ def main() -> int:
                     help="cross-validation over train+dev+test instead: one fresh model per held-out group (--cv-by), "
                          "writes predictions_cv.jsonl (split standard_cv) and metrics_cv.json, no adapter")
     ap.add_argument("--cv-by", choices=CV_BY, default="fold",
-                    help="fold: the 5 balanced folds (default); session: leave one session out; engine: leave one "
-                         "engine family out (writes predictions_cv_engine.jsonl)")
+                    help="fold: the 5 balanced folds (default); session: leave one session out; engine / pairing / "
+                         "beat: leave one engine family / two-beat pairing / beat out (writes "
+                         "predictions_cv_<by>.jsonl; with beat a pair is predicted once per beat it holds, the "
+                         "record's `group` says which)")
     a = ap.parse_args()
     rows = {s: read_rows(a.data, s)[: a.max_rows] for s in SPLITS}
     if not rows["train"]:
@@ -76,15 +78,15 @@ def main() -> int:
     if not a.cv:
         return train_eval(a, rows, save=True)
     standard = [r for s in STANDARD for r in rows[s]]
-    groups = cv_groups(standard, a.cv_by)
+    groups = beat_holdouts(standard) if a.cv_by == "beat" else cv_groups(standard, a.cv_by)
     a.out.mkdir(parents=True, exist_ok=True)
     preds, t0 = [], time.time()
     for k, (name, idx) in enumerate(groups.items(), 1):
         held = set(idx)
         fold = {"train": [r for i, r in enumerate(standard) if i not in held], "standard_cv": [standard[i] for i in idx]}
-        preds += train_eval(a, fold, save=False)
+        preds += [{**p, "group": name} for p in train_eval(a, fold, save=False)]
         print(json.dumps({"fold": k, "of": len(groups), "group": name, "s": round(time.time() - t0, 1)}), flush=True)
-    suffix = "_engine" if a.cv_by == "engine" else ""
+    suffix = "" if a.cv_by in ("fold", "session") else f"_{a.cv_by}"
     with (a.out / f"predictions_cv{suffix}.jsonl").open("w", encoding="utf-8") as f:
         for p in preds:
             f.write(json.dumps(p) + "\n")

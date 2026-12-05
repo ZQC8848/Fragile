@@ -35,3 +35,35 @@ def test_unseen_hold_outs_never_train_on_the_held_out_pairing_or_beat() -> None:
     assert len(inst) == 2 * len(ROWS)  # every pair is tested once per beat it holds
     assert all(b in (r["meta"]["chosen_beat"], r["meta"]["rejected_beat"]) for b, ix in per.items() for r in (inst[i] for i in ix))
     assert len(ub) == len(inst)
+
+
+def test_feature_sets_keep_weights_outside_the_set_at_zero() -> None:
+    from ml.m1.train.bt_linear import fit
+    from ml.m1.train.features import FEATURE_NAMES, FEATURE_SETS, STATIC_CAND
+
+    assert not set(STATIC_CAND) & set(FEATURE_SETS["no_static"])
+    assert not any(n.startswith("weight*") or n.endswith("phase_early") and n.split("*")[0] in STATIC_CAND
+                   for n in FEATURE_SETS["no_static"])
+    m = fit(ROWS, epochs=50, features="dynamic")
+    keep = set(FEATURE_SETS["dynamic"])
+    assert all(w == 0.0 for n, w in zip(FEATURE_NAMES, m.w, strict=True) if n not in keep)
+    assert m.meta["features"] == "dynamic"
+
+
+def test_pairing_groups_and_beat_holdouts() -> None:
+    from ml.m1.train.splits import beat_holdouts, cv_groups
+
+    g = cv_groups(ROWS, "pairing")
+    assert set(g) == {"a|b", "b|c", "a|c"} and sum(map(len, g.values())) == len(ROWS)
+    gen = [{"session": "s0", "beat": "a", "meta": {"beat": "a"}}]
+    assert cv_groups(gen, "pairing") == {"fits": [0]}
+    h = beat_holdouts(ROWS)
+    assert set(h) == {"a", "b", "c"} and sum(map(len, h.values())) == 2 * len(ROWS)
+    assert beat_holdouts(gen) == {"a": [0]}
+
+
+def test_paired_diff() -> None:
+    from ml.m1.eval import paired_diff
+
+    d = paired_diff(ROWS, [1.0] * len(ROWS), [0.5] * len(ROWS))
+    assert d["diff"] == 0.5 and d["ci95"] == (0.5, 0.5)

@@ -60,8 +60,8 @@ from engine.beats import GENERATE_NEW_ID
 
 from .common import STAGE_FILES, data_dir, iter_jsonl
 from .train.bt_linear import LinearReward, fit, fits_margin, pair_vectors, read_rows
-from .train.features import a_score
-from .train.splits import SPLITS, STANDARD, cv_groups
+from .train.features import FEATURE_SETS, a_score
+from .train.splits import SPLITS, STANDARD, beat_holdouts, cv_groups, pairing_of
 
 BOOT = 2000
 #: the metadata fields `groups` breaks the cross-validated rows down by
@@ -105,9 +105,7 @@ def score_method(rows: Sequence[dict[str, Any]], f: Pref) -> dict[str, Any]:
             "sessions": len({r["session"] for r in used})}
 
 
-def beat_pair(r: dict[str, Any]) -> tuple[str, str]:
-    a, b = sorted((r["meta"]["chosen_beat"], r["meta"]["rejected_beat"]))
-    return a, b
+beat_pair = pairing_of
 
 
 def pair_majority(train: Sequence[dict[str, Any]]) -> Pref:
@@ -189,10 +187,8 @@ def cv_hits(rows: Sequence[dict[str, Any]], by: str = "fold", gen: Sequence[dict
 
 def unseen_pair_hits(rows: Sequence[dict[str, Any]], **fit_kw: Any) -> list[float]:
     """Each row scored by a C-linear trained on the pair rows of the other two-beat pairings."""
-    groups: dict[str, list[int]] = defaultdict(list)
-    for i, r in enumerate(rows):
-        groups["|".join(beat_pair(r))].append(i)
-    by, _ = holdout_hits(rows, (), dict(groups), {}, **fit_kw)
+    groups = cv_groups(rows, "pairing")
+    by, _ = holdout_hits(rows, (), groups, {}, **fit_kw)
     hits = [0.5] * len(rows)
     for name, ix in groups.items():
         for i, h in zip(ix, by[name], strict=True):
@@ -204,15 +200,9 @@ def unseen_beat(rows: Sequence[dict[str, Any]], gen: Sequence[dict[str, Any]], *
                 ) -> tuple[list[dict[str, Any]], list[float], dict[str, list[int]]]:
     """(pair, held-out beat) instances: the pair rows, C-linear hits from a model that never saw that beat (neither
     in pairs nor in fits rows), and beat -> instance indices."""
-    gp: dict[str, list[int]] = defaultdict(list)
-    gg: dict[str, list[int]] = defaultdict(list)
-    for i, r in enumerate(rows):
-        for b in beat_pair(r):
-            gp[b].append(i)
-    for i, g in enumerate(gen):
-        gg[g["beat"]].append(i)
-    gg = {b: ix for b, ix in gg.items() if b in gp}
-    by, _ = holdout_hits(rows, gen, dict(gp), gg, **fit_kw)
+    gp = beat_holdouts(rows)
+    gg = {b: ix for b, ix in beat_holdouts(gen).items() if b in gp}
+    by, _ = holdout_hits(rows, gen, gp, gg, **fit_kw)
     inst, hits, per = [], [], {}
     for b, ix in sorted(gp.items()):
         per[b] = list(range(len(inst), len(inst) + len(ix)))
@@ -284,6 +274,24 @@ def generate_report(gen: dict[str, list[dict[str, Any]]], packets: dict[str, dic
     return out
 
 
+def paired_diff(rows: Sequence[dict[str, Any]], h1: Sequence[float], h2: Sequence[float], seed: int = 0) -> dict[str, Any]:
+    """Mean of h1 - h2 on the same rows, 95 % CI by session bootstrap (the two methods share every resample)."""
+    d = [a - b for a, b in zip(h1, h2, strict=True)]
+    return {"n": len(d), "diff": round(sum(d) / len(d), 3) if d else None, "ci95": boot_ci(rows, d, seed) if d else None}
+
+
+def situational(rows: Sequence[dict[str, Any]], c: Sequence[float], maj: Sequence[float]) -> dict[str, Any]:
+    """Does C read the situation? Its gain over pair majority on the same CV rows, overall and within the
+    largest pairing (where the beats are fixed, so only the situation can separate the judge's answers)."""
+    groups = cv_groups(rows, "pairing")
+    top, ix = max(groups.items(), key=lambda kv: len(kv[1]))
+    sub = [rows[i] for i in ix]
+    return {"gain_over_pair_majority": paired_diff(rows, c, maj),
+            "largest_pairing": {"pairing": top, "n": len(ix),
+                                "C": score_hits(sub, [c[i] for i in ix]), "pair majority": score_hits(sub, [maj[i] for i in ix]),
+                                "gain": paired_diff(sub, [c[i] for i in ix], [maj[i] for i in ix])}}
+
+
 def score_hits(rows: Sequence[dict[str, Any]], hits: Sequence[float]) -> dict[str, Any]:
     return {"n": len(hits), "acc": round(sum(hits) / len(hits), 3) if hits else None,
             "ci95": boot_ci(rows, hits) if hits else None, "sessions": len({r["session"] for r in rows})}
@@ -322,7 +330,7 @@ CV_REPLACED = ("C-linear", "pair majority")
 
 
 def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: float = 1.0, epochs: int = 2000,
-        cv_by: str = "fold") -> dict[str, Any]:
+        cv_by: str = "fold", features: str = "full") -> dict[str, Any]:
     out_dir = out_dir or data_dir()
     packets = {p["dp_id"]: p for p in iter_jsonl(out_dir / STAGE_FILES["packets"])}
     rows = {s: read_rows(out_dir, s) for s in SPLITS}
@@ -331,11 +339,12 @@ def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: floa
     if model_path is not None:
         model = LinearReward.load(model_path)
     elif rows["train"] or gen["train"]:
-        model = fit(rows["train"], l2=l2, epochs=epochs, gen_rows=gen["train"])
+        model = fit(rows["train"], l2=l2, epochs=epochs, gen_rows=gen["train"], features=features)
     else:
         model = None
     meths = methods(packets, model, rows["train"])
-    report: dict[str, Any] = {"label_source": sources, "rows": {s: len(r) for s, r in rows.items()}, "splits": {}}
+    kw: dict[str, Any] = {"l2": l2, "epochs": epochs, "features": features}
+    report: dict[str, Any] = {"label_source": sources, "features": features, "rows": {s: len(r) for s, r in rows.items()}, "splits": {}}
     for s, rs in rows.items():
         report["splits"][s] = {name: score_method(rs, f) for name, f in meths.items()}
     standard = [r for s in STANDARD for r in rows[s]]
@@ -343,7 +352,7 @@ def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: floa
     report["gen_rows"] = {s: len(r) for s, r in gen.items()}
     cv_gen = None
     if len(cv_groups(standard, cv_by)) >= 2:
-        hits, margins = cv_hits(standard, cv_by, standard_gen, l2=l2, epochs=epochs)
+        hits, margins = cv_hits(standard, cv_by, standard_gen, **kw)
         cv_gen = (standard_gen, margins)
         cv = {"pair majority CV": majority_cv_hits(standard, cv_by), "C-linear CV": hits}
         report["cv_by"] = cv_by
@@ -352,11 +361,12 @@ def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: floa
             **{name: score_hits(standard, h) for name, h in cv.items()},
         }
         report["groups"] = by_group(standard, meths, cv)
+        report["situational"] = situational(standard, hits, cv["pair majority CV"])
         report["by_beat_pair"] = by_pair(standard, meths, cv)
         base = {name: score_method(standard, f) for name, f in meths.items() if name not in CV_REPLACED}
         report["unseen_pair"] = {**base, "pair majority (unseen = 0.5)": score_hits(standard, [0.5] * len(standard)),
-                                 "C-linear (unseen pairing)": score_hits(standard, unseen_pair_hits(standard, l2=l2, epochs=epochs))}
-        inst, ub_hits, per_beat = unseen_beat(standard, standard_gen, l2=l2, epochs=epochs)
+                                 "C-linear (unseen pairing)": score_hits(standard, unseen_pair_hits(standard, **kw))}
+        inst, ub_hits, per_beat = unseen_beat(standard, standard_gen, **kw)
         report["unseen_beat"] = {
             "overall": {**{name: score_method(inst, f) for name, f in meths.items() if name not in CV_REPLACED},
                         "C-linear (unseen beat)": score_hits(inst, ub_hits)},
@@ -365,7 +375,7 @@ def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: floa
                          for b, ix in per_beat.items()}}
     engines = cv_groups(standard, "engine")
     if len(engines) >= 2:
-        loeo, _ = cv_hits(standard, "engine", standard_gen, l2=l2, epochs=epochs)
+        loeo, _ = cv_hits(standard, "engine", standard_gen, **kw)
         maj = majority_cv_hits(standard, "engine")
         report["leave_one_engine_out"] = {}
         for fam, ix in engines.items():
@@ -385,8 +395,55 @@ def run(*, model_path: Path | None = None, out_dir: Path | None = None, l2: floa
     return report
 
 
+def ablation(*, out_dir: Path | None = None, sets: Sequence[str] = tuple(FEATURE_SETS), l2: float = 1.0,
+             epochs: int = 2000, cv_by: str = "fold") -> dict[str, Any]:
+    """C-linear per feature set (features.FEATURE_SETS), on the standard rows: fold CV, its gain over pair
+    majority (overall and in the largest pairing), unseen pairing, unseen beat, and the generate decision.
+    Writes eval_ablation.json / .md; the test split is not looked at separately (EVAL_PROTOCOL.md)."""
+    out_dir = out_dir or data_dir()
+    standard = [r for s in STANDARD for r in read_rows(out_dir, s)]
+    standard_gen = [r for s in STANDARD for r in read_rows(out_dir, f"gen_{s}")]
+    maj = majority_cv_hits(standard, cv_by)
+    out: dict[str, Any] = {"cv_by": cv_by, "rows": len(standard), "gen_rows": len(standard_gen),
+                           "pair majority CV": score_hits(standard, maj), "sets": {}}
+    for name in sets:
+        kw = {"l2": l2, "epochs": epochs, "features": name}
+        hits, margins = cv_hits(standard, cv_by, standard_gen, **kw)
+        inst, ub, _ = unseen_beat(standard, standard_gen, **kw)
+        out["sets"][name] = {
+            "n_features": len(FEATURE_SETS[name]),
+            "cv": score_hits(standard, hits),
+            "situational": situational(standard, hits, maj),
+            "unseen_pairing": score_hits(standard, unseen_pair_hits(standard, **kw)),
+            "unseen_beat": score_hits(inst, ub),
+            "generate_decisions": score_decisions(standard_gen, [None if m is None else m > 0 for m in margins]),
+        }
+        print(json.dumps({"set": name, "cv": out["sets"][name]["cv"]["acc"]}), flush=True)
+    (out_dir / "eval_ablation.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "eval_ablation.md").write_text(ablation_markdown(out), encoding="utf-8")
+    return out
+
+
+def ablation_markdown(out: dict[str, Any]) -> str:
+    pm = out["pair majority CV"]
+    lines = ["# C-linear feature-set ablation (standard rows, cross-validation by " + str(out["cv_by"]) + ")", "",
+             f"pair majority CV: {_acc(pm)} ({_ci(pm)}), n {pm['n']}", "",
+             "| features | n feat | CV acc | gain over pair majority (95% CI) | largest pairing: C / majority "
+             "| unseen pairing | unseen beat | generate: balanced acc (decisions) |",
+             "|---|---|---|---|---|---|---|---|"]
+    for name, r in out["sets"].items():
+        g, lp = r["situational"]["gain_over_pair_majority"], r["situational"]["largest_pairing"]
+        lines.append(f"| {name} | {r['n_features']} | {_acc(r['cv'])} | {g['diff']} ({_ci(g)}) | "
+                     f"{_acc(lp['C'])} / {_acc(lp['pair majority'])} (gain {lp['gain']['diff']}, {_ci(lp['gain'])}) | "
+                     f"{_acc(r['unseen_pairing'])} | {_acc(r['unseen_beat'])} | {r['generate_decisions'].get('balanced_acc')} |")
+    if out["sets"]:
+        lines += ["", "largest pairing: " + next(iter(out["sets"].values()))["situational"]["largest_pairing"]["pairing"]]
+    return "\n".join(lines) + "\n"
+
+
 def to_markdown(report: dict[str, Any]) -> str:
-    lines = [f"# M1 pairwise evaluation (labels: {', '.join(report['label_source']) or 'none'})", "",
+    lines = [f"# M1 pairwise evaluation (labels: {', '.join(report['label_source']) or 'none'}; "
+             f"C-linear features: {report.get('features', 'full')})", "",
              "Accuracy = share of pairs where the method prefers the judge's beat (tie = 0.5); 95 % CI by session bootstrap.", ""]
     for split, res in report["splits"].items():
         title = f"{split} (cross-validation by {report.get('cv_by')})" if split == "standard_cv" else split
@@ -397,6 +454,13 @@ def to_markdown(report: dict[str, Any]) -> str:
         for value, res in values.items():
             lines += [f"| {value} | {name} | {m['n']} | {m['sessions']} | {_acc(m)} | {_ci(m)} |" for name, m in res.items() if m["n"]]
         lines.append("")
+    if report.get("situational"):
+        st = report["situational"]
+        g, lp = st["gain_over_pair_majority"], st["largest_pairing"]
+        lines += ["## situational: C-linear CV minus pair majority CV (same rows, paired session bootstrap)", "",
+                  f"- all standard rows: {g['diff']} ({_ci(g)}), n {g['n']}",
+                  f"- largest pairing {lp['pairing']}: C {_acc(lp['C'])}, pair majority {_acc(lp['pair majority'])}, "
+                  f"gain {lp['gain']['diff']} ({_ci(lp['gain'])}), n {lp['n']}", ""]
     if report.get("by_beat_pair"):
         names = list(next(iter(report["by_beat_pair"].values()))["acc"])
         lines += ["## standard_cv by beat pairing", "",
@@ -447,8 +511,14 @@ def main() -> int:
     ap.add_argument("--l2", type=float, default=1.0)
     ap.add_argument("--cv-by", choices=("fold", "session"), default="fold",
                     help="cross-validation groups: the 5 balanced folds (default) or leave one session out")
+    ap.add_argument("--features", default="full", choices=sorted(FEATURE_SETS), help="C-linear feature set")
+    ap.add_argument("--ablation", action="store_true",
+                    help="instead: C-linear per feature set on the standard rows only (eval_ablation.md)")
     a = ap.parse_args()
-    rep = run(model_path=a.model, l2=a.l2, cv_by=a.cv_by)
+    if a.ablation:
+        print(ablation_markdown(ablation(l2=a.l2, cv_by=a.cv_by)))
+        return 0
+    rep = run(model_path=a.model, l2=a.l2, cv_by=a.cv_by, features=a.features)
     print(to_markdown(rep))
     return 0
 

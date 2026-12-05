@@ -24,7 +24,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from .features import FEATURE_NAMES, GEN_FEATURES, gen_vector, vector
+from .features import FEATURE_NAMES, GEN_FEATURES, feature_mask, gen_vector, vector
 
 KIND = "c_linear"
 
@@ -92,9 +92,11 @@ def _standardization(xs: Sequence[Sequence[float]], dim: int) -> tuple[list[floa
 
 
 def fit(rows: Sequence[Mapping[str, Any]], *, l2: float = 1.0, lr: float = 0.1, epochs: int = 2000,
-        gen_rows: Sequence[Mapping[str, Any]] = (), gen_weight: float = 1.0) -> LinearReward:
+        gen_rows: Sequence[Mapping[str, Any]] = (), gen_weight: float = 1.0, features: str = "full") -> LinearReward:
     """Bradley-Terry on `rows`; with `gen_rows` also the generate score r0, jointly (module docstring). Each part
-    is averaged over its own rows, the generate part scaled by `gen_weight`, so neither drowns the other."""
+    is averaged over its own rows, the generate part scaled by `gen_weight`, so neither drowns the other.
+    `features` names a features.FEATURE_SETS entry: weights outside it stay 0 (the vector layout is unchanged)."""
+    mask = feature_mask(features)
     vecs = [pair_vectors(r) for r in rows]
     gvecs = [(vector(r["cand_feat"], r["context_features"]), gen_vector(r["context_features"]), 1.0 if r["fits"] else 0.0)
              for r in gen_rows]
@@ -126,12 +128,12 @@ def fit(rows: Sequence[Mapping[str, Any]], *, l2: float = 1.0, lr: float = 0.1, 
             for i, xi in enumerate(xg):
                 gu[i] -= e * xi
             gb -= e
-        w = [wi - lr * gi for wi, gi in zip(w, grad, strict=True)]
+        w = [wi - lr * gi if keep else 0.0 for wi, gi, keep in zip(w, grad, mask, strict=True)]
         u = [ui - lr * gi for ui, gi in zip(u, gu, strict=True)]
         b -= lr * gb
     gen = {"u": u, "b": b, "mean": gmean, "std": gstd} if gx else None
     return LinearReward(w, mean, std, {"l2": l2, "lr": lr, "epochs": epochs, "rows": len(rows), "gen_rows": len(gx),
-                                       "gen_weight": gen_weight}, gen)
+                                       "gen_weight": gen_weight, "features": features}, gen)
 
 
 def fits_margin(model: LinearReward, row: Mapping[str, Any]) -> float | None:
@@ -159,10 +161,11 @@ def main() -> int:
     ap.add_argument("--epochs", type=int, default=2000)
     ap.add_argument("--no-gen", action="store_true", help="pairs only: no generate score even when bt_gen_train.jsonl exists")
     ap.add_argument("--gen-weight", type=float, default=1.0)
+    ap.add_argument("--features", default="full", help="feature set (features.FEATURE_SETS): full, no_static, dynamic")
     a = ap.parse_args()
     train = read_rows(a.data, "train")
     gen_train = [] if a.no_gen else read_rows(a.data, "gen_train")
-    model = fit(train, l2=a.l2, epochs=a.epochs, gen_rows=gen_train, gen_weight=a.gen_weight)
+    model = fit(train, l2=a.l2, epochs=a.epochs, gen_rows=gen_train, gen_weight=a.gen_weight, features=a.features)
     model.meta["label_source"] = sorted({r["label_source"] for r in train})
     model.meta["data_version"] = sorted({r["data_version"] for r in train})
     model.save(a.out / "model.json")

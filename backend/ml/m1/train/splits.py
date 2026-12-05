@@ -12,6 +12,15 @@ Cross-validation runs over the standard rows (train + dev + test), one model per
   session   leave one session out (the only choice while there were ~50 sessions)
   engine    leave one engine family out: trained on the other engines, tested on this one (generalization
             to an unseen engine)
+  pairing   leave one two-beat pairing out: tested on a pairing it never saw (pair rows only; a fits row has
+            one beat, so it gets the group "fits" and is held out on its own)
+  beat      leave one beat out: tested on every pair holding a beat it never saw. Not a partition (a pair holds
+            two beats and is tested twice), so it has its own function, beat_holdouts(); the trainers loop over
+            it like over cv_groups()
+
+Read r1 results against the `pair majority` baseline (eval.py): with ~20 distinct pairings, "which of the two
+beats usually wins" already scores high under fold CV; pairing and beat are the tests that cannot be passed by
+remembering beats (EVAL_PROTOCOL.md).
 """
 
 from __future__ import annotations
@@ -23,7 +32,7 @@ from typing import Any
 
 SPLITS = ("train", "dev", "test", "legacy", "nonstandard_test")
 STANDARD = ("train", "dev", "test")
-CV_BY = ("fold", "session", "engine")
+CV_BY = ("fold", "session", "engine", "pairing", "beat")
 K_FOLDS = 5
 
 
@@ -41,11 +50,33 @@ def group_of(row: Mapping[str, Any], by: str) -> str:
         return str(row["session"])
     if by == "engine":
         return str((row.get("meta") or {}).get("engine_family") or "unknown")
+    if by == "pairing":
+        return "|".join(pairing_of(row)) if "chosen_beat" in (row.get("meta") or {}) else "fits"
     raise ValueError(f"cv by {by!r}: one of {CV_BY}")
 
 
+def pairing_of(row: Mapping[str, Any]) -> tuple[str, str]:
+    """The two beats of a pair row, sorted: the same pairing whichever won."""
+    a, b = sorted((row["meta"]["chosen_beat"], row["meta"]["rejected_beat"]))
+    return a, b
+
+
+def beat_holdouts(rows: Sequence[Mapping[str, Any]]) -> dict[str, list[int]]:
+    """Beat -> indices of the rows that hold it (pair rows: either side; fits rows: meta.beat). Train on the
+    rows outside a beat's list, test on its pair rows."""
+    out: dict[str, list[int]] = defaultdict(list)
+    for i, r in enumerate(rows):
+        m = r.get("meta") or {}
+        for b in (pairing_of(r) if "chosen_beat" in m else (m.get("beat") or r.get("beat"),)):
+            out[str(b)].append(i)
+    return dict(sorted(out.items()))
+
+
 def cv_groups(rows: Sequence[Mapping[str, Any]], by: str = "fold") -> dict[str, list[int]]:
-    """Held-out group name -> indices of its rows. A row's whole session always lands in one group."""
+    """Held-out group name -> indices of its rows. With fold, session and engine a row's whole session lands in
+    one group; with pairing it does not (that test is about beats, not sessions). `beat`: see beat_holdouts()."""
+    if by == "beat":
+        raise ValueError("leave-one-beat-out is not a partition: use beat_holdouts()")
     out: dict[str, list[int]] = defaultdict(list)
     for i, r in enumerate(rows):
         out[group_of(r, by)].append(i)
