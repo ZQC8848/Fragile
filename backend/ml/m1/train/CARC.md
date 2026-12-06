@@ -1,6 +1,6 @@
 # 在 CARC 上跑 C-LoRA 交叉验证（r1）
 
-目标：按 [EVAL_PROTOCOL.md](../EVAL_PROTOCOL.md)，用 C-LoRA 回答"读文本的模型能不能看懂局面"。在 CARC 上做三种交叉验证：
+按 [EVAL_PROTOCOL.md](../EVAL_PROTOCOL.md) 做 C-LoRA 的三种交叉验证。r1 实际是在本机和 Colab 上跑完的（CARC 排队太久，见 [README](../README.md) 的"跑交叉验证"），结果见 [comparison_2026-12-05.md](../../registry/m1/comparison_2026-12-05.md)。下面的步骤留给以后在 CARC 上重跑。
 
 | 留出方式 | 任务数（每个种子） | 回答什么 |
 |---|---|---|
@@ -107,15 +107,4 @@ scp -r "<netid>@discovery.usc.edu:/project2/yzhao010_1531/<netid>/runs/m1/c_lora
 uv run python -m ml.m1.eval --lora ~/fragile_m1_data/runs_carc
 ```
 
-报告写在 `~/fragile_m1_data/runs_carc/lora_report.md`，内容包括：
-- 每种留出方式的准确率：各种子的均值和标准差，以及多个种子取平均后的结果；
-- 同一批行上 A 规则的准确率；
-- 按折的结果里，还有"比记住常胜方高多少"和 balcony vs kitchen 组合内的结果。
-
-要和 C-linear 比较，参照 `eval_report.md`（5 折 0.784、没见过的组合 0.661、没见过的 beat 0.460）和 `eval_ablation.md`。
-
-## 8. 怎么判断结果
-
-- **C-LoRA 看懂了局面**：按折的结果比"记住常胜方"高，配对置信区间不跨 0；同时，在没见过的组合或没见过的 beat 上，明显高于 A 规则（0.631）。
-- **只有按折高**：它同样是在认 beat，只是认得更准。
-- **全部和 A 差不多**：在这个数据量下，文本也没带来局面信号。这时要考虑更大的基座（1.5B），或者先增加数据的 beat 多样性。
+报告写在 `~/fragile_m1_data/runs_carc/lora_report.md`：每种留出方式各种子的均值、标准差和种子平均，以及和 A、C-linear 的配对比较。
