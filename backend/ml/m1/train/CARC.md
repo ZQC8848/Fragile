@@ -35,7 +35,13 @@ scp -r ml/m1/train <netid>@discovery.usc.edu:/project2/yzhao010_1531/<netid>/cod
 scp ~/fragile_m1_data/bt_{train,dev,test}.jsonl <netid>@discovery.usc.edu:/project2/yzhao010_1531/<netid>/data/m1/
 ```
 
-这会覆盖 CARC 上旧的代码和数据。旧数据只有几十对；如果想保留旧的运行结果，先把 `runs/m1` 改个名字。
+在 PowerShell 里不能用 `bt_{train,dev,test}` 这种花括号写法（会报"参数列表中缺少参量"），`~` 也换成 `$HOME`，三个文件分开写：
+
+```
+scp "$HOME\fragile_m1_data\bt_train.jsonl" "$HOME\fragile_m1_data\bt_dev.jsonl" "$HOME\fragile_m1_data\bt_test.jsonl" <netid>@discovery.usc.edu:/project2/yzhao010_1531/<netid>/data/m1/
+```
+
+上传代码的两条在 PowerShell 里照原样可用。这会覆盖 CARC 上旧的代码和数据。旧数据只有几十对；如果想保留旧的运行结果，先把 `runs/m1` 改个名字。
 
 ## 3. CARC：登录并修正换行符
 

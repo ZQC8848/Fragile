@@ -78,6 +78,8 @@ done
 
 **怎么读结果**：r1 只有约 20 种 beat 组合，"记住这对谁常赢"（`pair majority`）在按折交叉验证上就能到 0.78。所以任何模型都要和它并列报告，并看三项它过不了的指标：比它高多少（`situational`）、没见过的组合、没见过的 beat。完整的规则见 [EVAL_PROTOCOL.md](EVAL_PROTOCOL.md)。C-linear 的特征消融：`uv run python -m ml.m1.eval --ablation`（特征组见 `train/features.py` 的 `FEATURE_SETS`）。
 
+**在本机或 Colab 上跑**：`python -m ml.m1.train.run_queue --data <数据> --runs <结果> --job fold:0,1,2 --job pairing:0 ...` 在一张卡上按顺序跑完各个留出分组。已经有结果的分组会跳过，所以中断后可以接着跑。也可以把不同的 `--job` 分给几台机器，最后把结果文件夹合并到一起。Colab 用 [train/colab_lora_cv.ipynb](train/colab_lora_cv.ipynb)，上传包用 `uv run python -m ml.m1.train.colab_bundle --data ~/fragile_m1_data --out <文件夹>` 生成。不要用 T4（不支持 bf16）。在 Windows 上，transformers 要用 4.x：5.x 会去加载需要 triton 的 kernel。`ml.m1.eval --lora <结果>` 汇总三种交叉验证，并在没见过的组合和没见过的 beat 上和 A、C-linear 做配对比较。
+
 **在 CARC 上跑**：r1 的 C-LoRA 交叉验证（按折、留一种组合、留一个 beat，每个分组一个数组任务）一步步见 [train/CARC.md](train/CARC.md)。下面是单次训练的旧流程，`train/slurm/` 下有现成的脚本。
 1. 上传 `ml/m1/__init__.py`、`ml/m1/train/` 和 `bt_*.jsonl`，分别放到 `/project2/yzhao010_1531/$USER/{code/m1,data/m1}`。
 2. 执行 `sed -i 's/\r$//' *.sh *.sbatch`，然后 `bash env_setup.sh`（只需一次）。

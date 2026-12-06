@@ -427,11 +427,14 @@ def ablation(*, out_dir: Path | None = None, sets: Sequence[str] = tuple(FEATURE
 LORA_FILES = {"fold": "predictions_cv.jsonl", "pairing": "predictions_cv_pairing.jsonl", "beat": "predictions_cv_beat.jsonl"}
 
 
-def lora_report(runs: Path, *, out_dir: Path | None = None, cv_by: str = "fold") -> dict[str, Any]:
-    """C-LoRA cross-validation results (lora_rm --cv, downloaded from CARC) on the protocol's metrics, per run
-    family (<name>_s<seed> dirs): per seed, mean and sd over seeds, and the seed ensemble (mean reward margin).
-    fold: accuracy, gain over pair majority (paired bootstrap), largest pairing; pairing / beat: accuracy against
-    A on the same rows. Writes <runs>/lora_report.json / .md."""
+def lora_report(runs: Path, *, out_dir: Path | None = None, cv_by: str = "fold", clinear: bool = False,
+                l2: float = 1.0, epochs: int = 2000) -> dict[str, Any]:
+    """C-LoRA cross-validation results (lora_rm --cv, from CARC / a laptop / Colab) on the protocol's metrics, per
+    run family (<name>_s<seed> dirs): per seed, mean and sd over seeds, and the seed ensemble (mean reward margin).
+    fold: accuracy, gain over pair majority (paired bootstrap), largest pairing; pairing / beat: accuracy and the
+    paired difference against A on the same rows (beat: also per held-out beat). clinear=True also trains C-linear
+    on the same unseen pairing / unseen beat hold-outs and adds the paired difference against it.
+    Writes <runs>/lora_report.json / .md."""
     import re
     import statistics
 
@@ -439,6 +442,13 @@ def lora_report(runs: Path, *, out_dir: Path | None = None, cv_by: str = "fold")
     standard = [r for s in STANDARD for r in read_rows(out_dir, s)]
     a_pref = methods({}, None)["A"]
     maj = majority_cv_hits(standard, cv_by)
+    lin: dict[str, dict[tuple[str | None, str], float]] = {}
+    if clinear:
+        kw = {"l2": l2, "epochs": epochs}
+        lin["pairing"] = {(None, r["pair_id"]): h for r, h in zip(standard, unseen_pair_hits(standard, **kw), strict=True)}
+        gen = [r for s in STANDARD for r in read_rows(out_dir, f"gen_{s}")]
+        inst_l, hits_l, per_l = unseen_beat(standard, gen, **kw)
+        lin["beat"] = {(b, inst_l[i]["pair_id"]): hits_l[i] for b, ix in per_l.items() for i in ix}
     fams: dict[str, list[Path]] = defaultdict(list)
     for d in sorted(p for p in runs.iterdir() if p.is_dir()):
         m = re.fullmatch(r"(.+)_s(\d+)", d.name)
@@ -478,10 +488,27 @@ def lora_report(runs: Path, *, out_dir: Path | None = None, cv_by: str = "fold")
                                    "ensemble": score_hits(inst, hits_of(ens)),
                                    "missing": sum(1 for x in ens if x is None),
                                    "A same rows": score_method(inst, a_pref)}
+            eh = hits_of(ens)
             if by == "fold":
-                eh = hits_of(ens)
                 blk["situational_ensemble"] = situational(standard, eh, maj)
                 blk["gain_per_seed"] = [paired_diff(standard, hits_of(m), maj)["diff"] for m in per_seed]
+            else:
+                ah = [0.5 if (h := a_pref(r)) is None else h for r in inst]
+                blk["vs A (ensemble)"] = paired_diff(inst, eh, ah)
+                if by in lin:
+                    lh = [lin[by].get(k, 0.5) for k in keys]
+                    blk["C-linear same rows"] = score_hits(inst, lh)
+                    blk["vs C-linear (ensemble)"] = paired_diff(inst, eh, lh)
+                if by == "beat":
+                    per: dict[str, Any] = {}
+                    for b in sorted({k[0] for k in keys if k[0]}):
+                        ix = [i for i, k in enumerate(keys) if k[0] == b]
+                        sub = [inst[i] for i in ix]
+                        per[b] = {"n": len(ix), "C-LoRA": score_hits(sub, [eh[i] for i in ix])["acc"],
+                                  "A": score_hits(sub, [ah[i] for i in ix])["acc"]}
+                        if by in lin:
+                            per[b]["C-linear"] = score_hits(sub, [lh[i] for i in ix])["acc"]
+                    blk["per_beat"] = per
             res[by] = blk
         report["families"][fam] = res
     report["pair majority CV"] = score_hits(standard, maj)
@@ -509,6 +536,21 @@ def lora_markdown(rep: dict[str, Any]) -> str:
             lines += ["", f"- gain over pair majority (ensemble): {g['diff']} ({_ci(g)}); per seed: {f['gain_per_seed']}",
                       f"- largest pairing {lp['pairing']}: C-LoRA {_acc(lp['C'])}, pair majority {_acc(lp['pair majority'])}, "
                       f"gain {lp['gain']['diff']} ({_ci(lp['gain'])})"]
+        for by in ("pairing", "beat"):
+            b = res.get(by)
+            if not b:
+                continue
+            va = b["vs A (ensemble)"]
+            line = f"- unseen {by} (ensemble): vs A {va['diff']} ({_ci(va)})"
+            if "vs C-linear (ensemble)" in b:
+                vl = b["vs C-linear (ensemble)"]
+                line += f"; C-linear {_acc(b['C-linear same rows'])}, vs C-linear {vl['diff']} ({_ci(vl)})"
+            lines.append(line)
+        pb = (res.get("beat") or {}).get("per_beat")
+        if pb:
+            cols = [c for c in ("C-LoRA", "A", "C-linear") if c in next(iter(pb.values()))]
+            lines += ["", "| held-out beat | n | " + " | ".join(cols) + " |", "|---|---|" + "---|" * len(cols)]
+            lines += [f"| {b} | {v['n']} | " + " | ".join(str(v[c]) for c in cols) + " |" for b, v in pb.items()]
         lines.append("")
     return "\n".join(lines) + "\n"
 
@@ -607,7 +649,7 @@ def main() -> int:
                     help="instead: report C-LoRA cross-validation runs (<RUNS>/<name>_s<seed>/predictions_cv*.jsonl)")
     a = ap.parse_args()
     if a.lora:
-        print(lora_markdown(lora_report(a.lora, cv_by=a.cv_by)))
+        print(lora_markdown(lora_report(a.lora, cv_by=a.cv_by, clinear=True, l2=a.l2)))
         return 0
     if a.ablation:
         print(ablation_markdown(ablation(l2=a.l2, cv_by=a.cv_by)))
