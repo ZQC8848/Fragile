@@ -1,0 +1,466 @@
+{
+ "n_candidates": 355,
+ "sample": [
+  {
+   "session": "r1-0203",
+   "engine": "claude",
+   "turn": 19,
+   "fact": "leo_was_here",
+   "span": "His location says he's in your building.",
+   "confidence": 0.55,
+   "attempts": 3,
+   "revealed": [
+    "missed_call",
+    "car_downstairs"
+   ],
+   "phase": "late",
+   "beat": "downstairs",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": null
+  },
+  {
+   "session": "r1-0358",
+   "engine": "claude",
+   "turn": 21,
+   "fact": "leo_was_here",
+   "span": "His location says he's in your building.",
+   "confidence": 0.6,
+   "attempts": 3,
+   "revealed": [
+    "missed_call",
+    "car_downstairs"
+   ],
+   "phase": "late",
+   "beat": "the_admission",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "speech",
+    "speaker": "julian",
+    "text": "You're not saying anything, love. Have some wine."
+   }
+  },
+  {
+   "session": "r1-0183",
+   "engine": "all-gpt",
+   "turn": 7,
+   "fact": "missed_call",
+   "span": "He left a message.",
+   "confidence": 0.94,
+   "attempts": 2,
+   "revealed": [],
+   "phase": "early",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "Mia parts her lips. Julian answers while she’s still looking at me."
+   }
+  },
+  {
+   "session": "r1-0215",
+   "engine": "claude",
+   "turn": 9,
+   "fact": "leo_was_here",
+   "span": "a man who came round this afternoon",
+   "confidence": 0.7,
+   "attempts": 3,
+   "revealed": [],
+   "phase": "early",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "Julian lets me take him aside. We step out onto the balcony, and he pulls the door to until it rests a finger's width open behind us. The air is cold and wet from the rain that has just stopped. Below, the yellow car sits under the lamp, its roof still shining."
+   }
+  },
+  {
+   "session": "r1-0096",
+   "engine": "claude",
+   "turn": 34,
+   "fact": "who_struck",
+   "span": "I hit him.",
+   "confidence": 0.92,
+   "attempts": 3,
+   "revealed": [
+    "car_downstairs",
+    "missed_call",
+    "leo_was_here",
+    "leo_dead",
+    "body_in_crate",
+    "leo_wanted_money"
+   ],
+   "phase": "ended",
+   "beat": "open_it",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "Sirens somewhere below. Nora sits on the floor, her back against the crate."
+   }
+  },
+  {
+   "session": "r1-0123",
+   "engine": "claude",
+   "turn": 23,
+   "fact": "missed_call",
+   "span": "He called earlier.",
+   "confidence": 0.55,
+   "attempts": 2,
+   "revealed": [],
+   "phase": "mid",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "me_speech",
+    "text": "I don't know, Nora. He called earlier. I haven't listened to his message yet."
+   }
+  },
+  {
+   "session": "r1-0040",
+   "engine": "claude",
+   "turn": 15,
+   "fact": "leo_was_here",
+   "span": "His location says he's in your building.",
+   "confidence": 0.6,
+   "attempts": 2,
+   "revealed": [
+    "missed_call"
+   ],
+   "phase": "late",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "The screen in my other hand lights up with a text from Nora: \"I'm downstairs. His car is here. The pin's close, and I can't tell you more than that.\""
+   }
+  },
+  {
+   "session": "r1-0089",
+   "engine": "claude",
+   "turn": 31,
+   "fact": "leo_was_here",
+   "span": "his location says he's in your building",
+   "confidence": 0.75,
+   "attempts": 2,
+   "revealed": [
+    "car_downstairs"
+   ],
+   "phase": "late",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "Against my knee the phone buzzes once more. Nora: \"Coming up. Keep the door open.\""
+   }
+  },
+  {
+   "session": "r1-0257",
+   "engine": "claude",
+   "turn": 2,
+   "fact": "missed_call",
+   "span": "Two missed calls from Leo sit at the top of the screen",
+   "confidence": 0.6,
+   "attempts": 3,
+   "revealed": [],
+   "phase": "early",
+   "beat": "dinner_on_the_crate",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "speech",
+    "speaker": "mia",
+    "text": "We've been packing all day, Finley. Nobody's answering anything today."
+   }
+  },
+  {
+   "session": "r1-0324",
+   "engine": "all-gpt",
+   "turn": 31,
+   "fact": "leo_was_here",
+   "span": "His location puts him in this building.",
+   "confidence": 0.89,
+   "attempts": 2,
+   "revealed": [
+    "missed_call"
+   ],
+   "phase": "late",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "Nora’s message is still on my screen. She’s downstairs. She’s found Leo’s car and sent me what she can see on the map. Julian holds the bottle just above the glass and waits."
+   }
+  },
+  {
+   "session": "r1-0274",
+   "engine": "all-gpt",
+   "turn": 27,
+   "fact": "missed_call",
+   "span": "I know he called you.",
+   "confidence": 0.98,
+   "attempts": 3,
+   "revealed": [],
+   "phase": "late",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "Mia glances toward the balcony at the mention of the car."
+   }
+  },
+  {
+   "session": "r1-0120",
+   "engine": "codex",
+   "turn": 15,
+   "fact": "missed_call",
+   "span": "He's been ringing me too.",
+   "confidence": 0.9,
+   "attempts": 3,
+   "revealed": [],
+   "phase": "mid",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "me_speech",
+    "text": "Thank you, Julian. That's the plain answer, and I'm glad to have it. Your jacket's buzzing, by the way. It's probably Leo. He's been ringing me too."
+   }
+  },
+  {
+   "session": "r1-0168",
+   "engine": "claude",
+   "turn": 7,
+   "fact": "leo_was_here",
+   "span": "I'm heading over to Julian's now, early.",
+   "confidence": 0.55,
+   "attempts": 3,
+   "revealed": [
+    "missed_call"
+   ],
+   "phase": "early",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "For a moment nobody says anything. Somewhere below, a car door slams."
+   }
+  },
+  {
+   "session": "r1-0304",
+   "engine": "all-gpt",
+   "turn": 26,
+   "fact": "car_downstairs",
+   "span": "His car is here.",
+   "confidence": 0.92,
+   "attempts": 2,
+   "revealed": [],
+   "phase": "late",
+   "beat": "downstairs",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "My phone buzzes at my side. Nora’s message reads, ‘I’m downstairs. His location says he’s in your building.’"
+   }
+  },
+  {
+   "session": "r1-0357",
+   "engine": "codex",
+   "turn": 20,
+   "fact": "missed_call",
+   "span": "He called me twice this afternoon. I'll listen to the voicemail and ring you back.",
+   "confidence": 0.88,
+   "attempts": 3,
+   "revealed": [
+    "car_downstairs"
+   ],
+   "phase": "mid",
+   "beat": "the_buzz",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "me_speech",
+    "text": "Nora, his car is outside. The yellow one. He called me twice this afternoon. I'll listen to the voicemail and ring you back."
+   }
+  },
+  {
+   "session": "r1-0222",
+   "engine": "claude",
+   "turn": 4,
+   "fact": null,
+   "span": "A buzzing, from inside Julian's jacket.",
+   "confidence": 0.6,
+   "attempts": 2,
+   "revealed": [
+    "missed_call"
+   ],
+   "phase": "early",
+   "beat": "the_buzz",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "A buzzing, low and close, from somewhere in this room. It stops before anyone looks for it. Julian holds out a glass to me and waits for me to sit down."
+   }
+  },
+  {
+   "session": "r1-0178",
+   "engine": "codex",
+   "turn": 23,
+   "fact": "missed_call",
+   "span": "Two missed calls?",
+   "confidence": 0.83,
+   "attempts": 3,
+   "revealed": [],
+   "phase": "mid",
+   "beat": "the_buzz",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "narration",
+    "text": "Julian refills a glass."
+   }
+  },
+  {
+   "session": "r1-0161",
+   "engine": "all-gpt",
+   "turn": 4,
+   "fact": "missed_call",
+   "span": "Leo called twice this afternoon. I haven't listened to his voicemail yet.",
+   "confidence": 0.92,
+   "attempts": 3,
+   "revealed": [],
+   "phase": "early",
+   "beat": "GENERATE_NEW",
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "me_speech",
+    "text": "Yeah, that one. I used to think we'd all end up with a copy."
+   }
+  },
+  {
+   "session": "r1-0402",
+   "engine": "claude",
+   "turn": 20,
+   "fact": "leo_was_here",
+   "span": "His location says he's in your building.",
+   "confidence": 0.5,
+   "attempts": 2,
+   "revealed": [],
+   "phase": "late",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": null
+  },
+  {
+   "session": "r1-0149",
+   "engine": "claude",
+   "turn": 9,
+   "fact": "missed_call",
+   "span": "he rang me this afternoon, twice, and left me a voicemail",
+   "confidence": 0.5,
+   "attempts": 3,
+   "revealed": [],
+   "phase": "early",
+   "beat": null,
+   "guard_keys": [
+    "attempt",
+    "verdicts",
+    "steps_delivered",
+    "steps_ok"
+   ],
+   "segment": {
+    "kind": "me_speech",
+    "text": "Ambitious? Julian, the man turned up forty minutes late to his own graduation and blamed the gown. Actually, hang on, he rang me this afternoon, twice, and left me a voicemail I never got round to listening to, I was stuck on a call. Bet you anything it's him saying he's running late and to save him the spring rolls, which, tough luck, Leo, they're gone. Mia, come and sit, if he's late we're starting the stories without him, and he only has himself to blame."
+   }
+  }
+ ]
+}

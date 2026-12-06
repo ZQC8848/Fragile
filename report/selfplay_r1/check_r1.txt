@@ -1,0 +1,49 @@
+{
+ "round": "r1",
+ "ok": false,
+ "packed": 406,
+ "expected": 420,
+ "statuses": {
+  "ended": 406
+ },
+ "played": {
+  "all-gpt / gpt": 56,
+  "claude / claude-haiku": 75,
+  "claude / claude-sonnet": 26,
+  "claude / deepseek-flash": 12,
+  "claude / gpt": 19,
+  "codex / claude-haiku": 13,
+  "codex / claude-sonnet": 6,
+  "codex / gpt": 12,
+  "deepseek / claude-haiku": 13,
+  "deepseek / claude-sonnet": 6,
+  "deepseek / deepseek-flash": 80,
+  "deepseek / deepseek-v4-pro": 88
+ },
+ "off_plan": 276,
+ "missing": [
+  "r1-0350",
+  "r1-0353",
+  "r1-0354",
+  "r1-0356",
+  "r1-0360",
+  "r1-0367",
+  "r1-0376",
+  "r1-0384",
+  "r1-0386",
+  "r1-0388",
+  "r1-0395",
+  "r1-0398",
+  "r1-0413",
+  "r1-0417"
+ ],
+ "missing_by_shard": {
+  "shard-03": 14
+ },
+ "problems": [
+  "14 sessions missing"
+ ],
+ "warnings": [
+  "126 sessions played on a working tree with uncommitted changes; 62 of them with changes to prompts, story data or engine code (or unlisted changes): r1-0123, r1-0168, r1-0262, r1-0305, r1-0330, r1-0419, r1-0011, r1-0021 ..."
+ ]
+}
