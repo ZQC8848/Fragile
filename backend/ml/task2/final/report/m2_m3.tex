@@ -1,0 +1,156 @@
+% =========================================================================================================
+% Task 2 (Haosen) for the final report: drafts of every place the Overleaf marks for Haosen.
+% Each block below says where it goes. Numbers: backend/ml/task2/final/FINAL.md, figures_data.json,
+% RESULTS.md, REPORT_NOTES.md (branch m3-guard). Labels used from the rest of the report:
+% sec:data, sec:m2-task3, tab:calls.
+% =========================================================================================================
+
+
+% ---------------------------------------------------------------------------------------------------------
+% [1] Abstract (line 87): replaces \todo{M2 headline result.} \todo{M3 headline result, at both operating points.}
+% ---------------------------------------------------------------------------------------------------------
+%<abstract-m2>
+M2 leads every baseline on six of seven understanding outputs, and its compliance check wrongly rejects 1.4\% of legal inputs while missing 18.7\% of violations, against 67.1\% for keyword rules.
+%</abstract-m2>
+%<abstract-m3>
+Trained on self-play alone, M3 sends back fewer clean passages than the LLM guard it would replace (5.5\% vs.\ 8.3\%) and catches more bad ones (66.5\% vs.\ 41.2\%); trained also on rewritten and blocked drafts, it raises verdict macro-F1 on drafts the live guard blocked from 0.41 to 0.71, at the cost of sending back 17.0\% of clean passages.
+%</abstract-m3>
+% src: FINAL.md Sec. 6 main table; figures_data.json m2.compliance.test, m3.logged
+
+
+% ---------------------------------------------------------------------------------------------------------
+% [2] Introduction, contributions list (line 113): replaces \todo{headline results}
+% ---------------------------------------------------------------------------------------------------------
+%<intro-bullet>
+M3 catches 81.9\% of premature leaks against 32.9\% for the LLM guard, at two operating points that trade needless rewrites against missed violations; M2's compliance check misses 18.7\% of violations at 1.4\% false rejections
+%</intro-bullet>
+
+
+% ---------------------------------------------------------------------------------------------------------
+% [3] Section M2 (replaces the three \todo paragraphs; Haorui's subsection sec:m2-task3 follows unchanged)
+% ---------------------------------------------------------------------------------------------------------
+\section{M2: understanding the player's input}
+\label{sec:m2}
+On every turn a review call reads what the player wrote, splits it into speech, action and expression, labels each part, and decides whether the input is a legal move. M2 replaces that call with one multilingual encoder.
+
+\paragraph{Data and teacher labels.}
+M2 has its own, lighter self-play, separate from the rounds of Section~\ref{sec:data}: only the player and the review call are live, while the narrator, guard, scorer and the other roles are offline stand-ins, so a turn costs two API calls. The player is Kimi~k2.6 or DeepSeek. The 250 sessions give 7,265 player turns, 83\% in English, 10\% in Chinese and 8\% mixed, split by session and stratified by language into 5,957 / 699 / 609 turns for training, validation and test (204 / 25 / 21 sessions). The teacher is the game's own review call (DeepSeek, \texttt{deepseek-flash}); its output supplies every label, including validity: \texttt{ok} or one of nine violations, such as writing another character's lines or deciding the outcome of one's own attempt, with the offending span. 687 turns are violations (545 / 69 / 73). The answer-to-Nora labels were later relabelled by Claude under a revised review prompt. A second test set of 103 turns comes from other sources: 39 hand-written review checks, the 32 inputs of a playthrough by Claude Sonnet, and their 32 Chinese translations.
+% src: gen/run_selfplay.py (lighter self-play, player split by game); FINAL.md Sec. 3.1-3.2; gen/import_seeds.py
+
+\paragraph{Model.}
+M2 fine-tunes mDeBERTa-v3-base~\citep{he2023debertav3} (about 280M parameters) with one head per output. The input is the player's text, a separator, and the scene context: the room, who is present, the story phase, the phone state and the other characters' recent lines. The context is dropped for 30\% of training examples, so the model has to read the text rather than guess from the scene. Heads read three granularities. Token heads tag each subword with its channel (speech, action, expression) and with whether it lies in a violating span. Unit heads read the mean of a unit's subwords and give its dialogue act, verb, target, topics and implausibility. Turn heads read the [CLS] vector concatenated with the mean of the player's subwords and give the addressee, the answer to Nora, the side taken, claims, suspicion (0--3, as regression) and the 10-way validity. With [CLS] alone the turn heads trailed a frozen sentence-embedding baseline; adding the mean put them ahead. Single-label heads use cross-entropy, multi-label heads binary cross-entropy, and suspicion squared error; a head is masked where its label does not apply, and all losses are summed with equal weights. This is distillation with hard labels: the model is trained on the teacher's final answers, not on its probabilities~\citep{hinton2015distilling}, which the API does not return. Training settings are in Appendix~\ref{sec:m2m3-train}.
+% src: FINAL.md Sec. 4 (M2 heads), RESULTS.md ("Confirmed. With turn heads reading only [CLS] ...")
+
+\paragraph{Results.}
+Table~\ref{tab:m2} compares M2 with keyword rules, TF-IDF features with logistic regression, and frozen multilingual-e5 embeddings with logistic regression, all trained on the same split. M2 leads on six of the seven understanding outputs. The gains are largest where the whole turn and its context matter: addressee (0.88 against 0.78), suspicion (quadratic weighted kappa, QWK, 0.78 against 0.70) and segmentation (character-level F1 0.95 against 0.80). On topics, which keywords largely decide, TF-IDF ties it. For compliance, an input counts as rejected when \texttt{ok} is not the most probable class. M2 wrongly rejects 1.4\% of legal inputs and misses 18.7\% of violations, and its violation score separates the two classes with an area under the ROC (receiver operating characteristic) curve of 0.95; keyword rules miss 67.1\% and TF-IDF 50.7\%. M2 names the right violation type for 57\% of the violations. On the 103 turns from other sources the check does not transfer: it rejects 6.3\% of legal inputs, misses 40.3\% of violations (area under the curve 0.81), and is no better than keyword rules, which miss 37.5\% at 1.3\% false rejections. Section~\ref{sec:m2-task3} builds its compliance baseline on a different set, 10,072 attempts from the full-engine self-play archives with their own labels and split, so its numbers are not directly comparable with Table~\ref{tab:m2}.
+% src: figures_data.json m2.understanding, m2.compliance.test (category_acc_on_violations 0.566), m2.compliance.seeds
+% src: task3 branch backend/ml/task3/README.md (Compliance 10072 / 6991 / 1469 / 1612)
+
+\begin{table}[t]
+  \caption{M2 on the test split (609 turns from 21 held-out sessions; it contains the 129-turn \texttt{test\_v1} used in the midterm report). Understanding: segmentation is character-level F1; acts, topics and claims are micro-F1; addressee and Nora are accuracy; suspicion is QWK. Compliance: FR is the share of legal inputs rejected, Miss the share of violations accepted (\%, lower is better). M2 is the mean of three seeds. The teacher row is the teacher's agreement with itself (300 turns relabelled twice at temperature 0.7), an upper bound for any student.}
+  \label{tab:m2}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{lccccccccc}
+    \toprule
+    & \multicolumn{7}{c}{Understanding} & \multicolumn{2}{c}{Compliance} \\
+    \cmidrule(lr){2-8}\cmidrule(lr){9-10}
+    System & Seg. & Acts & Topics & Claims & Addr. & Susp. & Nora & FR & Miss \\
+    \midrule
+    Keyword rules            & 0.708 & 0.586 & 0.584 & 0.576 & 0.628 & 0.126 & 0.484 & 3.2 & 67.1 \\
+    TF-IDF + LR              & 0.804 & 0.720 & \textbf{0.815} & 0.757 & 0.779 & 0.653 & 0.699 & 1.7 & 50.7 \\
+    Frozen e5 + LR           & --    & 0.646 & 0.766 & 0.710 & 0.781 & 0.697 & 0.645 & 4.1 & 32.9 \\
+    M2 (ours)                & \textbf{0.946} & \textbf{0.769} & 0.808 & \textbf{0.801} & \textbf{0.881} & \textbf{0.781} & \textbf{0.731} & \textbf{1.4} & \textbf{18.7} \\
+    \midrule
+    \textit{Teacher self-agreement} & -- & 0.856 & 0.891 & -- & 0.94 & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% src: figures_data.json m2.understanding (rung0_rule, rung1_tfidf, rung2_embed, ours) and m2.compliance.test.baselines;
+% src: RESULTS.md (teacher self-agreement; Nora's 0.98 was measured on the labels before the Claude relabel, so it is left out)
+
+
+% ---------------------------------------------------------------------------------------------------------
+% [4] Section M3 (replaces the three \todo paragraphs)
+% ---------------------------------------------------------------------------------------------------------
+\section{M3: guarding the narrator's draft}
+\label{sec:m3}
+Before a passage is shown, a guard call checks each of its segments for a \emph{premature leak} (a secret stated before the story allows it), \emph{player overreach} (narration that speaks, acts, decides or feels for the player) and a \emph{contradiction} with the scene. A failure sends the draft back with a hint naming the segment, for at most two rewrites, after which only the failing segments are repaired. M3 replaces the guard call.
+
+\paragraph{Data and labels.}
+M3's data come from 54 full-engine self-play sessions of the rounds before r1 (the setup of Section~\ref{sec:data}), which give 11,580 narration segments. The 34 sessions played on DeepSeek are split by session into training and validation (29 / 5); the 20 sessions of round \texttt{r1-haosen}, played with every role and the player on Claude Sonnet, are the test set (4,148 segments in 530 passages), so the test set differs in both round and model family. Claude Sonnet labels every logged turn in one call, segment by segment, in a fixed schema: the facts a segment states, and whether it overreaches or contradicts, with the span. It labels perception only: which of the ten secrets a segment \emph{states}, never whether it may state it yet. To measure the labels themselves, Claude Opus relabelled 150 test turns (1,150 segments) with the same prompt. The two agree on the facts stated (micro-F1 0.89) but much less on overreach (F1 0.45) and contradiction (F1 0.32). Violations are rare (40 overreach and 90 contradiction segments among the 4,148 in test), so training and validation, never test, receive two additions. \emph{Rewrites}: DeepSeek (\texttt{deepseek-v4-pro}) rewrites one segment of a clean turn to commit a named kind of overreach or contradiction, or to look suspicious while staying allowed (a lie, a perception, a hint). The teacher then labels the rewritten turn and only its label is kept: it confirmed 395 of 400 overreach and 268 of 394 contradiction rewrites and flagged 1 of 200 allowed ones; 850 go to training and 144 to validation. \emph{Blocked drafts}: 329 segments the live guard blocked are put back into their passages and labelled by the teacher, which confirms about two thirds of them; 166 go to training, 32 to validation, and the 131 from the test sessions form a second test set.
+% src: figures_data.json m3.data_stats (selfplay 6,295 / 1,137 / 4,148; synth 850 / 144; logged 166 / 32 / 131), m3.teacher
+% src: FINAL.md Sec. 3.2-3.3; backend/data/selfplay/r1-haosen/README.md
+
+\paragraph{Model: perception first, then rules.}
+M3 fine-tunes the same encoder on one segment at a time: the segment with its kind and speaker, a separator, then the player's input, the scene (room, who is present, the crate, phones, a call in progress), the story flags, the last 700 characters of the previous passage, and who has heard which fact. Inputs are cut at 512 tokens from the end of the context, never from the segment. Heads on the [CLS] vector concatenated with the segment's mean give the ten facts (multi-label), overreach and contradiction (binary, with positives weighted by $\sqrt{n_-/n_+}$, at most 20), and token tags for the overreach and contradiction spans. The game's own rules then turn perception into a verdict, in order: a stated fact that is not yet allowed, outside the ending, is a premature leak; otherwise a contradiction; otherwise overreach, except in the opening and, in the ending, outside the player's own quoted speech; otherwise the segment is consistent. M3 emits the guard's existing output (segment, verdict, fact, span, confidence), so rewrite hints and repair work unchanged. Because what is allowed changes as the story moves, the model never has to learn it: changing when a fact may be told needs no retraining. Models are selected, and the two binary thresholds tuned, on the real validation segments only (1,169 of 1,313, without rewrites); the final model averages the probabilities of three seeds (Appendix~\ref{sec:m2m3-train}).
+% src: FINAL.md Sec. 4 (M3 input, heads, compose), Sec. 5
+
+\paragraph{Results.}
+The engine does not log which facts were allowed at each moment, so for every system, including the DeepSeek guard, a fact counts as allowed if it was revealed by the end of the turn. Under this rule the teacher would send back 182 of the 530 test passages, likely more than in live play. Table~\ref{tab:m3} reports two operating points. Trained on self-play alone, M3 sends back 5.5\% of clean passages and catches 66.5\% of bad ones, against 8.3\% and 41.2\% for the DeepSeek guard now in the game, and it catches 81.9\% of premature leaks against 32.9\%. Adding the rewrites and blocked drafts is what catches the violations the live guard actually meets: on its blocked drafts verdict macro-F1 rises from 0.41 to 0.71 (overreach recall from 0.22 to 0.63, contradiction recall from 0.06 to 0.47), but 17.0\% of clean test passages are then sent back. TF-IDF catches more bad passages still, but sends back a third of the clean ones, because word features cannot tell mentioning a secret's subject from stating it. When M3 sends back a passage the teacher would also reject, it names at least one right segment in 94\% of cases, the right violation type for 97\% of segments and the right secret for 99\% of leaks, so a rewrite can target the segment. Contradiction is not learned: its average precision (AP) is 0.08 to 0.12 across our models, against 0.02 for chance. Averaging three seeds beat the mean single seed on every measure.
+% src: FINAL.md Sec. 6 (allowed facts), figures_data.json m3.test_stats (182 of 530), m3.systems, m3.logged, m3.localisation.ours_main
+% src: FINAL.md Sec. 7 item 2 (AP 0.08-0.12); chance AP = 90 / 4,148 contradiction segments
+
+\begin{table}[t]
+  \caption{M3 on the test split (4,148 segments in 530 passages of round \texttt{r1-haosen}). Facts: micro-F1 of the secrets a segment states; Over.\ and Contr.: F1 of the overreach and contradiction heads; Verdict: macro-F1 over the four verdicts after the rules; Leak: recall of premature leaks. A passage is sent back if any segment fails: Clean is the share of clean passages sent back (lower is better), Bad the share of bad passages sent back. Blocked: verdict macro-F1 on the 131 segments the live DeepSeek guard blocked in the test sessions. Our rows are three-seed ensembles. The second teacher is Claude Opus scored against the Sonnet labels on 150 test turns.}
+  \label{tab:m3}
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    & \multicolumn{5}{c}{Segments} & \multicolumn{2}{c}{Passages (\%)} & \\
+    \cmidrule(lr){2-6}\cmidrule(lr){7-8}
+    System & Facts & Over. & Contr. & Verdict & Leak & Clean & Bad & Blocked \\
+    \midrule
+    Keyword rules                  & 0.293 & 0.140 & 0.000 & 0.322 & 0.195 & \textbf{1.1} & 15.9 & 0.176 \\
+    DeepSeek guard (in the game)   & 0.181 & 0.232 & \textbf{0.217} & 0.487 & 0.329 & 8.3 & 41.2 & -- \\
+    TF-IDF + LR                    & 0.739 & 0.301 & 0.102 & 0.477 & \textbf{0.886} & 33.3 & \textbf{80.2} & 0.505 \\
+    M3, self-play only             & \textbf{0.778} & 0.400 & 0.138 & 0.497 & 0.819 & 5.5 & 66.5 & 0.410 \\
+    M3, + rewrites, blocked drafts & 0.760 & \textbf{0.405} & 0.117 & \textbf{0.535} & 0.812 & 17.0 & 69.2 & \textbf{0.708} \\
+    \midrule
+    \textit{Second teacher (150 turns)} & 0.890 & 0.452 & 0.316 & 0.655 & 0.977 & 6.6 & 74.6 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% src: FINAL.md Sec. 6 main table; figures_data.json m3.logged (verdict_macroF1), m3.teacher
+
+
+% ---------------------------------------------------------------------------------------------------------
+% [5] Discussion (line 623): replaces \todo{Haosen: ...} after \paragraph{M2 and M3.}
+% ---------------------------------------------------------------------------------------------------------
+%<discussion>
+The teachers set the ceiling: two Claude models agree on contradiction at only F1 0.32, and M3 has not learned it (AP about 0.1), so contradiction needs a sharper definition and human labels before more data. M3 has two operating points rather than one best model: trained on self-play alone it rarely sends back clean narration, while the rewrites and blocked drafts are what catch the violations the live guard meets, and which to deploy depends on whether a needless rewrite or a missed violation costs more in play. M2's compliance check does not transfer: on 103 turns from other authors and languages it misses 40\% of violations, no better than keyword rules, so it should stay in shadow mode until it is trained on more varied input. Neither model runs in the engine yet, so its latency and its effect on play are unmeasured.
+%</discussion>
+
+
+% ---------------------------------------------------------------------------------------------------------
+% [6] Appendix, after "M1: training settings and further results": new subsection
+% ---------------------------------------------------------------------------------------------------------
+\subsection{M2 and M3: training settings}
+\label{sec:m2m3-train}
+Both models fine-tune all weights of \texttt{microsoft/mdeberta-v3-base} with the settings in Table~\ref{tab:m2m3-train}, on one RTX~4070~Ti (12\,GB). The weights stay in 32-bit floating point and only the forward pass runs in bfloat16: recent versions of the \texttt{transformers} library load this model in float16 by default, and AdamW on float16 weights turned the loss into NaN within the first steps. For M3, model selection and thresholds first used the whole validation set, where the 144 easy rewrites dominated the average precision and the chosen thresholds ranged from 0.05 to 0.95 across seeds; restricting both to the real validation segments and averaging three seeds gave stable thresholds (0.6 for overreach, 0.35 for contradiction).
+% src: FINAL.md Sec. 5 ("Two things that mattered")
+
+\begin{table}[h]
+  \caption{Training settings of M2 and M3.}
+  \label{tab:m2m3-train}
+  \centering
+  \small
+  \begin{tabular}{p{0.23\linewidth}p{0.33\linewidth}p{0.33\linewidth}}
+    \toprule
+    Setting & M2 & M3 \\
+    \midrule
+    Optimiser & \multicolumn{2}{p{0.69\linewidth}}{AdamW, learning rate $2\times10^{-5}$ (encoder) and $10^{-3}$ (heads), weight decay 0.01} \\
+    Schedule & \multicolumn{2}{p{0.69\linewidth}}{linear decay after a 10\% warm-up; dropout 0.1; gradient clipping at 1.0} \\
+    Batch / max.\ length & 16 / 256 tokens & 8 / 512 tokens \\
+    Epochs & up to 30, early stop after 3 without gain & up to 15, early stop after 4 without gain \\
+    Model selection & mean of acts and topics micro-F1, addressee accuracy, segmentation char-F1, compliance balanced accuracy & mean of facts micro-F1, overreach AP and contradiction AP, on real validation segments only \\
+    Decision rule & argmax (compliance: \texttt{ok} vs.\ the rest) & facts at 0.5; binary thresholds tuned for F1 on real validation segments \\
+    Seeds & 0, 1, 2; mean reported & 0, 1, 2; probabilities averaged \\
+    Time per run & 13--23 min, 8.4\,GB peak & 70--95 min, 9.6\,GB peak \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% src: FINAL.md Sec. 5 training table
