@@ -143,20 +143,21 @@ rewrites, replaces only the failing segment (`engine/narrator/narrator.py: repai
 | Gradient clipping | 1.0 | 1.0 |
 | Epochs / early stopping | up to 30, patience 3 | up to 15, patience 4 |
 | Model selection (on val) | mean of acts µF1, topics µF1, addressee accuracy, segmentation char-F1, compliance balanced accuracy | mean of facts µF1, overreach AP, contradiction AP, on the **real-source** val only (self-play + logged: 1,169 of 1,313) |
-| Decision thresholds | argmax (compliance: `ok` vs the rest) | overreach / contradiction thresholds: best F1 on the same real-source val, grid 0.05–0.95; facts at 0.5 |
+| Decision thresholds | argmax for single-label heads, 0.5 for multi-label heads, suspicion clipped to 0–3 and rounded (compliance: `ok` vs the rest) | overreach / contradiction thresholds: best F1 on the same real-source val, grid 0.05–0.95; facts at 0.5 |
 | Seeds | 0, 1, 2 | 0, 1, 2; probabilities averaged (`train/m3_ensemble.py`) |
 | Epochs run (best) | 13 (10), 21 (18), 24 (21) | 14 (10), 15 (11), 14 (10); self-play only: 8 (4), 11 (7), 11 (7) |
-| Time per run | 13–23 min | 70–95 min (~290 s/epoch); self-play only ~45 min |
+| Time per run | 13–23 min | 68–94 min (~290 s/epoch); self-play only 33–46 min |
 
 Hardware: one RTX 4070 Ti (12 GB), PyTorch 2.14.1 + CUDA 12.6, transformers 4.57.6. Peak allocated memory
-8.4 GB (M2) and 9.6 GB (M3).
+8.4–8.5 GiB (M2) and 9.6 GiB (M3).
 
 Two things that mattered:
 - **fp32 weights.** transformers 5.x loads mDeBERTa in float16 by default; AdamW on float16 weights turns the
   loss into NaN within the first steps. The weights stay float32 and only the forward pass runs in bf16.
 - **Select and tune on real data only (M3).** In batch 8, model selection and thresholds used all of val, where
   the 144 easy rewrites dominated the average precision: chosen thresholds ranged from 0.05 to 0.95 across seeds.
-  Batch 9 restricts both to real-source val and averages the seeds; the ensemble's thresholds are 0.6 / 0.35.
+  Batch 9 restricts both to real-source val; single seeds still pick contradiction thresholds from 0.1 to 0.95, so
+  each ensemble tunes one pair on the averaged probabilities: 0.6 / 0.35 (with rewrites + drafts), 0.4 / 0.05 (self-play only).
 
 ## 6. Evaluation
 

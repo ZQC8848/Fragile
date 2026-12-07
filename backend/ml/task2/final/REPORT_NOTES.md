@@ -1,6 +1,6 @@
 # Task 2 notes for the final report (M2, M3)
 
-Status 2026-12-01. Owner: Haosen Cao (branch `m3-guard`). This file collects what the final report and the
+Status 2026-12-06 (report written, §6). Owner: Haosen Cao (branch `m3-guard`). This file collects what the final report and the
 contribution statement need from task 2 that is **not** already in [`FINAL.md`](FINAL.md): who did what, the
 corrections the report should not inherit from the poster, numbers measured after the poster, and where each
 piece fits a paper-style report. Results, training details and limitations stay in `FINAL.md`; figures in
@@ -92,7 +92,15 @@ final answers), not soft-label distillation on teacher probabilities.
 | verdict macro-F1 | M3 game-level | macro-F1 over consistent / premature_leak / contradiction / player_overreach after the rules |
 | passage false reject / caught | M3 game-level | share of clean passages sent back / of bad passages sent back; a passage is sent back if any segment fails |
 
-## 6. Still open
+## 6. Final report (done 2026-12-06)
+
+M2, M3, the abstract and intro sentences, the M2/M3 discussion paragraph, the RQ2/RQ3 conclusion sentences and
+appendix A.3 (training settings) are in the Overleaf report; the source is [`report/m2_m3.tex`](report/m2_m3.tex).
+A fact-check against the sources fixed, among others: the 131 `test_logged` drafts were blocked by the
+**Sonnet** guard of round `r1-haosen` (not DeepSeek); the second-teacher row scores **Sonnet against Opus**; 20 of
+M3's 54 sessions are `r1-haosen`, so they are not all "before r1".
+
+## 7. Still open
 
 - M2 and M3 are not wired into the engine (`TrainedEncoderPath`, `TrainedGuardPath`); no in-engine latency or cost.
 - The r1 round (420 sessions) is not used for training; Jingrui splits it after all shards are in.
